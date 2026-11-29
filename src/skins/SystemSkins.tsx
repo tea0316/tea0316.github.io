@@ -773,7 +773,6 @@ export function PhotosSkin(p: Props) {
   useEffect(() => {
     const el = stripRef.current;
     if (el) el.scrollLeft = previewIndex * el.clientWidth;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewList]);
 
   // 鍵盤：Esc 關閉、左右鍵換張
@@ -788,7 +787,6 @@ export function PhotosSkin(p: Props) {
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewList]);
 
   const thumb = (i: Item, list: Item[]) => (

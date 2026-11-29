@@ -29,7 +29,6 @@ import {
   User,
   Forward,
   Users,
-  Video,
 } from "lucide-react";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { safeMedia, withBase, type Item } from "../schema";
