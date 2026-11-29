@@ -20,6 +20,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { itemSchema, safeMedia, withBase } from "../schema";
 import type { Item } from "../schema";
 import {
    Search, Plus, House, Send,
@@ -165,8 +166,14 @@ export function XSkin(p: Props) {
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState(false);
   const [replied, setReplied] = useState<Record<string, Sent>>({});
-  const [liked, setLiked] = useState<string[]>([]);
-  const [reposted, setReposted] = useState<string[]>([]);
+  // 資料 meta 裡寫 "liked": true / "reposted": true 的貼文，一開始就是按過的狀態
+  const [liked, setLiked] = useState<string[]>(() =>
+    p.items.filter((i) => meta(i, "liked") === "true").map((i) => i.id),
+  );
+  const [reposted, setReposted] = useState<string[]>(() =>
+    p.items.filter((i) => meta(i, "reposted") === "true").map((i) => i.id),
+  );
+  const [mine, setMine] = useState<Item[]>([]); // 我自己發的貼文
 
   const tok = useRef(0);
   const cur = useRef<Item | null>(null);
@@ -251,10 +258,37 @@ export function XSkin(p: Props) {
     setReadOnly(false);
     setReady(false);
     setOpen(false);
-    if (c) {
+       if (c) {
       setReplied((r) => ({ ...r, [c.id]: { text: body, time: "剛剛" } }));
       setTimeout(() => {
         document.getElementById("x-post-" + c.id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 50);
+    } else if (body.trim()) {
+      // 新發的貼文：加到動態牆最上面
+      const id = "x-mine-" + Date.now();
+      const who = p.owner ?? "我";
+           const raw = {
+        id,
+        title: "",
+        body: body.trim(),
+        sender: who,
+        avatar: "",
+        kind: "text",
+        media: "",
+        folder: "",
+        meta: { handle: who, ago: "剛剛" },
+        likes: 0,
+        comments: [],
+        time: "",
+        read: true,
+        favorite: false,
+      };
+      // 用專案自己的資料格式補齊所有預設欄位；萬一格式不符就退回原樣，不會當掉
+      const parsed = itemSchema.safeParse(raw);
+      const item = (parsed.success ? parsed.data : raw) as unknown as Item;
+      setMine((m) => [item, ...m]);
+      setTimeout(() => {
+        document.getElementById("x-post-" + id)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 50);
     }
     setToast(true);
@@ -279,19 +313,21 @@ export function XSkin(p: Props) {
 
       <div className="catalog-scroll">
         <SearchBox value={q} set={setQ} />
-        {items
+        {[...mine, ...items]
           .filter((i) => tab === "為你推薦" || i.folder === "正在關注")
           .map((i) => {
             const sent = replied[i.id];
             const isLiked = liked.includes(i.id);
             const isRt = reposted.includes(i.id);
+              const baseLiked = meta(i, "liked") === "true";
+            const baseRt = meta(i, "reposted") === "true";
             return (
               <article className="x-post" key={i.id} id={"x-post-" + i.id}>
-                <Avatar name={i.sender} />
+                <Avatar name={i.sender} src={i.avatar} />
                 <div>
                   <button className="x-byline" onClick={() => p.onItem(i)}>
                     <strong>{i.sender}</strong>
-                    <span>@{meta(i, "handle", i.sender)} · {i.time.slice(5, 10)}</span>
+                       <span>@{meta(i, "handle", i.sender)} · {meta(i, "ago", (i.time ?? "").slice(5, 10))}</span>
                   </button>
                   <button className="social-body" onClick={() => p.onItem(i)}>
                     <p>{i.body}</p>
@@ -301,15 +337,15 @@ export function XSkin(p: Props) {
                   <div className="x-actions">
                     <button aria-label="回覆" className={canReply(i) ? "" : "off"} onClick={() => startReply(i)}>
                       <MessageCircle size={18} />
-                      <span>{(i.comments?.length ?? num(i, "replies")) + (sent ? 1 : 0)}</span>
+                       <span>{(num(i, "replies") || i.comments?.length || 0) + (sent ? 1 : 0)}</span>
                     </button>
                     <button aria-label="轉發" className={isRt ? "on rt" : ""} onClick={() => toggle(reposted, setReposted, i.id)}>
                       <Repeat2 size={18} />
-                      <span>{num(i, "reposts") + (isRt ? 1 : 0)}</span>
+                         <span>{num(i, "reposts") + (isRt ? 1 : 0) - (baseRt ? 1 : 0)}</span>
                     </button>
                     <button aria-label="喜歡" className={isLiked ? "on lk" : ""} onClick={() => toggle(liked, setLiked, i.id)}>
                       <Heart size={18} fill={isLiked ? "#f91880" : "none"} color={isLiked ? "#f91880" : "currentColor"} />
-                      <span>{(i.likes ?? 0) + (isLiked ? 1 : 0)}</span>
+                      <span>{(i.likes ?? 0) + (isLiked ? 1 : 0) - (baseLiked ? 1 : 0)}</span>
                     </button>
                     <button aria-label="查看數" onClick={() => p.onItem(i)}>
                       <BarChart2 size={18} />
@@ -356,6 +392,8 @@ export function XSkin(p: Props) {
     </div>
   );
 }
+
+//脆//
 const thCount = (n: number) =>
   n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "萬" : String(n);
 
@@ -401,7 +439,7 @@ function ThMedia({ list }: { list: string[] }) {
           <img
             key={k}
             className={list.length > 1 ? "multi" : ""}
-            src={src}
+             src={withBase(src)}
             alt=""
             draggable={false}
           />
@@ -424,19 +462,18 @@ export function ThreadsSkin(p: Props) {
   return (
     <div className="catalog-skin threads-ui thx">
       <header className="thx-top">
-        {/* 👇 左邊換成 Menu 圖示 */}
+        {/* 左邊換成 Menu 圖示 */}
         <button aria-label="選單" className="thx-menu">
           <Menu size={28} />
         </button>
-        
-        {/* 👇 中間換成你的圖片，請確保 public 資料夾有這張圖 */}
-        <img 
-          src="/threads-logo.png" 
-          alt="Threads" 
-          style={{ height: "50px", objectFit: "contain", marginLeft: "34px" }} 
-          
+
+        {/* 中間的 Logo，請確保 public 資料夾有這張圖 */}
+        <img
+          src={withBase("/threads-logo.png")}
+          alt="Threads"
+          style={{ height: "50px", objectFit: "contain", marginLeft: "34px" }}
         />
-        
+
         {/* 右邊搜尋保持不變 */}
         <button aria-label="搜尋" className="thx-gray">
           <Search size={28} />
@@ -452,75 +489,73 @@ export function ThreadsSkin(p: Props) {
           </div>
         </div>
 
+        {posts.map((i) => {
+          const images = i.meta?.images
+            ? i.meta.images.split(",").map((s) => s.trim()).filter(Boolean)
+            : i.media
+              ? [i.media]
+              : [];
 
-{posts.map((i) => {
-  const images = i.meta?.images
-    ? i.meta.images.split(",").map((s) => s.trim()).filter(Boolean)
-    : i.media
-      ? [i.media]
-      : [];
+          const isLiked = liked.includes(i.id);
+          const comments = Number(i.meta?.commentCount ?? i.comments.length);
 
-  const isLiked = liked.includes(i.id);
-  const comments = Number(i.meta?.commentCount ?? i.comments.length);
+          return (
+            <div key={i.id}>
+              <article className="thx-post">
+                <span className="thx-av">
+                  <ThAvatar name={i.sender} src={i.avatar} size={44} />
+                  <i>
+                    <Plus size={11} strokeWidth={3.5} />
+                  </i>
+                </span>
 
-  return (
-    <div key={i.id}>
-      <article className="thx-post">
-        <span className="thx-av">
-          <ThAvatar name={i.sender} src={i.avatar} size={44} />
-          <i>
-            <Plus size={11} strokeWidth={3.5} />
-          </i>
-        </span>
+                <div className="thx-main">
+                  <div className="thx-by">
+                    <strong>{i.sender}</strong>
+                    <small>{i.meta?.ago || i.time.slice(5, 10)}</small>
+                    <MoreHorizontal
+                      size={20}
+                      className="thx-more"
+                      style={{ marginLeft: "auto" }}
+                    />
+                  </div>
 
-        <div className="thx-main">
-          <div className="thx-by">
-            <strong>{i.sender}</strong>
-            <small>{i.meta?.ago || i.time.slice(5, 10)}</small>
-            <MoreHorizontal
-              size={20}
-              className="thx-more"
-              style={{ marginLeft: "auto" }}
-            />
-          </div>
+                  {i.body && <p className="thx-text">{i.body}</p>}
 
-          {i.body && <p className="thx-text">{i.body}</p>}
+                  {images.length > 0 && <ThMedia list={images} />}
 
-          {images.length > 0 && <ThMedia list={images} />}
+                  <div className="thx-actions">
+                    <button aria-label="喜歡" onClick={() => toggle(i.id)}>
+                      <Heart
+                        size={24}
+                        fill={isLiked ? "#ff3040" : "none"}
+                        color={isLiked ? "#ff3040" : "currentColor"}
+                      />
+                      {thCount(i.likes + (isLiked ? 1 : 0))}
+                    </button>
 
-          <div className="thx-actions">
-            <button aria-label="喜歡" onClick={() => toggle(i.id)}>
-              <Heart
-                size={24}
-                fill={isLiked ? "#ff3040" : "none"}
-                color={isLiked ? "#ff3040" : "currentColor"}
-              />
-              {thCount(i.likes + (isLiked ? 1 : 0))}
-            </button>
+                    <button aria-label="留言">
+                      <MessageCircle size={24} />
+                      {thCount(comments)}
+                    </button>
 
-            <button aria-label="留言">
-              <MessageCircle size={24} />
-              {thCount(comments)}
-            </button>
+                    <button aria-label="轉發">
+                      <Repeat2 size={24} />
+                      {thCount(Number(i.meta?.reposts ?? 0))}
+                    </button>
 
-            <button aria-label="轉發">
-              <Repeat2 size={24} />
-              {thCount(Number(i.meta?.reposts ?? 0))}
-            </button>
+                    <button aria-label="傳送">
+                      <Send size={23} />
+                      {thCount(Number(i.meta?.shares ?? 0))}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          );
+        })}
 
-            <button aria-label="傳送">
-              <Send size={23} />
-              {thCount(Number(i.meta?.shares ?? 0))}
-            </button>
-          </div>
-        </div>
-      </article>
-    </div>
-  );
-})}
-
-{!posts.length && <p className="thx-empty">還沒有串文</p>}
-
+        {!posts.length && <p className="thx-empty">還沒有串文</p>}
       </div>
 
       <nav className="thx-nav">
@@ -656,7 +691,7 @@ export function RedbookSkin(p: Props) {
               <Media item={i} />
               <strong>{i.title}</strong>
               <div>
-                <Avatar name={i.sender} />
+                <Avatar name={i.sender} src={i.avatar} />
                 <small>{i.sender}</small>
                 <Heart size={12} />
                 <small>{i.likes}</small>

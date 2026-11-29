@@ -196,11 +196,18 @@ export function makeItem(partial: Partial<Item> = {}): Item {
 export function validateWork(input: unknown): Work {
   return workSchema.parse(input);
 }
+// 網站放在子路徑（例如 /專案名稱/）時，把 /chat/1.png 補成 /專案名稱/chat/1.png
+export function withBase(value: string) {
+  const base = import.meta.env.BASE_URL;
+  if (!value.startsWith("/") || value.startsWith("//")) return value;
+  if (base !== "/" && value.startsWith(base)) return value;
+  return base.replace(/\/$/, "") + value;
+}
 export function safeMedia(value: string) {
-  return value.startsWith("/") ||
+  const ok =
+    value.startsWith("/") ||
     /^data:(image\/(png|jpeg|webp|gif)|audio\/(mpeg|mp3|wav|ogg|webm|mp4)|video\/(mp4|webm));base64,[a-zA-Z0-9+/=\s]+$/.test(
       value,
-    )
-    ? value
-    : "";
+    );
+  return ok ? withBase(value) : "";
 }

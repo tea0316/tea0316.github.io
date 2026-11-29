@@ -9,10 +9,12 @@ import {
   usePlayer,
 } from "../player";
 import { useSkinState } from "../skinState";
+import { useCoverColor } from "./MediaSkins";
 import { setCallInfo } from "../phoneCall";
 import { usePhoneItems } from "../phoneData";
 import { takeDial, endCallReturn } from "../phoneDial";
 import { useVolume } from "../volume";
+import { safeMedia, withBase } from "../schema";
 import {
     Calendar,
     Camera,
@@ -174,10 +176,64 @@ function ContactBook({
           ))}
         </div>
       ))}
+      {list.length > 0 && <p className="ct-count">{list.length} 位聯絡人</p>}
     </>
   );
 }
+// 通話紀錄右側的日期：今天、昨天、星期幾、其他顯示 月/日
+const dayLabel = (t: string) => {
+  const d = new Date(t.slice(0, 10) + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return t.slice(5, 10).replace("-", "/");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today.getTime() - d.getTime()) / 86400000);
+  if (diff === 0) return "今天";
+  if (diff === 1) return "昨天";
+  if (diff > 1 && diff < 7) return "星期" + "日一二三四五六"[d.getDay()];
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+};
 
+// 簡單的提示音：同時播放幾個頻率，dur 秒後淡出
+let toneCtx: AudioContext | null = null;
+const playTone = (freqs: number[], dur: number, level: number) => {
+  try {
+    if (!toneCtx) toneCtx = new AudioContext();
+    const ctx = toneCtx;
+    void ctx.resume();
+    const t = ctx.currentTime;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(level, t);
+    gain.gain.setValueAtTime(level, t + Math.max(0, dur - 0.06));
+    gain.gain.linearRampToValueAtTime(0.0001, t + dur);
+    gain.connect(ctx.destination);
+    freqs.forEach((f) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = f;
+      o.connect(gain);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    });
+  } catch {
+    // 瀏覽器不支援就不發聲
+  }
+};
+// 通話開始時先把音效引擎啟動，掛斷音才不會慢半拍
+const warmTone = () => {
+  try {
+    if (!toneCtx) toneCtx = new AudioContext();
+    void toneCtx.resume();
+  } catch {
+    // 瀏覽器不支援就略過
+  }
+};
+
+// 鍵盤按鍵音（每個鍵由兩個頻率組成）
+const DTMF: Record<string, number[]> = {
+  "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+  "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+  "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+  "*": [941, 1209], "0": [941, 1336], "#": [941, 1477],
+};
 export function PhoneSkin(p: Props) {
   const { tab, setTab, q, setQ, items } = useContent(p, "最近通話");
   const [digits, setDigits] = useState(""),
@@ -195,7 +251,13 @@ export function PhoneSkin(p: Props) {
   const contacts = items
     .filter((i) => i.folder === CONTACT)
     .sort((a, b) => a.title.localeCompare(b.title, "zh-Hant"));
- const records = items.filter((i) => i.folder !== CONTACT && i.folder !== VM);
+const records = items
+    .filter((i) => i.folder !== CONTACT && i.folder !== VM)
+    .sort((a, b) => b.time.localeCompare(a.time)); // 新的在上面
+  // 還沒看過的未接來電數量
+  const missedCount = records.filter(
+    (i) => meta(i, "status") === "未接" && !i.read,
+  ).length;
 
   // 鍵盤輸入的號碼，有沒有對應的聯絡人
   const matched = digits
@@ -250,7 +312,13 @@ export function PhoneSkin(p: Props) {
     onInfo?: () => void,
   ) => (
     <div className={"cr" + (dir === "missed" ? " missed" : "")} key={key}>
-      <button className="cr-main" onClick={() => setCall(name)}>
+           <button
+        className="cr-main"
+        onClick={() => {
+          if (items.some((x) => x.id === key)) p.onRead(key); // 點了就算看過
+          setCall(name);
+        }}
+      >
         <span className="cr-dir">
           {dir === "out" ? <ArrowUpRight size={15} /> : <ArrowDownLeft size={15} />}
         </span>
@@ -263,11 +331,14 @@ export function PhoneSkin(p: Props) {
           {time && <span>{time}</span>}
         </span>
       </button>
-      {onInfo && (
-        <button className="cr-info" aria-label="詳細資料" onClick={onInfo}>
-          <Info size={22} />
-        </button>
-      )}
+          <button
+        className="cr-info"
+        aria-label="詳細資料"
+        onClick={onInfo}
+        style={{ cursor: onInfo ? "pointer" : "default" }}
+      >
+        <Info size={22} />
+      </button>
     </div>
   );
   // 撥號時的「嘟——」聲（1 秒響、2 秒停），接通、掛斷、無人接聽就停
@@ -299,8 +370,9 @@ export function PhoneSkin(p: Props) {
   }, [call, phase]);
   
   // 開始通話：1.8 秒後接通（沒台詞就無人接聽），台詞一行一行出現
-  useEffect(() => {
+    useEffect(() => {
     if (!call) return;
+    warmTone();
     const lines = parseLines(callItem?.body ?? "");
     const ans = Number(callItem?.meta.answer);
     const answerMs = (callItem?.meta.answer && Number.isFinite(ans) ? ans : 1.8) * 1000;
@@ -315,12 +387,12 @@ export function PhoneSkin(p: Props) {
     };
     const play = (i: number, slow: boolean) => {
             if (i >= lines.length) {
-        // 台詞說完：停一下就自動掛斷，並記進最近通話
+        // 台詞說完：停一陣子就自動掛斷，並記進最近通話
         at(() => {
-          record(call);
+          playTone([480, 620], 0.2, 0.1 * Number(vol)); record(call);
           endCallReturn();
           setCall("");
-        }, 64000);
+        }, 46000);
         return;
       }
       const L = lines[i];
@@ -340,7 +412,7 @@ export function PhoneSkin(p: Props) {
       if (!lines.length) {
         setPhase("none");
                 at(() => {
-          record(call);
+          playTone([480, 620], 0.2, 0.1 * Number(vol)); record(call);
           endCallReturn();
           setCall("");
         }, 1800);
@@ -369,6 +441,7 @@ export function PhoneSkin(p: Props) {
     () => () => setCallInfo({ active: false, name: "", phase: "dial", secs: 0 }),
     [],
   );
+
   // 字幕自動捲到最下面
   useEffect(() => {
     capRef.current?.scrollTo({ top: capRef.current.scrollHeight });
@@ -387,7 +460,13 @@ export function PhoneSkin(p: Props) {
   </div>
   <div className="kp-grid">
     {["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => (
-      <button key={k} onClick={() => setDigits((s) => (s.length < 15 ? s + k : s))}>
+          <button
+        key={k}
+        onClick={() => {
+          playTone(DTMF[k], 0.14, 0.08 * Number(vol));
+          setDigits((s) => (s.length < 15 ? s + k : s));
+        }}
+      >
         <b>{k}</b>
         <small>
           {
@@ -512,7 +591,7 @@ export function PhoneSkin(p: Props) {
                         : meta(i, "status") === "未接"
                           ? "missed"
                           : "in",
-                      i.time.slice(5, 10).replace("-", "/"),
+                      dayLabel(i.time),
                       i.time.slice(11, 16),
                       () => p.onItem(i),
                     )
@@ -531,7 +610,17 @@ export function PhoneSkin(p: Props) {
         tabs={["最近通話", "聯絡人", "鍵盤", "語音信箱"]}
         value={tab}
         set={setTab}
-        icons={[<Clock />, <Users />, <Grid />, <Voicemail />]}
+                icons={[
+          <span className="pn-badge-wrap">
+            <Clock />
+            {missedCount > 0 && (
+              <b className="pn-badge">{missedCount > 99 ? "99+" : missedCount}</b>
+            )}
+          </span>,
+          <Users />,
+          <Grid />,
+          <Voicemail />,
+        ]}
       />
 {call && (
   <div className="virtual-call">
@@ -559,7 +648,7 @@ export function PhoneSkin(p: Props) {
   className="end"
   aria-label="掛斷"
   onClick={() => {
-    record(call);
+    playTone([480, 620], 0.2, 0.1 * Number(vol)); record(call);
     setCall("");
     endCallReturn();
   }}
@@ -901,7 +990,7 @@ export function PhotosSkin(p: Props) {
               >
                 {/* 👇 直接放圖片，不要讓 Media 元件影響排版 */}
                 <img 
-                  src={item.media} 
+              src={safeMedia(item.media)} 
                   alt={item.title} 
                   style={{ 
                     width: "100%", 
@@ -953,7 +1042,7 @@ export function CameraSkin(p: Props) {
   const currentFrame = picks[`${facing}-${mode}`];
 
   const handleShutter = () => {
-    const audio = new Audio("/shutter.mp3");
+    const audio = new Audio(withBase("/shutter.mp3"));
     audio.play().catch(() => {});
     if (flashOn) {
       setFlashAnim(true);
@@ -978,7 +1067,7 @@ export function CameraSkin(p: Props) {
           currentFrame.kind === "video" ? (
             <video
               key={currentFrame.id}
-              src={currentFrame.media}
+              src={safeMedia(currentFrame.media)}
               autoPlay
               loop
               muted={meta(currentFrame, "muted") === "true"}
@@ -989,7 +1078,7 @@ export function CameraSkin(p: Props) {
           ) : (
             <img
               key={currentFrame.id}
-              src={currentFrame.media}
+              src={safeMedia(currentFrame.media)}
               alt={currentFrame.title}
               style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }}
             />
@@ -1016,9 +1105,9 @@ export function CameraSkin(p: Props) {
           {currentFrame && (
             <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
               {currentFrame.kind === "video" ? (
-                <video src={currentFrame.media} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                <video src={safeMedia(currentFrame.media)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               ) : (
-                <img src={currentFrame.media} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                <img src={safeMedia(currentFrame.media)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               )}
             </div>
           )}
@@ -1052,13 +1141,16 @@ function hasItemContent(item: SafariItem): boolean {
   );
   return hasBody || hasMeta;
 }
+// 網頁內頁的媒體：站內路徑自動補子路徑，完整網址（https://…）維持原樣
+const pageMedia = (v: string) =>
+  /^https?:\/\//i.test(v) ? v : safeMedia(v);
 
 function renderItemDetail(item: SafariItem) {
   const m = item.meta || {};
   const bodyText = String(item.body || "").trim();
-  const imageSrc = String(m.image || "").trim();
-  const videoSrc = String(m.video || "").trim();
-  const posterSrc = String(m.poster || "").trim() || undefined;
+  const imageSrc = pageMedia(String(m.image || "").trim());
+  const videoSrc = pageMedia(String(m.video || "").trim());
+  const posterSrc = pageMedia(String(m.poster || "").trim()) || undefined;
   const caption = String(m.caption || "").trim();
   const linkUrl = String(m.linkUrl || "").trim();
   const linkLabel = String(m.linkLabel || "").trim() || linkUrl;
@@ -2255,13 +2347,26 @@ export function FilesSkin(p: Props) {
         </div>
     );
 }
-function AMNowPlaying({ close }: { close: () => void }) {
+
+// Apple Music 彩蛋圖示對照表：左邊是歌曲 id，右邊是 public 裡的圖片路徑
+// 沒列在這裡的歌，就顯示普通愛心
+const AM_EGGS: Record<string, string> = {
+  "test-item-music-3": "/saxophone.png",
+};
+
+function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
   const { item, playing, pos, dur } = usePlayer();
   const isEnding = playing && dur > 0 && dur - pos <= 42 && dur - pos > 0;
-  const [liked, setLiked] = useState(false); 
+  const [likedIds, setLikedIds] = useSkinState<string[]>(p, "am-likes", []); // 按過愛心的歌曲 id
   const [isPopped, setIsPopped] = useState(false);
   
   if (!item) return null;
+    const liked = likedIds.includes(item.id);
+  const toggleLike = () =>
+    setLikedIds(
+      liked ? likedIds.filter((id) => id !== item.id) : [...likedIds, item.id],
+    );
+  const egg = AM_EGGS[item.id]; // 這首歌有沒有彩蛋圖
   const u = coverUrl(item.avatar || "");
   const fmt = (s: number) =>
     `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -2276,13 +2381,13 @@ function AMNowPlaying({ close }: { close: () => void }) {
           ))}
         </div>
       )}  
-      {u && <div className="am-np-bg" style={{ backgroundImage: `url(${u})` }} />}
+      {u && <div className="am-np-bg" style={{ backgroundImage: `url("${u}")` }} />}
       <button className="am-np-grab" aria-label="收起" onClick={close}>
         <ChevronDown size={26} />
       </button>
       <div
         className={"am-np-cover" + (playing ? "" : " paused")}
-        style={u ? { backgroundImage: `url(${u})` } : undefined}
+        style={u ? { backgroundImage: `url("${u}")` } : undefined}
       >
         {!u && <Music size={64} />}
       </div>
@@ -2294,13 +2399,13 @@ function AMNowPlaying({ close }: { close: () => void }) {
         </div>
                 <button 
           className="am-np-heart" 
-          onClick={() => setLiked(!liked)}
+          onClick={toggleLike}
           aria-label="喜歡"
         >
-         {item.id === "test-item-music-3" ? ( 
+         {egg ? ( 
             <img 
-              src="/saxophone.png"
-              alt="薩克斯風" 
+              src={withBase(egg)}
+              alt="彩蛋"
               onClick={(e) => {
                 e.stopPropagation(); // 防止觸發外層的點擊事件
                 setIsPopped(true);   // 點擊時放大
@@ -2363,9 +2468,30 @@ function AMNowPlaying({ close }: { close: () => void }) {
 export function MusicSkin(p: Props) {
   const { items, q, setQ } = useContent(p, "收藏庫");
   const [tab, setTab] = useState("立即聆聽");
+    // 還沒做的功能：點了跳出小提示
+  const [tip, setTip] = useState("");
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(""), 600);
+    return () => clearTimeout(timer);
+  }, [tip]);
   const [full, setFull] = useState(false);
   const { item: song, playing } = usePlayer();
   const isMusicAppSong = items.some((i) => i.id === song?.id);
+    // 把目前歌曲的封面主色交給 CSS（迷你播放條、播放頁、狀態列共用）
+  const amColor = useCoverColor(
+    song && isMusicAppSong ? coverUrl(song.avatar || "") : "",
+  );
+  const amRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const screen = amRef.current?.closest<HTMLElement>(".phone-screen");
+    if (!screen) return;
+    if (amColor) screen.style.setProperty("--am-color", amColor);
+    else screen.style.removeProperty("--am-color");
+        return () => {
+      screen.style.removeProperty("--am-color");
+    };
+  }, [amColor]);
   // 如果當前播放的歌不是 Apple Music 的，而且正在播放，就自動暫停
   useEffect(() => {
     if (song && !isMusicAppSong && playing) {
@@ -2391,17 +2517,19 @@ export function MusicSkin(p: Props) {
   const art = (i: Item, cls = "am-art") => {
     const u = coverUrl(i.avatar || "");
     return (
-      <span className={cls} style={u ? { backgroundImage: `url(${u})` } : undefined}>
+      <span className={cls} style={u ? { backgroundImage: `url("${u}")` } : undefined}>
         {!u && <Music size={18} />}
       </span>
     );
   };
-
+  // 這首歌屬於哪個分頁：先看 meta.folder，再看外層 folder，都沒寫就放「收藏庫」
+  const folderOf = (i: Item) =>
+    String(i.meta?.folder || i.folder || "收藏庫");
   const currentTabItems = items.filter((i) => {
     if (tab === "搜尋") {
       return (i.title + i.sender).toLowerCase().includes(q.toLowerCase());
     }
-    return i.meta?.folder === tab;
+    return folderOf(i) === tab;
   });
   // 已解鎖或沒上鎖的歌，才可以進播放清單
   const freeItems = currentTabItems.filter(isFree);
@@ -2465,7 +2593,8 @@ export function MusicSkin(p: Props) {
 
   return (
     <div
-      className="catalog-skin native-music am"
+       className="catalog-skin native-music am"
+      ref={amRef}
       style={{ height: "100%", display: "flex", flexDirection: "column" }}
     >
       <Header p={p} />
@@ -2529,7 +2658,9 @@ export function MusicSkin(p: Props) {
         </div>
       )}
 
-      {full && isMusicAppSong && <AMNowPlaying close={() => setFull(false)} />}
+            {full && isMusicAppSong && (
+        <AMNowPlaying p={p} close={() => setFull(false)} />
+      )}
 
       <Tabs
         tabs={["立即聆聽", "瀏覽", "廣播", "收藏庫", "搜尋"]}
@@ -2537,11 +2668,32 @@ export function MusicSkin(p: Props) {
         set={(t) => {
           if (t === "立即聆聽" || t === "收藏庫") {
             setTab(t);
+          } else {
+            setTip(`${t}尚未開放`);
           }
         }}
         icons={[<Play />, <Grid />, <Radio />, <Music />, <Search />]}
       />
-
+      {tip && (
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: 120,
+            transform: "translateX(-50%)",
+            background: "rgba(183, 178, 178, 0.51)",
+            color: "#060505",
+            padding: "8px 16px",
+            borderRadius: 18,
+            fontSize: 13,
+            zIndex: 30,
+            pointerEvents: "none",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {tip}
+        </div>
+      )}
       {/* 輸入密碼視窗 */}
       {ask && (
         <div className="am-pw-mask" onClick={() => setAsk(null)}>

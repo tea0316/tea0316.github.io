@@ -73,7 +73,7 @@ function Avatar({
 }) {
   return (
     <span className={`skin-avatar ${round ? "round" : ""}`}>
-      {/^(\/|data:image\/)/.test(safeMedia(src)) ? (
+      {/^(\.\/|\/|data:image\/)/.test(safeMedia(src)) ? (
         <img src={safeMedia(src)} alt="" />
       ) : (
         name.slice(0, 1)

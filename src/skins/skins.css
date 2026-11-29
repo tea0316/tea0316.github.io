@@ -1,4 +1,33 @@
 /* ======================================================================
+   skins.css 目錄（用編輯器搜尋「NN｜」即可跳到該段）
+   00｜共用基礎元件與通用樣式
+   01｜iOS 系統 App（電話、聯絡人、照片、相機、Safari、備忘錄、行事曆、
+       郵件、時鐘、提醒事項、檔案、音樂、地圖、天氣、錢包、健康、尋找）
+   02｜通訊 App（聊天共用、QQ、Telegram、Discord、LINE、Messenger）
+   03｜社群 App（微博、X、Threads、Facebook、小紅書、Pinterest、Reddit、論壇、Snapchat）
+   04｜音樂串流 App（Spotify、網易雲音樂）
+   05｜影音與影片 App（YouTube、Bilibili、TikTok、Netflix）
+   06｜生活服務 App（支付寶、淘寶、外送）
+   07｜手機外框與系統共用介面
+   08｜跨 App 音樂播放元件與播放器
+   09｜特效與動畫
+   10｜TikTok 仿真補充
+   11｜音樂 App 鎖定畫面
+   12｜iOS 天氣 App 補充
+   13｜Instagram
+   ── 分散在多段的 App（改樣式時這幾段都要看）──
+   電話／聯絡人：01段、13段
+   Apple Music：01段、08段、09段、10段、11段
+   天氣：01段、07段、12段
+   Spotify：04段、08段、13段
+   網易雲音樂：04段、07段
+   TikTok：05段、10段
+   淘寶：06段、07段
+   外送：06段、07段
+   注意：後面的段落會覆蓋前面的同名規則，段落順序請勿調換。
+   ====================================================================== */
+
+/* ======================================================================
    00｜共用基礎元件與通用樣式
    共用控制項、目錄列表與跨 App 基礎排版
    ====================================================================== */
@@ -11,8 +40,7 @@
   overflow: clip;
   background: #fff;
   color: #18181b;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   font-size: 12px;
 }
 .catalog-loading {
@@ -208,7 +236,7 @@
    ====================================================================== */
 /* ===== iOS 系統 App｜電話與聯絡人 ===== */
 .native-phone {
-  --app-accent: #9ad0fa;
+  --app-accent: #2ac659;
 }
 .call-row {
   display: flex;
@@ -404,7 +432,7 @@
 }
 .native-phone .co-line.me {
   align-self: flex-end;
-  background: #9ad0fa;
+  background: rgba(255, 255, 255, 0.14);
 }
 .native-phone .vm-item {
   padding: 14px 16px;
@@ -416,59 +444,21 @@
   justify-content: space-between;
   align-items: baseline;
 }
-.native-phone .vm-h b { font-size: 17px; }
-.native-phone .vm-h time { color: #8e8e93; font-size: 14px; }
-.native-phone .vm-s { margin-top: 2px; color: #8e8e93; font-size: 14px; }
-.native-phone .vm-body { margin-top: 12px; }
+.native-phone .vm-h time {
+  color: #8e8e93;
+}
+.native-phone .vm-s {
+  margin-top: 2px;
+  color: #8e8e93;
+}
+.native-phone .vm-body {
+  margin-top: 12px;
+}
 .native-phone .vm-play {
   display: flex;
   align-items: center;
   gap: 10px;
   color: #8e8e93;
-  font-size: 13px;
-}
-.native-phone .vm-bar {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(128, 128, 128, 0.35);
-  overflow: hidden;
-}
-.native-phone .vm-bar u {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: #9ad0fa;
-}
-.native-phone .vm-tx {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(128, 128, 128, 0.14);
-  font-size: 15px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-.native-phone .vm-item {
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
-  cursor: pointer;
-}
-.native-phone .vm-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.native-phone .vm-h b { font-size: 17px; }
-.native-phone .vm-h time { color: #8e8e93; font-size: 14px; }
-.native-phone .vm-s { margin-top: 2px; color: #8e8e93; font-size: 14px; }
-.native-phone .vm-body { margin-top: 12px; }
-.native-phone .vm-play {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #8e8e93;
-  font-size: 13px;
 }
 .native-phone .vm-bar {
   flex: 1;
@@ -488,7 +478,6 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.14);
-  font-size: 15px;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -499,7 +488,6 @@
   gap: 20px 14px;
   padding: 8px 22px 18px;
 }
-
 .native-phone .co-opts button {
   display: flex !important;
   flex-direction: column;
@@ -513,7 +501,6 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-
 .native-phone .co-opts button span {
   width: 70px;
   height: 70px;
@@ -528,28 +515,23 @@
   color: #fff;
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
-
 .native-phone .co-opts button:active span {
   transform: scale(0.95);
 }
-
 .native-phone .co-opts button.on span {
   background: #fff;
   border-color: #fff;
   color: #1c1c1e;
 }
-
 .native-phone .co-opts button.end span {
   background: radial-gradient(circle at 50% 25%, #ff5a52, #e53935 75%);
   border-color: rgba(255, 130, 125, 0.35);
   box-shadow: 0 4px 14px rgba(229, 57, 53, 0.35);
   color: #fff;
 }
-
 .native-phone .co-opts button.end svg {
   transform: rotate(135deg);
 }
-
 .native-phone .co-opts button small {
   font-size: 13px;
   line-height: 1.2;
@@ -557,37 +539,14 @@
   color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
 }
-/* 通話畫面：整個手機底色統一 */
-.native-phone .virtual-call {
-  background: linear-gradient(#4b5661, #3a424b) !important;
-}
-.phone-screen:has(.virtual-call),
-.phone-screen:has(.virtual-call) .app-screen {
-  background: #4b5661 !important;
-  background-image: none !important;
-}
-.phone-screen:has(.virtual-call) .status-bar {
-  background: #4b5661 !important;
-  color: #fff !important;
-}
-.phone-screen:has(.virtual-call) .home-indicator {
-  background: #3a424b !important;
-  color: #fff !important;
-}
-.phone-screen:has(.virtual-call) .home-indicator::after {
-  background: #fff !important;
-}
 .native-phone .virtual-call {
   position: absolute;
-  inset: 0; /* 蓋滿整個手機畫面，不再留 20px 切出底條 */
+  inset: 0;
   z-index: 10;
-  background: linear-gradient(180deg, #4b5661 0%, #3a424b 100%) !important;
-  padding: 56px 20px 34px; /* 底部留空間給 home bar，但不切斷背景 */
+  padding: 56px 20px 34px;
 }
-
 /* 如果 .home-indicator 在 .virtual-call 之上，讓它背景透明 */
 .phone-screen:has(.virtual-call) .home-indicator {
-  background: transparent !important;
   box-shadow: none !important;
   border-top: 0 !important;
 }
@@ -685,7 +644,9 @@
   background: #f2f2f7 !important;
   background-image: none !important;
 }
-.native-phone { position: relative; }
+.native-phone {
+  position: relative;
+}
 .native-phone .ct-h {
   padding: 4px 18px;
   background: #f2f2f7;
@@ -887,7 +848,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.native-contacts { position: relative; }
+.native-contacts {
+  position: relative;
+}
 .native-contacts .ct-h {
   padding: 4px 18px;
   background: #f2f2f7;
@@ -990,70 +953,7 @@
   font-size: 10px;
   margin-top: 4px;
 }
-/* 相簿：照片方格 */
-.native-photos .photo-mosaic {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-}
-.native-photos .photo-mosaic > button {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: #e5e5ea;
-}
-.native-photos .photo-mosaic img,
-.native-photos .photo-mosaic video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.native-photos .photo-mosaic svg {
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-}
-.native-photos .media-count {
-  padding: 18px 0 8px;
-  text-align: center;
-  color: #8e8e93;
-  font-size: 15px;
-}
-
-/* 為你推薦 */
-.native-photos .pf-sec {
-  margin: 18px 16px 8px;
-  font-size: 20px;
-  font-weight: 700;
-}
-.native-photos .pf-row {
-  display: flex;
-  gap: 10px;
-  padding: 0 16px;
-  overflow-x: auto;
-}
-.native-photos .pf-card span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 36px 16px 14px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
-  color: #fff;
-}
-.native-photos .pf-card strong {
-  display: block;
-  font-size: 20px;
-}
-.native-photos .pf-card small {
-  font-size: 14px;
-  opacity: 0.85;
-}
-
 /* ==================== 相簿 App ==================== */
-
 /* ---- 整體版面 ---- */
 .native-photos {
   height: 100%;
@@ -1064,8 +964,7 @@
 .native-photos .catalog-scroll {
   flex: 1;
   overflow-y: auto;
-  padding-top: 54px; /* 避開狀態列 */
-  padding-bottom: 80px; /* 不被底部導覽列蓋住 */
+  padding-bottom: 80px;
 }
 .native-photos .pf-sec {
   margin: 18px 16px 8px;
@@ -1081,7 +980,6 @@
   color: #007aff;
   font-size: 17px;
 }
-
 /* ---- 圖庫／相簿內的照片方格 ---- */
 .native-photos .photo-mosaic {
   display: grid;
@@ -1103,7 +1001,7 @@
   object-fit: cover;
 }
 .native-photos .photo-mosaic svg {
-  position: absolute; /* 縮圖左下角的愛心 */
+  position: absolute;
   left: 4px;
   bottom: 4px;
 }
@@ -1113,7 +1011,6 @@
   color: #8e8e93;
   font-size: 15px;
 }
-
 .native-photos .pf-row {
   display: flex;
   gap: 10px;
@@ -1171,8 +1068,6 @@
   font-size: 14px;
   opacity: 0.85;
 }
-
-
 /* ---- 相簿列表 ---- */
 .native-photos .album-grid {
   display: grid;
@@ -1180,7 +1075,6 @@
   gap: 16px 12px;
   padding: 0 16px 16px;
 }
-
 /* 每個相簿項目 */
 .native-photos .album-grid > button {
   display: flex;
@@ -1193,7 +1087,6 @@
   background: none;
   text-align: left;
 }
-
 /* 所有相簿封面統一正方形 */
 .native-photos .album-grid img,
 .native-photos .album-grid video,
@@ -1205,7 +1098,6 @@
   object-fit: cover;
   border-radius: 10px;
 }
-
 /* 相簿名稱 */
 .native-photos .album-grid strong {
   display: flex;
@@ -1214,13 +1106,11 @@
   margin-top: 6px;
   font-size: 16px;
 }
-
 /* 照片數量 */
 .native-photos .album-grid small {
   color: #8e8e93;
   font-size: 14px;
 }
-
 /* 已上鎖封面 */
 .native-photos .album-grid .lock-cover {
   display: flex;
@@ -1229,13 +1119,11 @@
   background: linear-gradient(135deg, #3a3a3c 0%, #1c1c1e 100%);
   color: #fff;
 }
-
 .native-photos .album-grid .lock-cover svg {
   width: 32px;
   height: 32px;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
 }
-
 /* 👇 已上鎖的封面，直接加在相簿列表的規則裡面 */
 .native-photos .lock-cover {
   display: flex;
@@ -1251,7 +1139,6 @@
 .native-photos .lock-cover svg {
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
 }
-
 /* ===== 相簿解鎖畫面 (精緻版) ===== */
 .pf-lock-screen {
   display: flex;
@@ -1336,14 +1223,12 @@
   opacity: 0.8;
   transform: scale(0.98);
 }
-
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }
   50% { transform: translateX(6px); }
   75% { transform: translateX(-4px); }
 }
-
 /* ---- 底部導覽列 ---- */
 .native-photos .catalog-tabs {
   flex: none;
@@ -1379,7 +1264,6 @@
   font-size: 11px;
   font-weight: 500;
 }
-
 /* ---- 全螢幕預覽：照片完整顯示不裁切 ---- */
 [style*="z-index: 9999"] img,
 [style*="z-index: 9999"] video {
@@ -1392,7 +1276,7 @@
   margin-top: 0;
 }
 .native-photos .catalog-scroll {
-  padding-top:  10px;
+  padding-top: 10px;
 }
 [style*="z-index: 9999"] {
   position: absolute !important;
@@ -1400,10 +1284,7 @@
   width: 100% !important;
   height: 100% !important;
 }
-
 .native-camera {
-  background: #000;
-  color: #fff;
   --app-accent: #f6cf45;
 }
 .native-camera .catalog-nav {
@@ -1443,29 +1324,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(
-      to right,
-      transparent 32.9%,
-      #fff2 33%,
-      #fff2 33.2%,
-      transparent 33.3%,
-      transparent 66.5%,
-      #fff2 66.6%,
-      #fff2 66.8%,
-      transparent 66.9%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 32.9%,
-      #fff2 33%,
-      #fff2 33.2%,
-      transparent 33.3%,
-      transparent 66.5%,
-      #fff2 66.6%,
-      #fff2 66.8%,
-      transparent 66.9%
-    );
+  background: linear-gradient( to right, transparent 32.9%, #fff2 33%, #fff2 33.2%, transparent 33.3%, transparent 66.5%, #fff2 66.6%, #fff2 66.8%, transparent 66.9% ), linear-gradient( to bottom, transparent 32.9%, #fff2 33%, #fff2 33.2%, transparent 33.3%, transparent 66.5%, #fff2 66.6%, #fff2 66.8%, transparent 66.9% );
 }
 .camera-mode {
   display: flex;
@@ -1519,13 +1378,11 @@
   z-index: 50;
   padding-top: 59px !important;
 }
-
 /* 頂部狀態列 (閃光燈/HD) */
 .native-camera .camera-top {
   padding: 12px 16px 8px !important;
   background: #000 !important;
 }
-
 /* 讓取景框完全填滿中間的空間 */
 .native-camera .camera-view {
   position: relative;
@@ -1537,7 +1394,6 @@
   background: #151515;
   overflow: hidden;
 }
-
 /* 確保圖片或影片填滿整個取景框 */
 .native-camera .camera-view img,
 .native-camera .camera-view video,
@@ -1548,26 +1404,22 @@
   position: absolute;
   inset: 0;
 }
-
 /* 底部控制列 */
 .native-camera .camera-mode,
 .native-camera .camera-controls {
   background: #000 !important;
   z-index: 10;
 }
-
 /* 👇 關鍵：當相機打開時，強制整個手機螢幕、狀態列、Home Indicator 都是黑的 */
 .phone-screen:has(.native-camera),
 .phone-screen:has(.native-camera) .app-screen {
   background: #000 !important;
   background-image: none !important;
 }
-
 .phone-screen:has(.native-camera) .status-bar {
   background: #000 !important;
   color: #fff !important;
 }
-
 .phone-screen:has(.native-camera) .home-indicator {
   background: #000 !important;
 }
@@ -1597,7 +1449,6 @@
   overflow-y: auto;
   background: #f2f2f7;
 }
-
 /* --- 頂部標題與數量 --- */
 .sf-history-page {
   padding-bottom: 24px;
@@ -1622,7 +1473,6 @@
   color: #8e8e93;
   font-variant-numeric: tabular-nums;
 }
-
 /* --- 上方書籤列 --- */
 .sf-bookmark-bar {
   display: flex;
@@ -1654,7 +1504,6 @@
 .sf-bookmark-chip.is-clickable:active {
   background: #e5e5ea;
 }
-
 /* --- 群組小標與白底卡片 --- */
 .sf-history-section-label {
   padding: 16px 24px 8px;
@@ -1670,11 +1519,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .native-safari.sf-ref-theme .sf-history-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   box-sizing: border-box;
-  width: 100%;
   margin: 0;
   padding: 12px 14px;
   border: 0;
@@ -1719,7 +1564,6 @@
   justify-content: center;
   overflow: hidden;
 }
-
 .native-safari.sf-ref-theme .sf-video-fullscreen-player {
   width: 100%;
   height: 100%;
@@ -1729,7 +1573,6 @@
   display: block;
   background: #ffffff;
 }
-
 .native-safari.sf-ref-theme .sf-video-fullscreen-caption {
   position: absolute;
   left: 14px;
@@ -1743,7 +1586,6 @@
   text-align: center;
   pointer-events: none;
 }
-
 /* 左側圓角方框放大鏡 */
 .sf-history-icon {
   flex: none;
@@ -1755,7 +1597,6 @@
   display: grid;
   place-items: center;
 }
-
 /* 中間標題 */
 .sf-history-text {
   flex: 1;
@@ -1772,7 +1613,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .sf-history-chevron {
   flex: none;
   color: #c7c7cc;
@@ -1783,7 +1623,6 @@
   font-size: 14px;
   color: #8e8e93;
 }
-
 /* --- 底部膠囊列 + 工具列 --- */
 .native-safari.sf-ref-theme .safari-bottom {
   display: flex;
@@ -1836,7 +1675,6 @@
   color: #8e8e93;
   user-select: none;
 }
-
 .native-safari.sf-ref-theme .safari-toolbar {
   display: flex;
   justify-content: space-around;
@@ -1852,7 +1690,6 @@
   color: #007aff !important;
   opacity: 1;
 }
-
 /* --- 內頁閱讀 --- */
 .native-safari.sf-ref-theme .sf-site {
   min-height: 100%;
@@ -1920,12 +1757,10 @@
   gap: 12px;
   width: 100%;
 }
-
 .native-safari.sf-ref-theme .sf-history-text {
   flex: 1;
   min-width: 0;
 }
-
 .native-safari.sf-ref-theme .sf-history-chevron {
   margin-left: auto;
   flex-shrink: 0;
@@ -2023,7 +1858,6 @@
 .native-notes .nt-card > button svg:last-child {
   color: #c7c7cc;
 }
-
 /* 備忘錄列表的每一則 */
 .native-notes .nt-notes > button {
   flex-direction: column;
@@ -2057,7 +1891,6 @@
   color: #8e8e93;
   font-size: 13px;
 }
-
 /* 底部 */
 .native-notes .nt-footer {
   position: relative;
@@ -2085,7 +1918,6 @@
   font-size: 15px;
   color: #3c3c43;
 }
-
 /* 手機上下色條統一 */
 .phone-screen:has(.native-notes),
 .phone-screen:has(.native-notes) .app-screen,
@@ -2117,13 +1949,6 @@
   width: 28px;
   height: 28px;
   padding: 0;
-}
-.native-notes .nt-more {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
   border: 1.5px solid #e5a800;
   border-radius: 50%;
   background: none;
@@ -2141,14 +1966,12 @@
   display: flex;
   flex-direction: column;
 }
-
 .nd-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
 }
-
 .nd-back {
   display: flex;
   align-items: center;
@@ -2160,12 +1983,10 @@
   margin-left: -8px;
   cursor: pointer;
 }
-
 .nd-actions {
   display: flex;
   gap: 16px;
 }
-
 .nd-actions button {
   background: none;
   border: none;
@@ -2173,84 +1994,36 @@
   padding: 0;
   cursor: pointer;
 }
-
 .nd-content {
   flex: 1;
   padding: 16px 24px;
   overflow-y: auto;
 }
-
 .nd-date {
   text-align: center;
   color: #8e8e93;
   font-size: 13px;
   margin-bottom: 16px;
 }
-
 .nd-title {
   font-size: 28px;
   font-weight: 700;
   color: #000;
   margin: 0 0 16px 0;
 }
-
 .nd-body {
   font-size: 17px;
   line-height: 1.6;
   color: #000;
-  white-space: pre-wrap; /* 保留換行 */
+  white-space: pre-wrap;
 }
-
-/* 內文頁底部工具列外層 */
-.nd-footer-wrapper {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 20px;
-  z-index: 10;
-}
-
-/* 膠囊狀工具列 */
-.nd-tools {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: #fff;
-  border-radius: 30px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-
-.nd-tools button {
-  background: none;
-  border: none;
-  color: #000;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-
 /* 右下角的編輯按鈕 */
 .nd-edit-btn {
-  background: none;
-  border: none;
-  color: #e5a800;
   padding: 12px;
-  cursor: pointer;
-}
-
-/* 內文區塊預留底部空間 */
-.note-detail .nd-content {
-  padding: 16px 24px 100px 24px !important;
 }
 .nd-footer-wrapper {
   position: absolute;
-  bottom: 30px; /* 👈 往上浮一點，不要貼著底部 */
+  bottom: 30px;
   left: 0;
   right: 0;
   display: flex;
@@ -2258,9 +2031,8 @@
   align-items: center;
   padding: 0 24px;
   z-index: 10;
-  pointer-events: none; /* 讓外層不要擋住點擊 */
+  pointer-events: none;
 }
-
 /* 左邊的膠囊工具列 */
 .nd-tools {
   display: flex;
@@ -2269,11 +2041,9 @@
   padding: 12px 20px;
   background: #fff;
   border-radius: 30px;
-  /* 👇 加上陰影，讓它看起來浮空 */
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
   pointer-events: auto;
 }
-
 .nd-tools button {
   background: none;
   border: none;
@@ -2283,7 +2053,6 @@
   display: flex;
   align-items: center;
 }
-
 /* 右邊的圓形編輯按鈕 */
 .nd-edit-btn {
   width: 48px;
@@ -2294,21 +2063,18 @@
   background: #fff;
   border: none;
   border-radius: 50%;
-  color: #e5a800; /* 黃色圖示 */
-  /* 👇 圓形按鈕也要有陰影 */
+  color: #e5a800;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   pointer-events: auto;
 }
-
 /* 內文區塊預留底部空間，避免被工具列擋住 */
 .note-detail .nd-content {
   padding: 16px 24px 120px 24px !important;
 }
-
 /* 確認圖示的顏色 */
 .nd-tools svg {
-  stroke-width: 2.2; /* 讓線條粗一點，看起來更清楚 */
+  stroke-width: 2.2;
 }
 /* ===== 備忘錄密碼解鎖 Modal ===== */
 .nt-pin-modal {
@@ -2321,7 +2087,6 @@
   justify-content: center;
   backdrop-filter: blur(10px);
 }
-
 .nt-pin-box {
   background: #fff;
   width: 280px;
@@ -2333,20 +2098,17 @@
   text-align: center;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
-
 .nt-pin-box h2 {
   font-size: 18px;
   font-weight: 700;
   margin: 12px 0 4px;
   color: #000;
 }
-
 .nt-pin-box p {
   font-size: 13px;
   color: #8e8e93;
   margin: 0 0 16px;
 }
-
 .nt-pin-box input {
   width: 100%;
   padding: 12px;
@@ -2359,30 +2121,25 @@
   outline: none;
   margin-bottom: 8px;
 }
-
 .nt-pin-box input:focus {
   border-color: #e5a800;
 }
-
 .nt-pin-box input.error {
   border-color: #ff3b30;
   background: #fff5f5;
   animation: shake 0.4s ease-in-out;
 }
-
 .nt-pin-box .error-text {
   color: #ff3b30;
   font-size: 12px;
   margin-bottom: 8px;
 }
-
 .nt-pin-actions {
   display: flex;
   gap: 12px;
   width: 100%;
   margin-top: 8px;
 }
-
 .nt-pin-actions button {
   flex: 1;
   padding: 12px;
@@ -2392,17 +2149,14 @@
   font-weight: 600;
   cursor: pointer;
 }
-
 .nt-pin-actions button:first-child {
   background: #e5e5ea;
   color: #000;
 }
-
 .nt-pin-actions button.confirm {
   background: #e5a800;
   color: #fff;
 }
-
 /* 讓內文頁的背景與底部統一 */
 .phone-screen:has(.note-detail),
 .phone-screen:has(.note-detail) .app-screen,
@@ -2410,7 +2164,6 @@
 .phone-screen:has(.note-detail) .home-indicator {
   background: #FFFEF8 !important;
 }
-
 /* ===== iOS 系統 App｜行事曆與郵件 ===== */
 .month-title {
   position: relative;
@@ -2437,18 +2190,6 @@
   padding: 4px;
   color: #ee4d4d;
 }
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px 2px;
-  padding: 0 11px 18px;
-}
-.calendar-grid > small {
-  text-align: center;
-  color: #aaa;
-  font-size: 15px !important;
-  padding: 6px 0;
-}
 /* 星期列（日本式：月～日，週日紅色、週六藍色） */
 .calendar-grid {
   display: grid;
@@ -2456,24 +2197,20 @@
   gap: 5px 2px;
   padding: 0 11px 18px;
 }
-
 .calendar-grid > small {
   text-align: center;
   color: #aaa;
   font-size: 15px !important;
   padding: 6px 0;
 }
-
 /* 星期日：紅色（第7欄） */
 .calendar-grid > small:nth-of-type(7) {
   color: #e5534b;
 }
-
 /* 星期六：藍色（第6欄） */
 .calendar-grid > small:nth-of-type(6) {
   color: #72bef7;
 }
-
 .month-title .today-btn {
   display: inline-flex;
   align-items: center;
@@ -2489,15 +2226,12 @@
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease;
 }
-
 .month-title .today-btn:hover {
   background: #fdf0f2;
 }
-
 .month-title .today-btn:active {
   transform: scale(0.96);
 }
-
 /* 2. 日期按鈕：加大字體、預留底部小圓點空間 */
 .calendar-grid button {
   position: relative;
@@ -2526,7 +2260,6 @@
   left: 50%;
   transform: translateX(-50%);
 }
-
 /* 下方日期標題列 */
 .agenda-header {
   display: flex;
@@ -2550,7 +2283,6 @@
   border: none;
   cursor: pointer;
 }
-
 /* 行程卡片：左側大日號＋週幾，右側紅線＋時間＋標題 */
 .calendar-event {
   display: flex;
@@ -2614,11 +2346,9 @@
   font-weight: 500;
   cursor: pointer;
 }
-
 .date-picker-arrow {
   font-size: 11px;
 }
-
 /* 日期選擇器背景 */
 .date-picker-overlay {
   position: fixed;
@@ -2629,7 +2359,6 @@
   justify-content: center;
   background: rgba(0, 0, 0, 0.25);
 }
-
 /* 日期選擇器本體 */
 .date-picker-modal {
   width: min(90%, 360px);
@@ -2638,7 +2367,6 @@
   padding: 16px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
-
 /* 標題列 */
 .date-picker-heading {
   position: relative;
@@ -2648,7 +2376,6 @@
   gap: 120px;
   margin-bottom: 12px;
 }
-
 /* 選擇日期：固定正中央 */
 .date-picker-heading strong {
   position: absolute;
@@ -2659,7 +2386,6 @@
   color: #333;
   white-space: nowrap;
 }
-
 /* 取消與確定按鈕 */
 .date-picker-heading button {
   border: 1px solid #ee4d4d;
@@ -2670,13 +2396,11 @@
   border-radius: 999px;
   cursor: pointer;
 }
-
 /* 確定按鈕 */
 .date-picker-heading button:last-child {
   background: #ee4d4d;
   color: #fff;
 }
-
 /* 三欄滾輪 */
 .date-wheel-container {
   position: relative;
@@ -2686,7 +2410,6 @@
   height: 168px;
   overflow: hidden;
 }
-
 /* 單一滾輪 */
 .date-wheel {
   height: 168px;
@@ -2698,11 +2421,9 @@
   box-sizing: border-box;
   text-align: center;
 }
-
 .date-wheel::-webkit-scrollbar {
   display: none;
 }
-
 /* 每個日期 */
 .date-wheel-item {
   height: 56px;
@@ -2714,14 +2435,12 @@
   color: #c5c5c5;
   font-weight: 400;
 }
-
 /* 中間選中的日期 */
 .date-wheel-item.active {
   color: #222;
   font-size: 25px;
   font-weight: 600;
 }
-
 /* 中間選取區域 */
 .date-wheel-highlight {
   position: absolute;
@@ -2733,7 +2452,6 @@
   border-bottom: 1px solid #eee;
   pointer-events: none;
 }
-
 .mail-folders {
   display: flex;
   gap: 8px;
@@ -2809,13 +2527,11 @@
   color: #1c1e21;
   --app-accent: #ff9500;
 }
-
 .ckx-scroll {
   flex: 1;
   overflow-y: auto;
   padding-bottom: 20px;
 }
-
 /* 頂部標題列 */
 .ckx-head {
   display: flex;
@@ -2823,14 +2539,12 @@
   justify-content: space-between;
   padding: 16px 18px 26px;
 }
-
 .ckx-head h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
   color: #1c1e21;
 }
-
 .ckx-head button {
   background: none;
   border: none;
@@ -2841,7 +2555,6 @@
   align-items: center;
   justify-content: center;
 }
-
 /* ===== 世界時鐘：上方主時鐘 + 圓角半透明卡片 ===== */
 .ckx-hero {
   display: flex;
@@ -2850,7 +2563,6 @@
   padding: 20px 16px 26px;
   gap: 6px;
 }
-
 .ckx-hero-time {
   font-size: 40px;
   font-weight: 600;
@@ -2859,20 +2571,17 @@
   letter-spacing: 0.5px;
   font-variant-numeric: tabular-nums;
 }
-
 .ckx-hero-tz {
   font-size: 15px;
   font-weight: 500;
   color: #4a4f55;
 }
-
 .ckx-cards {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 0 16px 24px;
 }
-
 /* 純白底上的半透明灰霧圓角卡片 */
 .ckx-card {
   display: flex;
@@ -2883,25 +2592,21 @@
   background: rgba(165, 170, 178, 0.5);
   color: #ffffff;
 }
-
 .ckx-card-left {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-
 .ckx-card-left b {
   font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
   color: #454141c8;
 }
-
 .ckx-card-left span {
   font-size: 13px;
   color: #454141c8;
 }
-
 .ckx-card-time {
   font-size: 34px;
   font-weight: 500;
@@ -2909,7 +2614,6 @@
   color: #454141c8;
   font-variant-numeric: tabular-nums;
 }
-
 /* ===== 鬧鐘分頁 ===== */
 .ckx-row {
   display: flex;
@@ -2922,7 +2626,6 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   gap: 12px;
 }
-
 .ckx-row > div:first-child {
   display: flex;
   flex-direction: column;
@@ -2930,7 +2633,6 @@
   gap: 4px;
   min-width: 0;
 }
-
 .ckx-big {
   font-size: 38px;
   line-height: 1;
@@ -2939,23 +2641,19 @@
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
-
 .ckx-big.off {
   color: #9aa0a6;
 }
-
 .ckx-sub {
   font-size: 13px;
   color: #666666;
 }
-
 .ckx-empty {
   text-align: center;
   color: #888888;
   padding: 48px 16px;
   font-size: 14px;
 }
-
 /* 開關按鈕 */
 .ckx-switch {
   width: 50px;
@@ -2971,7 +2669,6 @@
   flex-shrink: 0;
   transition: background-color 0.2s ease;
 }
-
 .ckx-switch > i {
   display: block;
   width: 26px;
@@ -2981,15 +2678,12 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s ease;
 }
-
 .ckx-switch.on {
   background: #34c759;
 }
-
 .ckx-switch.on > i {
   transform: translateX(20px);
 }
-
 /* ===== 碼表區塊 ===== */
 .ckx-sw {
   display: flex;
@@ -2997,7 +2691,6 @@
   align-items: center;
   padding: 36px 16px 24px;
 }
-
 .ckx-sw-d {
   font-size: 54px;
   line-height: 1.1;
@@ -3005,14 +2698,12 @@
   color: #111111;
   font-variant-numeric: tabular-nums;
 }
-
 .ckx-sw-b {
   display: flex;
   justify-content: center;
   gap: 64px;
   margin-top: 38px;
 }
-
 .ckx-sw-b button {
   width: 64px;
   height: 64px;
@@ -3024,23 +2715,19 @@
   background: rgba(0, 0, 0, 0.08);
   color: #333333;
 }
-
 .ckx-sw-b button.gr {
   background: rgba(52, 199, 89, 0.18);
   color: #1f8b3d;
 }
-
 .ckx-sw-b button.r {
   background: rgba(255, 59, 48, 0.16);
   color: #d93025;
 }
-
 .ckx-sw-l {
   width: 100%;
   margin-top: 28px;
   padding: 0 4px;
 }
-
 .ckx-sw-l > div {
   display: flex;
   justify-content: space-between;
@@ -3052,7 +2739,6 @@
   color: #333333;
   font-variant-numeric: tabular-nums;
 }
-
 /* ===== 底部導覽列 ===== */
 .ckx-nav {
   display: flex;
@@ -3063,7 +2749,6 @@
   padding: 8px 0 10px;
   flex-shrink: 0;
 }
-
 .ckx-nav button {
   background: none;
   border: none;
@@ -3076,7 +2761,6 @@
   font-size: 11px;
   padding: 2px 12px;
 }
-
 .ckx-nav button.on {
   color: var(--app-accent);
   font-weight: 600;
@@ -3287,10 +2971,6 @@
   height: 30px;
   order: 4;
 }
-/* Apple Music：單首歌上鎖 */
-.native-music.am {
-  position: relative;
-}
 .native-music .am-lock-ico {
   flex: none;
   margin-right: 6px;
@@ -3361,27 +3041,26 @@
 .native-music .am-row.locked .am-title {
   filter: blur(3px);
 }
-
 /* 輸錯密碼：震動 */
 @keyframes am-shake {
   0%,
   100% {
-    transform: translateX(0);
+  transform: translateX(0);
   }
   15% {
-    transform: translateX(-12px);
+  transform: translateX(-12px);
   }
   30% {
-    transform: translateX(10px);
+  transform: translateX(10px);
   }
   45% {
-    transform: translateX(-8px);
+  transform: translateX(-8px);
   }
   60% {
-    transform: translateX(6px);
+  transform: translateX(6px);
   }
   75% {
-    transform: translateX(-3px);
+  transform: translateX(-3px);
   }
 }
 .native-music .am-pw.shake {
@@ -3403,8 +3082,6 @@
 .phone-screen:has(.native-music):not(:has(.am-pw-mask)) .home-indicator {
   background: #f9f9f9 !important;
 }
-
-
 /* ===== iOS 系統 App｜地圖 ===== */
 .fiction-map {
   flex: 1;
@@ -3536,13 +3213,7 @@
 .weather-cities > .selected {
   background: #ffffff40;
 }
-
 /* ===== iOS 系統 App｜錢包 ===== */
-
-.native-wallet {
-  background: #f2f2f7;
-}
-
 .wallet-stack {
   padding: 0 15px 20px;
   display: flex;
@@ -3550,7 +3221,6 @@
   align-items: center;
   gap: 12px;
 }
-
 .wallet-card {
   width: calc(100% - 24px);
   margin: 0 auto;
@@ -3560,7 +3230,6 @@
   box-shadow: 0 3px 10px #0002;
   flex-shrink: 0;
 }
-
 .wallet-card img {
   display: block;
   width: 100%;
@@ -3572,12 +3241,10 @@
 .native-wallet header {
   background: #f2f2f7 !important;
 }
-
 /* 隱藏中間的 App 名稱 */
 .native-wallet .catalog-nav strong {
   display: none;
 }
-
 /* 移除底部分隔線 */
 .native-wallet .catalog-nav {
   border-bottom: none !important;
@@ -3601,7 +3268,6 @@
   padding: 0;
   color: #111;
 }
-
 /* 錢包：背景統一成同一種灰 */
 .native-wallet,
 .native-wallet .catalog-scroll {
@@ -3617,7 +3283,6 @@
 .phone-screen:has(.native-wallet) .home-indicator {
   background: #f2f2f7 !important;
 }
-
 /* ===== iOS 系統 App｜健康 ===== */
 .native-health {
   background: #f2f2f7;
@@ -4166,7 +3831,6 @@
   object-fit: cover;
   border-radius: inherit;
 }
-
 /* ===== 通訊 App｜Messenger ===== */
 .messenger-ui {
   --app-accent: #6262d8;
@@ -4440,7 +4104,6 @@
   font-size: 11px;
   margin-top: 6px;
 }
-
 /* ===== 社群 App｜Threads ===== */
 .threads-ui {
   --app-accent: #111;
@@ -4641,19 +4304,17 @@
 .thx-by strong {
   font-weight: 700;
   font-size: 16px;
-  line-height: 1; 
+  line-height: 1;
 }
-
 /* 時間 (2小時) */
 .thx-by small {
   color: #999;
   font-size: 14px;
   line-height: 1;
   margin-left: 4px;
-  transform: translateY(-1px); /* 👈 往上提 1px */
+  transform: translateY(-1px);
 }
 .thx-more {
-  margin-left: auto;
   margin-left: auto;
   color: #999;
   flex: none;
@@ -5374,12 +5035,12 @@
 .spotify-playlists > button:active,
 .spotify-playlists > button:focus,
 .spotify-playlists > button:hover {
-  background: #4a6555; 
+  background: #4a6555;
   border-color: transparent;
   outline: none;
 }
 .spotify-playlists > button {
-  background: #4a6555;;
+  background: #4a6555;
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -5391,7 +5052,7 @@
   overflow: hidden;
 }
 .spotify-playlists > button > svg {
-  background: #4a6555;;
+  background: #4a6555;
   color: #FFFFFF;
   width: 50px;
   height: 54px;
@@ -5444,7 +5105,6 @@
   background: #2a2a2a;
   color: #ccc;
 }
-
 .track-player {
   display: flex;
   align-items: center;
@@ -5452,7 +5112,7 @@
   padding: 11px 12px;
   border-top: 1px solid #ffffff15;
   gap: 10px;
-  background: #293e31;
+  background: var(--sp-color, #293e31);
   flex-shrink: 0;
 }
 .track-player > button:first-child {
@@ -5474,7 +5134,6 @@
 }
 .track-player small {
   display: block;
-  color: #9eaf9f;
   font-size: 8px;
   margin-top: 5px;
 }
@@ -5487,6 +5146,13 @@
   width: 100%;
   height: 30px;
   order: 4;
+}
+.track-player strong {
+  color: #fff;
+}
+.track-player small,
+.track-player span {
+  color: rgba(255, 255, 255, 0.75);
 }
 /* ===== 音樂串流 App｜網易雲音樂 ===== */
 .netease-ui {
@@ -5641,10 +5307,7 @@
   margin-bottom: 16px;
 }
 .youtube-thumb {
-  width: 100%;
-  display: block;
   padding: 0;
-  position: relative;
 }
 .youtube-thumb img,
 .youtube-thumb video,
@@ -5715,36 +5378,31 @@
   gap: 12px;
   overflow-x: auto;
   padding: 8px 16px 16px;
-  scrollbar-width: none; /* 隱藏滾動條 */
+  scrollbar-width: none;
 }
-
 .youtube-horizontal-scroll::-webkit-scrollbar {
   display: none;
 }
-
 .youtube-horizontal-card {
-  flex: 0 0 280px; /* 👈 每張卡片固定寬度，超出就會滑動 */
+  flex: 0 0 280px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-
 .youtube-horizontal-card .youtube-thumb {
   width: 100%;
-  aspect-ratio: 16 / 9; /* 👈 保持 YouTube 經典的 16:9 比例 */
+  aspect-ratio: 16 / 9;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
   background: #000;
 }
-
 .youtube-horizontal-card .youtube-thumb img,
 .youtube-horizontal-card .youtube-thumb video {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 .youtube-horizontal-card .youtube-byline {
   display: flex;
   align-items: flex-start;
@@ -5754,7 +5412,6 @@
   background: none;
   border: none;
 }
-
 .youtube-horizontal-card .youtube-byline strong {
   font-size: 14px;
   font-weight: 600;
@@ -5766,14 +5423,12 @@
   overflow: hidden;
   line-height: 1.3;
 }
-
 .youtube-horizontal-card .youtube-byline small {
   font-size: 12px;
   color: #aaa;
   margin-top: 4px;
   display: block;
 }
-
 .youtube-horizontal-card .youtube-byline .catalog-avatar {
   width: 36px;
   height: 36px;
@@ -5786,7 +5441,6 @@
 .youtube-ui .catalog-scroll::-webkit-scrollbar {
   display: none;
 }
-
 /* 讓 YouTube 的按鈕不要有預設樣式 */
 .youtube-ui button {
   background: none;
@@ -5798,42 +5452,28 @@
   color: #fff !important;
   background: #0f0f0f !important;
 }
-
 /* 確保頂部的動態島（如果有）周圍不要有奇怪的底色 */
 .phone-screen:has(.youtube-ui) .dynamic-island {
   background: #000 !important;
 }
-
 /* 如果外層的 header 有白底，也一併蓋掉 */
 .youtube-ui header {
   background: #0f0f0f !important;
 }
 /* 強制 YouTube 影片縮圖保持 16:9 比例 */
 .youtube-thumb {
-  aspect-ratio: 16 / 9 !important;
-  width: 100% !important;
   height: auto !important;
-  overflow: hidden;
-}
-
-/* 確保裡面的圖片或影片完全填滿，且不變形 */
-.youtube-thumb img,
-.youtube-thumb video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important; /* 👈 這行很重要，它會幫你把圖片裁切填滿 */
 }
 /* 1. 鎖定縮圖外框尺寸與裁切 */
 .youtube-ui article button:first-of-type,
 .youtube-thumb {
   width: 100% !important;
   aspect-ratio: 16 / 9 !important;
-  max-height: 215px !important; /* 手機螢幕內最舒服的縮圖高度 */
+  max-height: 215px !important;
   overflow: hidden !important;
   position: relative !important;
   display: block !important;
 }
-
 /* 2. 強制裡面的 Media（img / video / 自訂元件）完全填滿且不撐開外框 */
 .youtube-ui article button:first-of-type > *:not(span),
 .youtube-thumb > *:not(span),
@@ -5890,13 +5530,11 @@
 .phone-screen:has(.shorts-media-frame) .home-indicator::after {
   background: #fff !important;
 }
-
 /* 底部導覽列（它是 .youtube-ui 的最後一個 div，沒有 class） */
 .youtube-ui:has(.shorts-media-frame) > div:last-child {
   background: #000 !important;
   border-top: none !important;
 }
-
 /* ===== 影音 App｜哔哩哔哩 ===== */
 .bilibili-ui {
   --app-accent: #d7779c;
@@ -5997,7 +5635,6 @@
   margin-top: 5px;
 }
 .douyin-ui,
-/* ===== 影音 App｜TikTok ===== */
 .tiktok-ui {
   background: #0c0c0e;
   color: #fff;
@@ -6148,7 +5785,9 @@
 .phone-screen:has(.tiktok-ui) .home-indicator::after {
   background: #fff !important;
 }
-.tiktok-ui { position: relative; }
+.tiktok-ui {
+  position: relative;
+}
 .tiktok-ui .tt-empty {
   position: absolute;
   inset: 0;
@@ -6165,7 +5804,6 @@
 /* =========================================================
    影音 App｜Netflix UI（以後期修改為準）
    ========================================================= */
-
 /* 1. 全域配色與手機外殼黑化 */
 .netflix-ui {
   background: #000 !important;
@@ -6193,7 +5831,6 @@
   text-align: center;
   font-weight: 500;
 }
-
 /* 當 Netflix App 開啟時，強制手機外殼、狀態列、動態島與 Home Indicator 變黑 */
 .phone-screen:has(.netflix-ui),
 .phone-screen:has(.netflix-ui) .app-screen {
@@ -6209,7 +5846,6 @@
 .phone-screen:has(.netflix-ui) .home-indicator::after {
   background: #fff !important;
 }
-
 /* 2. 首頁大圖 (Hero Banner) */
 .netflix-feature {
   position: relative;
@@ -6231,7 +5867,6 @@
   background: #555;
   display: block;
 }
-
 /* 首頁大圖下方資訊與按鈕區：貼底置中，保留上方人物畫面 */
 .netflix-feature > div:last-child {
   position: absolute;
@@ -6239,19 +5874,13 @@
   right: 0;
   bottom: 0;
   padding: 56px 14px 16px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.55) 45%,
-    rgba(0, 0, 0, 0.92) 100%
-  );
+  background: linear-gradient( to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.92) 100% );
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
 }
-
 .netflix-feature strong {
   display: block;
   font-size: 22px;
@@ -6260,7 +5889,6 @@
   letter-spacing: 0.5px;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
 }
-
 .netflix-feature small {
   display: block;
   color: #e5e5e5;
@@ -6268,7 +5896,6 @@
   margin: 10px 0 20px;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
 }
-
 /* 按鈕容器：兩顆並排、間距一致、置中 */
 .netflix-feature > div:last-child > div {
   display: flex;
@@ -6277,7 +5904,6 @@
   gap: 10px;
   margin-top: 0 !important;
 }
-
 /* 兩顆按鈕都固定白底黑字，且 hover / active / focus 都不變色 */
 .netflix-feature button,
 .netflix-feature button:last-child,
@@ -6310,7 +5936,6 @@
   gap: 6px !important;
   white-space: nowrap;
 }
-
 /* 3. 橫向滑動影片架 (Shelves) */
 .netflix-shelf {
   margin-bottom: 25px;
@@ -6802,18 +6427,7 @@
   background: #fff;
   color: #171717;
 }
-.phone-shell
-  .phone-screen:has(
-    .native-camera,
-    .native-clock,
-    .discord-ui,
-    .spotify-ui,
-    .netease-ui,
-    .douyin-ui,
-    .tiktok-ui,
-    .netflix-ui
-  )
-  .status-bar {
+.phone-shell .phone-screen:has( .native-camera, .native-clock, .discord-ui, .spotify-ui, .netease-ui, .douyin-ui, .tiktok-ui, .netflix-ui ) .status-bar {
   background: #151515;
   color: #fff;
 }
@@ -6840,44 +6454,17 @@
 .phone-shell .phone-screen:has(.catalog-skin) .home-indicator {
   color: #111;
 }
-.phone-shell
-  .phone-screen:has(
-    .native-camera,
-    .native-clock,
-    .discord-ui,
-    .spotify-ui,
-    .douyin-ui,
-    .tiktok-ui,
-    .netflix-ui,
-    .native-weather
-  )
-  .home-indicator {
+.phone-shell .phone-screen:has( .native-camera, .native-clock, .discord-ui, .spotify-ui, .douyin-ui, .tiktok-ui, .netflix-ui, .native-weather ) .home-indicator {
   color: #fff;
 }
 .app-screen:has(.catalog-skin) {
   padding-bottom: 22px;
   background: #fff;
 }
-.app-screen:has(
-  .native-camera,
-  .native-clock,
-  .discord-ui,
-  .spotify-ui,
-  .douyin-ui,
-  .tiktok-ui,
-  .netflix-ui
-) {
+.app-screen:has( .native-camera, .native-clock, .discord-ui, .spotify-ui, .douyin-ui, .tiktok-ui, .netflix-ui ) {
   background: #111;
 }
-.app-screen:has(.native-weather) {
-    padding-bottom: 0;
-  background: transparent;
-}
-
-.dark-phone
-  .catalog-skin:not(.native-camera):not(.native-clock):not(.discord-ui):not(
-    .spotify-ui
-  ):not(.douyin-ui):not(.tiktok-ui):not(.netflix-ui):not(.native-weather) {
+.dark-phone .catalog-skin:not(.native-camera):not(.native-clock):not(.discord-ui):not( .spotify-ui ):not(.douyin-ui):not(.tiktok-ui):not(.netflix-ui):not(.native-weather) {
   background: #191919;
   color: #eee;
 }
@@ -6926,10 +6513,7 @@
   background: #282828;
   color: #999;
 }
-.dark-phone
-  .phone-shell
-  .phone-screen:has(.catalog-skin:not(.native-weather))
-  .status-bar {
+.dark-phone .phone-shell .phone-screen:has(.catalog-skin:not(.native-weather)) .status-bar {
   background: #202020;
   color: #fff;
 }
@@ -7092,11 +6676,6 @@
 .catalog-slot[hidden] {
   display: none;
 }
-.track-player .catalog-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-}
 /* ======================================================================
    08｜跨 App 音樂播放元件與播放器
    迷你播放條、Spotify 播放頁、全螢幕播放器、Apple Music 風格
@@ -7104,7 +6683,6 @@
    ====================================================================== */
 /* ===== 迷你播放條(膠囊) ===== */
 .track-player .audio-pill,
-/* ===== 音樂共用元件｜音訊播放條 ===== */
 .native-now-playing .audio-pill {
   order: 4;
   width: 100%;
@@ -7150,11 +6728,7 @@
 .audio-pill .audio-seek::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    #202124 var(--pct, 0%),
-    #dadce0 var(--pct, 0%)
-  );
+  background: linear-gradient( to right, #202124 var(--pct, 0%), #dadce0 var(--pct, 0%) );
 }
 .audio-pill .audio-seek::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -7189,7 +6763,6 @@
 .spotify-tracks > button.playing strong {
   color: #1ed760;
 }
-
 /* ===== Spotify 全螢幕播放頁 ===== */
 .spotify-ui {
   position: relative;
@@ -7205,9 +6778,9 @@
   padding: 14px 22px 22px;
   overflow: auto;
   color: #fff;
-  background: linear-gradient(#35594a, #121212 75%);
-  -ms-overflow-style: none;  
-  scrollbar-width: none;     
+  background: linear-gradient(var(--sp-color, #35594a), #121212 75%);
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .np-page::-webkit-scrollbar {
   display: none;
@@ -7296,11 +6869,7 @@
 .np-seek::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    #fff var(--pct, 0%),
-    #5e5e5e var(--pct, 0%)
-  );
+  background: linear-gradient( to right, #fff var(--pct, 0%), #5e5e5e var(--pct, 0%) );
 }
 .np-seek::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -7363,40 +6932,23 @@
   color: #b3b3b3;
 }
 .np-queue > button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 7px 0;
-  text-align: left;
   color: #fff;
-}
-.np-queue > button .catalog-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 4px;
 }
 .np-queue > button span:not(.catalog-avatar) {
   min-width: 0;
 }
 .np-queue b {
   display: block;
-  font-size: 12px;
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .np-queue small {
   display: block;
-  margin-top: 3px;
-  font-size: 10px;
-  color: #b3b3b3;
 }
 .np-queue > button.on b {
   color: #1ed760;
 }
-
 /* ===== 靈動島 ===== */
 .status-bar .dynamic-island.np-compact,
 .status-bar .dynamic-island.np-expanded {
@@ -7407,10 +6959,7 @@
   cursor: pointer;
   color: #fff;
   background: #000;
-  transition:
-    width 0.3s,
-    height 0.3s,
-    border-radius 0.3s;
+  transition: width 0.3s, height 0.3s, border-radius 0.3s;
 }
 .status-bar .dynamic-island.np-compact {
   width: 100px;
@@ -7455,7 +7004,7 @@
   height: 14px;
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);  
+  transform: translateX(-50%);
 }
 .np-isl-bars i {
   width: 3px;
@@ -7472,10 +7021,10 @@
 @keyframes np-bar {
   0%,
   100% {
-    height: 4px;
+  height: 4px;
   }
   50% {
-    height: 14px;
+  height: 14px;
   }
 }
 .np-isl-body {
@@ -7527,30 +7076,27 @@
 }
 /* 1. 針對那個沒有標籤的「純文字歌名」與「<small>歌手」放大 */
 .track-player > button > span {
-  font-size: 15px !important; /* 這會讓「この空がトリガー」變大 */
+  font-size: 15px !important;
   font-weight: 600 !important;
   color: #fff !important;
   line-height: 1.3 !important;
 }
-
 .track-player > button > span > small {
-  font-size: 15px !important; /* 讓 =LOVE 變大 */
+  font-size: 15px !important;
   margin-top: 6px !important;
-  color: #999 !important;
+  color: rgba(255, 255, 255, 0.8) !important;
 }
-
 /* 2. 把白色的膠囊加高 */
 .track-player .audio-pill {
-  height: 38px !important; /* 加高 */
+  height: 38px !important;
   padding: 0 18px !important;
-  margin-top: 10px !important; /* 讓膠囊跟上面的字有點距離,不會黏在一起 */
+  margin-top: 10px !important;
 }
-
 /* ===== Spotify 首頁 / 音樂庫 / 播放清單 ===== */
 .spotify-ui .sp-greet {
   display: flex;
   align-items: center;
-  justify-content: flex-start !important; 
+  justify-content: flex-start !important;
   gap: 12px;
   padding: 14px 15px 6px;
 }
@@ -7575,7 +7121,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding: 16px 16px 20px 16px;
-  margin-top: 8px; 
+  margin-top: 8px;
 }
 .sp-shortcuts > button {
   display: flex;
@@ -7584,10 +7130,10 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 6px;
-  background: #2a2a2a; /* 改為實心深灰,消除色差 */
+  background: #2a2a2a;
   color: #fff;
   text-align: left;
-  padding: 6px 10px; /* 加上內距,縮小整體高度 */
+  padding: 6px 10px;
   border: none;
   max-width: 130px;
 }
@@ -7596,12 +7142,12 @@
   width: 32px;
   height: 32px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1); /* 半透明底色,不再突兀 */
+  background: rgba(255, 255, 255, 0.1);
   color: #ccc;
   flex-shrink: 0;
 }
 .sp-shortcuts > button strong {
-  font-size: 13px; /* 字體稍微放大一點點 */
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -7614,13 +7160,13 @@
 }
 .sp-shelf {
   display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important; 
-  gap: 12px; /* 卡片之間的間距 */
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px;
   padding: 0 16px 12px;
   width: 100%;
 }
 .sp-shelf > button {
-  width: 100% !important; 
+  width: 100% !important;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -7630,31 +7176,33 @@
   border: none;
   gap: 6px;
 }
-
 .sp-shelf .sp-cover {
-  width: 100% !important; /* 👈 圖片寬度跟著卡片 */
-  aspect-ratio: 1 / 1; /* 👈 保持正方形 */
+  width: 100% !important;
+  aspect-ratio: 1 / 1;
   border-radius: 6px;
   overflow: hidden;
 }
-
 .sp-shelf .sp-cover .catalog-avatar {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;
 }
-
 .sp-shelf strong {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 6px;
   font-size: 11px;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .sp-shelf small {
   display: block;
+  width: 100%;
+  max-width: 100%;
   margin-top: 2px;
   font-size: 9px;
   color: #b3b3b3;
@@ -7674,7 +7222,6 @@
   background: transparent;
   border: none;
 }
-
 /* 左側專輯封面的大小 */
 .sp-song .sp-cover {
   width: 44px;
@@ -7689,13 +7236,11 @@
   border-radius: 4px;
   object-fit: cover;
 }
-
 /* 中間文字區塊(防止文字過長把排版撐壞) */
 .sp-song > div {
   flex: 1;
   min-width: 0;
 }
-
 /* 歌名 */
 .sp-song strong {
   display: block;
@@ -7705,7 +7250,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 /* 歌手 */
 .sp-song > div small {
   display: block;
@@ -7713,13 +7257,11 @@
   font-size: 12px;
   color: #b3b3b3;
 }
-
 /* 右側時間長度 */
 .sp-song > small {
   font-size: 11px;
   color: #b3b3b3;
 }
-
 /* 正在播放時,歌名變 Spotify 綠 */
 .sp-song.playing strong {
   color: #1ed760;
@@ -7729,20 +7271,18 @@
   display: flex !important;
   flex-direction: column !important;
 }
-
 .sp-library > button {
   display: flex !important;
-  align-items: center !important; /* 垂直置中 */
-  justify-content: flex-start !important; /* 強制靠左對齊 */
-  gap: 14px !important; /* 圖片與文字的間距 */
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
   width: 100% !important;
-  padding: 12px 16px !important; /* 左右留白 16px */
+  padding: 12px 16px !important;
   color: #fff !important;
   text-align: left !important;
   background: transparent !important;
   border: none !important;
 }
-
 /* 限制封面圖大小,並防止被壓縮 */
 .sp-library .sp-cover {
   width: 72px !important;
@@ -7751,14 +7291,12 @@
   border-radius: 8px !important;
   overflow: hidden !important;
 }
-
 .sp-library .sp-cover .catalog-avatar {
   width: 100% !important;
   height: 100% !important;
   border-radius: 6px !important;
   object-fit: cover !important;
 }
-
 /* 文字區塊 */
 .sp-library > button > div {
   display: flex !important;
@@ -7766,7 +7304,6 @@
   justify-content: center !important;
   min-width: 0 !important;
 }
-
 /* 歌名 */
 .sp-library strong {
   display: block !important;
@@ -7774,7 +7311,6 @@
   font-weight: 600 !important;
   margin-bottom: 4px !important;
 }
-
 /* 副標題 */
 .sp-library small {
   display: block !important;
@@ -7853,18 +7389,17 @@
   background: #1ed760;
   color: #000;
 }
-
 .sp-empty-reco {
-  padding: 1px 20px 32px 16px !important; 
+  padding: 1px 20px 32px 16px !important;
   color: #b3b3b3 !important;
   font-size: 12px !important;
   text-align: left !important;
-  letter-spacing: 2px !important; 
+  letter-spacing: 2px !important;
   line-height: 1 !important;
 }
 /* Spotify 正在播放：上面綠色、下面黑色 */
 .phone-screen:has(.np-page) .status-bar {
-  background: #335647 !important;
+  background: var(--sp-color, #335647) !important;
 }
 .phone-screen:has(.np-page),
 .phone-screen:has(.np-page) .app-screen,
@@ -7878,19 +7413,16 @@
 /* =========================================
    隱藏整個 App 的系統滾動條(保留滑動功能)
    ========================================= */
-
 /* 針對 Chrome, Safari, Edge 瀏覽器 */
 ::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
-
 /* 針對 Firefox 瀏覽器 */
 * {
   scrollbar-width: none !important;
 }
-
 /* 針對 IE 和舊版 Edge */
 * {
   -ms-overflow-style: none !important;
@@ -7899,37 +7431,35 @@
 .np-queue > button {
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-start !important; /* 👈 強制靠左 */
+  justify-content: flex-start !important;
   gap: 14px !important;
   text-align: left !important;
-  padding: 10px 16px !important; /* 左右留白 */
+  padding: 10px 16px !important;
   width: 100% !important;
   margin: 0 !important;
 }
-
 /* 限制封面大小並置中 */
 .np-queue > button .catalog-avatar {
   width: 48px !important;
-  height: 48px !important;       /* 👈 強制高度也是 48px */
-  min-width: 48px !important;    /* 👈 避免被 flex 壓縮 */
-  max-width: 48px !important;    /* 👈 避免被撐大 */
-  aspect-ratio: 1 / 1 !important; 
-  flex-shrink: 0 !important;      
+  height: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
   border-radius: 6px !important;
-  object-fit: cover !important;   
+  object-fit: cover !important;
   margin: 0 !important;
 }
 /* 文字區塊強制靠左 */
 .np-queue > button > span {
   display: flex !important;
   flex-direction: column !important;
-  align-items: flex-start !important; /* 👈 文字靠左 */
+  align-items: flex-start !important;
   justify-content: center !important;
   text-align: left !important;
   min-width: 0 !important;
   flex: 1 !important;
 }
-
 /* 歌名 */
 .np-queue b {
   font-size: 15px !important;
@@ -7937,14 +7467,12 @@
   color: #fff !important;
   margin: 0 !important;
 }
-
 /* 歌手 */
 .np-queue small {
   font-size: 13px !important;
   color: #b3b3b3 !important;
   margin-top: 3px !important;
 }
-
 /* ===== 音樂 App：Apple Music 風格 ===== */
 .native-music.am {
   --app-accent: #F19DB5;
@@ -7960,7 +7488,6 @@
 .am-scroll {
   padding-bottom: 12px;
 }
-
 /* 播放 / 隨機播放 */
 .am-actions {
   display: flex;
@@ -7980,7 +7507,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-
 /* 歌曲列 */
 .am-row {
   display: flex;
@@ -7989,16 +7515,16 @@
   gap: 12px;
   padding: 8px 16px;
   text-align: left;
-  position: relative; 
+  position: relative;
 }
 .am-row::after {
   content: "";
   position: absolute;
   bottom: 0;
-  right: 16px; /* 右邊留白 16px */
-  left: 92px;  /* 左邊留白  */
-  height: 0.5px; /* 線條粗細 */
-  background: #e5e5ea; /* 線條顏色，可以改成 #ccc 會更明顯 */
+  right: 16px;
+  left: 92px;
+  height: 0.5px;
+  background: #e5e5ea;
 }
 .am-art {
   flex: none;
@@ -8041,7 +7567,6 @@
   color: #8e8e93;
   font-size: 13px;
 }
-
 /* 迷你播放列（放在內容與底部分頁之間） */
 .am-mini {
   display: flex;
@@ -8050,7 +7575,7 @@
   margin: 0 8px 6px;
   padding: 8px 12px;
   border-radius: 14px;
-  background: rgba(240, 240, 243, 0.96);
+  background: color-mix(in srgb, var(--am-color, #f0f0f3) 24%, #f6f6f8);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
   cursor: pointer;
 }
@@ -8081,7 +7606,7 @@
   flex-direction: column;
   align-items: center;
   padding: 54px 28px 40px;
-  background: #fff;
+  background: color-mix(in srgb, var(--am-color, #ffffff) 26%, #ffffff);
   overflow: hidden;
 }
 .am-np-bg {
@@ -8119,7 +7644,6 @@
 }
 .am-np-info {
   width: 100%;
-  margin-top: 30px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -8133,15 +7657,14 @@
   font-size: 17px;
   color: #8e8e93;
 }
-
 /* ===== 進度條優化版 ===== */
 .am-np-seek {
   width: 100%;
   margin-top: 22px;
   -webkit-appearance: none;
   appearance: none;
-  height: 4px; /* 整體高度 */
-  background: transparent; /* 背景交給軌道處理 */
+  height: 4px;
+  background: transparent;
   outline: none;
   border: none;
   cursor: pointer;
@@ -8150,19 +7673,12 @@
   outline: none;
   box-shadow: none;
 }
-
 /* Chrome / Safari 的軌道 (進度條本體) */
 .am-np-seek::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  /* 漸層直接寫在這裡，才會精準跟著進度跑 */
-  background: linear-gradient(
-    to right,
-    #6b6b70 var(--pct, 0%),
-    rgba(120, 120, 128, 0.3) var(--pct, 0%)
-  );
+  background: linear-gradient( to right, #6b6b70 var(--pct, 0%), rgba(120, 120, 128, 0.3) var(--pct, 0%) );
 }
-
 /* Chrome / Safari 的圓點 */
 .am-np-seek::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -8171,24 +7687,21 @@
   height: 12px;
   border-radius: 50%;
   background: #6b6b70;
-  margin-top: -4px; /* 12px(圓點) - 4px(軌道) 的一半，讓它置中 */
+  margin-top: -4px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
-
 /* Firefox 的軌道 */
 .am-np-seek::-moz-range-track {
   height: 4px;
   border-radius: 2px;
   background: rgba(120, 120, 128, 0.3);
 }
-
 /* Firefox 的已播放進度 (原生支援) */
 .am-np-seek::-moz-range-progress {
   height: 4px;
   border-radius: 2px;
   background: #6b6b70;
 }
-
 /* Firefox 的圓點 */
 .am-np-seek::-moz-range-thumb {
   width: 12px;
@@ -8197,7 +7710,6 @@
   border-radius: 50%;
   background: #6b6b70;
 }
-
 .am-np-time {
   width: 100%;
   display: flex;
@@ -8226,14 +7738,12 @@
   width: 100%;
   margin-top: 30px;
 }
-
 /* 原本的 am-np-info 拿掉 margin-top，因為被外層接管了 */
 .am-np-info {
   margin-top: 0;
   flex: 1;
   min-width: 0;
 }
-
 /* 愛心按鈕的樣式 */
 .am-np-heart {
   background: none;
@@ -8246,11 +7756,9 @@
   cursor: pointer;
   transition: transform 0.2s;
 }
-
 .am-np-heart:active {
   transform: scale(0.9);
 }
-
 /* ======================================================================
    09｜特效與動畫
    ====================================================================== */
@@ -8263,7 +7771,6 @@
   z-index: 99;
   overflow: hidden;
 }
-
 /* 升空的光：爆點在元素頂端，尾巴往下拖 */
 .firework {
   position: absolute;
@@ -8273,10 +7780,9 @@
   border-radius: 2px;
   background: linear-gradient(to top, transparent, currentColor);
   filter: drop-shadow(0 0 6px currentColor);
-  mix-blend-mode: screen; /* 增強夜空發光與交疊亮度 */
+  mix-blend-mode: screen;
   animation: fw-rise 2.6s cubic-bezier(0.25, 0.6, 0.35, 1) infinite backwards;
 }
-
 /* 爆開的兩層粒子，圓心對準元素頂端 */
 .firework::before,
 .firework::after {
@@ -8292,55 +7798,65 @@
   animation: fw-burst 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
   animation-delay: inherit;
 }
-
 /* 內圈：16 顆，較亮 */
 .firework::before {
-  box-shadow:
-    58px 0px 2px 1px currentColor,
-    54px 22px 2px 1px currentColor,
-    41px 41px 2px 1px currentColor,
-    22px 54px 2px 1px currentColor,
-    0px 58px 2px 1px currentColor,
-    -22px 54px 2px 1px currentColor,
-    -41px 41px 2px 1px currentColor,
-    -54px 22px 2px 1px currentColor,
-    -58px 0px 2px 1px currentColor,
-    -54px -22px 2px 1px currentColor,
-    -41px -41px 2px 1px currentColor,
-    -22px -54px 2px 1px currentColor,
-    0px -58px 2px 1px currentColor,
-    22px -54px 2px 1px currentColor,
-    41px -41px 2px 1px currentColor,
-    54px -22px 2px 1px currentColor;
+  box-shadow: 58px 0px 2px 1px currentColor, 54px 22px 2px 1px currentColor, 41px 41px 2px 1px currentColor, 22px 54px 2px 1px currentColor, 0px 58px 2px 1px currentColor, -22px 54px 2px 1px currentColor, -41px 41px 2px 1px currentColor, -54px 22px 2px 1px currentColor, -58px 0px 2px 1px currentColor, -54px -22px 2px 1px currentColor, -41px -41px 2px 1px currentColor, -22px -54px 2px 1px currentColor, 0px -58px 2px 1px currentColor, 22px -54px 2px 1px currentColor, 41px -41px 2px 1px currentColor, 54px -22px 2px 1px currentColor;
 }
-
 /* 外圈：12 顆，較小，晚一點點開 */
 .firework::after {
-  box-shadow:
-    89px 24px 1px 0 currentColor,
-    65px 65px 1px 0 currentColor,
-    24px 89px 1px 0 currentColor,
-    -24px 89px 1px 0 currentColor,
-    -65px 65px 1px 0 currentColor,
-    -89px 24px 1px 0 currentColor,
-    -89px -24px 1px 0 currentColor,
-    -65px -65px 1px 0 currentColor,
-    -24px -89px 1px 0 currentColor,
-    24px -89px 1px 0 currentColor,
-    65px -65px 1px 0 currentColor,
-    89px -24px 1px 0 currentColor;
+  box-shadow: 89px 24px 1px 0 currentColor, 65px 65px 1px 0 currentColor, 24px 89px 1px 0 currentColor, -24px 89px 1px 0 currentColor, -65px 65px 1px 0 currentColor, -89px 24px 1px 0 currentColor, -89px -24px 1px 0 currentColor, -65px -65px 1px 0 currentColor, -24px -89px 1px 0 currentColor, 24px -89px 1px 0 currentColor, 65px -65px 1px 0 currentColor, 89px -24px 1px 0 currentColor;
   animation-name: fw-burst-outer;
 }
-
 /* 位置、顏色、時間錯開（已將畫面空間均勻散布） */
-.firework-6 { top: 15%; left: 75%; color: #f19db5; animation-delay: 2.17s; } /* 粉紅（最右高空） */
-.firework-4 { top: 20%; left: 25%; color: #FFFFFF; animation-delay: 1.55s; } /* 白色（左側高空） */
-.firework-5 { top: 25%; left: 55%; color: #06B411; animation-delay: 1.73s; } /* 深綠（中高空） */
-.firework-1 { top: 30%; left: 40%; color: #FEF100; animation-delay: 0.43s; } /* 黃 （中空） */
-.firework-2 { top: 35%; left: 85%; color: #019E0D; animation-delay: 0.87s; } /* 綠 （右側中空） */
-.firework-3 { top: 40%; left: 18%; color: #0063AD; animation-delay: 1.3s; }  /* 藍 （左側中低空） */
-.firework-0 { top: 45%; left: 60%; color: #FC9A01; animation-delay: 0s; }    /* 橘 （中低空） */
-
+.firework-6 {
+  top: 15%;
+  left: 75%;
+  color: #f19db5;
+  animation-delay: 2.17s;
+}
+/* 粉紅（最右高空） */
+.firework-4 {
+  top: 20%;
+  left: 25%;
+  color: #FFFFFF;
+  animation-delay: 1.55s;
+}
+/* 白色（左側高空） */
+.firework-5 {
+  top: 25%;
+  left: 55%;
+  color: #06B411;
+  animation-delay: 1.73s;
+}
+/* 深綠（中高空） */
+.firework-1 {
+  top: 30%;
+  left: 40%;
+  color: #FEF100;
+  animation-delay: 0.43s;
+}
+/* 黃 （中空） */
+.firework-2 {
+  top: 35%;
+  left: 85%;
+  color: #019E0D;
+  animation-delay: 0.87s;
+}
+/* 綠 （右側中空） */
+.firework-3 {
+  top: 40%;
+  left: 18%;
+  color: #0063AD;
+  animation-delay: 1.3s;
+}
+/* 藍 （左側中低空） */
+.firework-0 {
+  top: 45%;
+  left: 60%;
+  color: #FC9A01;
+  animation-delay: 0s;
+}
+/* 橘 （中低空） */
 /* 升空：從下方飛上來，到頂點消失 */
 @keyframes fw-rise {
   0%   { transform: translateY(120px); height: 0; }
@@ -8349,7 +7865,6 @@
   34%  { transform: translateY(0); height: 0; }
   100% { transform: translateY(0); height: 0; }
 }
-
 /* 內圈：瞬間炸開，再下墜淡出 */
 @keyframes fw-burst {
   0%, 30% { transform: scale(0); opacity: 0; }
@@ -8357,7 +7872,6 @@
   42%     { transform: scale(1); opacity: 1; animation-timing-function: ease-in; }
   100%    { transform: translateY(34px) scale(1.05); opacity: 0; }
 }
-
 /* 外圈：慢一拍炸開 */
 @keyframes fw-burst-outer {
   0%, 33% { transform: scale(0); opacity: 0; }
@@ -8365,13 +7879,16 @@
   47%     { transform: scale(1); opacity: 0.95; animation-timing-function: ease-in; }
   100%    { transform: translateY(42px) scale(1.08); opacity: 0; }
 }
-
+/* Apple Music 播放頁：狀態列、Home 條跟背景同色 */
+.phone-screen:has(.native-music):has(.am-np) .status-bar,
+.phone-screen:has(.native-music):has(.am-np) .home-indicator {
+  background: color-mix(in srgb, var(--am-color, #ffffff) 26%, #ffffff) !important;
+}
 /* ======================================================================
    10｜後段補充樣式（依原始順序保留）
    TikTok 仿真補充
    ====================================================================== */
 /* ===== TikTok 仿真 ===== */
-
 .tiktok-ui.tt {
   position: relative;
   display: flex;
@@ -8513,69 +8030,15 @@
 }
 /* 底部假分頁：只是擺設，不能點 */
 .tt-nav {
-  flex: none;
-  display: flex;
-  align-items: center;
   justify-content: space-around;
-  padding: 8px 6px 10px;
-  background: #000;
-  border-top: 1px solid #1d1d1d;
-  /* 👇 把 pointer-events: none; 刪掉，不然點不到 */
 }
-
-.tt-nav > span {
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.55);
-  /* 👇 加上固定高度，確保與 + 按鈕在同一水平線上 */
-  height: 28px; 
-  display: flex;
-  align-items: center;
-}
-
 .tt-nav > .on {
   color: #fff;
 }
-
 /* 👇 調整 + 按鈕的定位 */
 .tt-plus {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px; /* 與文字高度一致 */
-}
-
-.tt-plus b {
-  display: block;
-  position: relative;
-  width: 42px;
   height: 28px;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
 }
-
-/* 中間的 + 號 */
-.tt-plus b::before,
-.tt-plus b::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  background: #000;
-  transform: translate(-50%, -50%);
-}
-
-.tt-plus b::before {
-  width: 14px;
-  height: 2.5px;
-}
-
-.tt-plus b::after {
-  width: 2.5px;
-  height: 14px;
-}
-
 .tt-item .tt-video {
   width: 100% !important;
   height: 100% !important;
@@ -8590,7 +8053,6 @@
   background: #000;
   border-top: 1px solid #1d1d1d;
 }
-
 /* 👇 讓每個元素平分寬度，並強制文字置中 */
 .tt-nav > span {
   flex: 1;
@@ -8602,7 +8064,6 @@
   color: rgba(255, 255, 255, 0.55);
   height: 28px;
 }
-
 /* 👇 確保 + 按鈕也是在正中間 */
 .tt-plus {
   flex: 1;
@@ -8610,7 +8071,6 @@
   justify-content: center;
   align-items: center;
 }
-
 /* 以下保留原本的 + 按鈕樣式 */
 .tt-plus b {
   display: block;
@@ -8638,13 +8098,11 @@
   width: 2.5px;
   height: 14px;
 }
-
 /* 修改音樂 App 頂部導航列的背景色 */
 .native-music.am .app-nav {
-  background: #fff !important; 
+  background: #fff !important;
   border-bottom: none !important;
 }
-
 /* ======================================================================
    11｜音樂 App 後續補充
    導覽列與收藏庫鎖定／解鎖畫面
@@ -8656,30 +8114,25 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  
-  /* 👇 絕對定位，強制佔滿整個畫面並置中 */
   position: absolute;
   inset: 0;
   padding: 20px;
-  background: #fff; /* 確保背景是白的 */
-  z-index: 10; /* 確保蓋在內容上 */
+  background: #fff;
+  z-index: 10;
 }
-
 .am-lock-screen h2 {
   font-size: 28px;
   font-weight: 800;
   color: #111;
-  margin: 0 0 12px 0; /* 👈 增加下方的距離 */
+  margin: 0 0 12px 0;
 }
-
 /* 提示文字 */
 .am-lock-hint {
   font-size: 14px;
   color: #8e8e93;
-  margin-bottom: 24px; /* 👈 增加跟輸入框的距離 */
+  margin-bottom: 24px;
   display: block;
 }
-
 /* 輸入框 */
 .am-lock-screen input {
   width: 100%;
@@ -8692,14 +8145,12 @@
   letter-spacing: 4px;
   outline: none;
   background: #f9f9fb;
-  margin-bottom: 16px; /* 👈 增加跟錯誤訊息的距離 */
+  margin-bottom: 16px;
 }
-
 .am-lock-screen input:focus {
   border-color: #F19DB5;
   background: #fff;
 }
-
 /* 錯誤訊息容器 */
 .am-lock-error {
   height: 24px;
@@ -8708,12 +8159,10 @@
   align-items: center;
   justify-content: center;
 }
-
 .am-lock-error span {
   color: #fa2d48;
   font-size: 13px;
 }
-
 /* 解鎖按鈕 */
 .am-lock-screen button {
   width: 100%;
@@ -8775,7 +8224,6 @@
 /* 天氣主圖示 */
 .native-weather .weather-moon-art {
   color: #fff;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
 }
 .native-weather.calibrated-weather[data-sky="clear-day"] .weather-moon-art {
   color: #ffd60a;
@@ -8787,7 +8235,7 @@
   height: 5px;
   min-width: 56px;
   border-radius: 3px;
-    background: rgba(0, 25, 70, 0.3) !important;          
+  background: rgba(0, 25, 70, 0.3) !important;
   box-shadow: none !important;
   overflow: hidden;
 }
@@ -8801,7 +8249,7 @@
   bottom: 0;
   border-radius: 3px;
   text-decoration: none;
-  background: linear-gradient(90deg, #7be495, #ffd60a 55%, #ff9f0a) !important; 
+  background: linear-gradient(90deg, #7be495, #ffd60a 55%, #ff9f0a) !important;
 }
 .wk-pair {
   display: grid;
@@ -8840,17 +8288,36 @@
   padding-bottom: 0;
   background: #9fd2f7;
 }
-.app-screen:has([data-sky="clear-day"])  { background: #9fd2f7; }
-.app-screen:has([data-sky="cloud-day"])  { background: #b4c4d4; }
-.app-screen:has([data-sky="rain-day"])   { background: #7e8fa2; }
-.app-screen:has([data-sky="storm-day"])  { background: #596576; }
-.app-screen:has([data-sky="snow-day"])   { background: #cbd8e4; }
-.app-screen:has([data-sky="clear-night"]) { background: #223a72; }
-.app-screen:has([data-sky="cloud-night"]) { background: #37445e; }
-.app-screen:has([data-sky="rain-night"])  { background: #2c3a4e; }
-.app-screen:has([data-sky="storm-night"]) { background: #232d3d; }
-.app-screen:has([data-sky="snow-night"])  { background: #51627c; }
-
+.app-screen:has([data-sky="clear-day"]) {
+  background: #9fd2f7;
+}
+.app-screen:has([data-sky="cloud-day"]) {
+  background: #b4c4d4;
+}
+.app-screen:has([data-sky="rain-day"]) {
+  background: #7e8fa2;
+}
+.app-screen:has([data-sky="storm-day"]) {
+  background: #596576;
+}
+.app-screen:has([data-sky="snow-day"]) {
+  background: #cbd8e4;
+}
+.app-screen:has([data-sky="clear-night"]) {
+  background: #223a72;
+}
+.app-screen:has([data-sky="cloud-night"]) {
+  background: #37445e;
+}
+.app-screen:has([data-sky="rain-night"]) {
+  background: #2c3a4e;
+}
+.app-screen:has([data-sky="storm-night"]) {
+  background: #232d3d;
+}
+.app-screen:has([data-sky="snow-night"]) {
+  background: #51627c;
+}
 /* ===== 天氣：毛玻璃卡片 ===== */
 .native-weather .weather-native-card {
   background: rgba(255, 255, 255, 0.16);
@@ -8858,17 +8325,13 @@
   backdrop-filter: blur(20px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 20px;
-  box-shadow:
-    0 6px 20px rgba(0, 20, 60, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 20, 60, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 /* 夜晚：底色偏深、邊框淡一點 */
 .native-weather[data-sky$="night"] .weather-native-card {
   background: rgba(20, 32, 70, 0.34);
   border-color: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 /* 陰雨天：灰色調，不要太亮 */
 .native-weather[data-sky^="rain"] .weather-native-card,
@@ -8887,20 +8350,37 @@
 .native-weather .weather-native-card {
   text-shadow: 0 1px 6px rgba(0, 30, 80, 0.22);
 }
-
 /* ===== 天氣：狀態列顏色接上天空漸層頂端 ===== */
-.phone-shell .phone-screen:has([data-sky="clear-day"])   .status-bar { background: #2f80d8 !important; }
-.phone-shell .phone-screen:has([data-sky="cloud-day"])   .status-bar { background: #5d7b9c !important; }
-.phone-shell .phone-screen:has([data-sky="rain-day"])    .status-bar { background: #3f4f63 !important; }
-.phone-shell .phone-screen:has([data-sky="storm-day"])   .status-bar { background: #262d3a !important; }
-.phone-shell .phone-screen:has([data-sky="snow-day"])    .status-bar { background: #7389a0 !important; }
-.phone-shell .phone-screen:has([data-sky="clear-night"]) .status-bar { background: #080f26 !important; }
-.phone-shell .phone-screen:has([data-sky="cloud-night"]) .status-bar { background: #131a2b !important; }
-.phone-shell .phone-screen:has([data-sky="rain-night"])  .status-bar { background: #0e141f !important; }
-.phone-shell .phone-screen:has([data-sky="storm-night"]) .status-bar { background: #090c13 !important; }
-.phone-shell .phone-screen:has([data-sky="snow-night"])  .status-bar { background: #1d2738 !important; }
-
-
+.phone-shell .phone-screen:has([data-sky="clear-day"]) .status-bar {
+  background: #2f80d8 !important;
+}
+.phone-shell .phone-screen:has([data-sky="cloud-day"]) .status-bar {
+  background: #5d7b9c !important;
+}
+.phone-shell .phone-screen:has([data-sky="rain-day"]) .status-bar {
+  background: #3f4f63 !important;
+}
+.phone-shell .phone-screen:has([data-sky="storm-day"]) .status-bar {
+  background: #262d3a !important;
+}
+.phone-shell .phone-screen:has([data-sky="snow-day"]) .status-bar {
+  background: #7389a0 !important;
+}
+.phone-shell .phone-screen:has([data-sky="clear-night"]) .status-bar {
+  background: #080f26 !important;
+}
+.phone-shell .phone-screen:has([data-sky="cloud-night"]) .status-bar {
+  background: #131a2b !important;
+}
+.phone-shell .phone-screen:has([data-sky="rain-night"]) .status-bar {
+  background: #0e141f !important;
+}
+.phone-shell .phone-screen:has([data-sky="storm-night"]) .status-bar {
+  background: #090c13 !important;
+}
+.phone-shell .phone-screen:has([data-sky="snow-night"]) .status-bar {
+  background: #1d2738 !important;
+}
 /* ======================================================================
    13｜Instagram（後段完整樣式與補充）
    首頁、限時動態、貼文、搜尋、個人主頁、Reels、私訊與聊天室
@@ -8933,7 +8413,6 @@
   font-size: 13px;
   color: #8e8e8e;
 }
-
 /* 頭像 */
 .igx-avatar {
   flex: none;
@@ -8953,7 +8432,6 @@
 .igx-avatar > svg {
   color: #a8abb0;
 }
-
 /* 限時動態 */
 .igx-stories {
   display: flex;
@@ -9025,7 +8503,6 @@
   -webkit-user-drag: none;
   pointer-events: none;
 }
-
 /* 貼文 */
 .igx-post {
   margin-bottom: 8px;
@@ -9091,7 +8568,6 @@
   font-size: 10px;
   color: #8e8e8e;
 }
-
 /* 搜尋 / 格狀 */
 .igx-search {
   display: flex;
@@ -9130,7 +8606,6 @@
   height: 100%;
   object-fit: cover;
 }
-
 /* 個人主頁 */
 .igx-ptop {
   display: flex;
@@ -9157,7 +8632,6 @@
   width: 100%;
   box-sizing: border-box;
 }
-
 .igx-pinfo {
   flex: 1;
   min-width: 0;
@@ -9165,7 +8639,6 @@
   flex-direction: column;
   gap: 13px;
 }
-
 .igx-display-name {
   font-size: 18px !important;
   line-height: 1.25;
@@ -9173,25 +8646,22 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-left: 0; /* 拿掉多餘的左邊距，直接跟「貼文」對齊 */
+  padding-left: 0;
 }
-
 .igx-stats {
   display: flex;
-  justify-content: flex-start; /* 👈 不再撐滿兩端 */
-  gap: 36px; /* 👈 「貼文、粉絲、追蹤中」三欄之間的距離，想更緊湊可改 18px～20px */
+  justify-content: flex-start;
+  gap: 36px;
   text-align: center;
   font-size: 15px;
   line-height: 1.3;
 }
-
 .igx-stats b {
   display: block;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.2;
 }
-
 .igx-stats > span {
   display: flex;
   flex-direction: column;
@@ -9208,7 +8678,6 @@
   color: inherit;
   cursor: pointer;
 }
-
 .igx-bio {
   padding: 0 16px 10px;
   font-size: 13px;
@@ -9220,15 +8689,14 @@
 /* 個人主頁的按鈕區 (編輯、分享) */
 .igx-pbtns {
   display: flex;
-  gap: 8px; /* 兩個按鈕中間的縫隙 */
-  padding: 0 16px 16px; /* 左右留白 16px */
+  gap: 8px;
+  padding: 0 16px 16px;
 }
-
 /* 讓按鈕平分寬度 */
 .igx-pbtns button {
-  flex: 1; /* 👈 關鍵：讓兩個按鈕平分 100% 的寬度 */
+  flex: 1;
   padding: 8px 0;
-  background: #efefef; /* 淺灰色背景 */
+  background: #efefef;
   border: none;
   border-radius: 8px;
   font-size: 14px;
@@ -9237,20 +8705,18 @@
   cursor: pointer;
   text-align: center;
 }
-
 .igx-pbtns button:active {
-  background: #dbdbdb; /* 點擊時稍微變深 */
+  background: #dbdbdb;
 }
 /* 個人主頁的分頁切換列 (貼文 / 已收藏) */
 .igx-ptabs {
   display: flex;
   width: 100%;
-  border-top: 0.5px solid #dbdbdb; /* 頂部的灰色細線 */
+  border-top: 0.5px solid #dbdbdb;
 }
-
 /* 每個按鈕平分寬度 */
 .igx-ptabs button {
-  flex: 1; /* 👈 關鍵：讓兩個按鈕平分 100% 的寬度 */
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9261,23 +8727,20 @@
   cursor: pointer;
   position: relative;
 }
-
 /* 被選中時的樣式 */
 .igx-ptabs button.on {
   color: #000;
 }
-
 /* 被選中時底下的黑色底線 */
 .igx-ptabs button.on::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100%; /* 👈 底線佔滿這 50% 的寬度 */
+  width: 100%;
   height: 1.5px;
   background: #000;
 }
-
 /* IG 頂部導航列 */
 .igx-top {
   flex: none;
@@ -9306,8 +8769,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Snell Roundhand", "Segoe Script", "Brush Script MT",
-    "Apple Chancery", cursive;
+  font-family: "Snell Roundhand", "Segoe Script", "Brush Script MT", "Apple Chancery", cursive;
   font-size: 30px;
   font-weight: 600;
 }
@@ -9317,7 +8779,6 @@
   font-weight: 700;
   text-align: center;
 }
-
 /* Reels */
 .igx-reel {
   position: relative;
@@ -9556,7 +9017,6 @@
   padding: 8px;
   color: #000;
 }
-
 /* IG 追蹤列表彈窗 */
 .igx-follow-overlay {
   position: absolute;
@@ -9629,7 +9089,6 @@
 .igx-follow-row button:hover {
   background: #dbdbdb;
 }
-
 /* IG 私訊列表 */
 .igx-dm {
   width: 100%;
@@ -9679,7 +9138,6 @@
   color: #8e8e93;
   align-self: center;
 }
-
 /* ===== 聊天室：仿真補充 ===== */
 .igx-chat-title strong {
   display: flex;
@@ -9692,7 +9150,6 @@
   gap: 18px;
   color: #111;
 }
-
 /* 頭像在線點 */
 .igx-online-wrap {
   position: relative;
@@ -9709,7 +9166,6 @@
   background: #3ccf4e;
   border: 2px solid #fff;
 }
-
 /* 輸入列：整條灰色 */
 .igx-chat-form {
   flex: none;
@@ -9788,7 +9244,6 @@
   font-size: 12px;
   color: #8e8e93;
 }
-
 /* 訊息區（只有這裡捲動） */
 .igx-chat-messages {
   flex: 1;
@@ -9803,15 +9258,13 @@
 .igx-chat-messages::-webkit-scrollbar {
   display: none;
 }
-
 /* 一列訊息 */
 .igx-row {
   display: flex;
-  align-items: flex-end; /* 預設底部對齊（適合短訊息或連續訊息） */
+  align-items: flex-end;
   gap: 8px;
   margin-bottom: 4px;
 }
-
 /* 👇 如果這則訊息是「對方」發的，且是「第一則」，讓頭像對齊頂部 */
 .igx-row.received.first {
   align-items: flex-start;
@@ -9829,7 +9282,6 @@
 .igx-row.first {
   margin-top: 8px;
 }
-
 /* 泡泡 */
 .igx-msg {
   max-width: 72%;
@@ -9846,7 +9298,7 @@
 }
 .igx-msg.sent {
   color: #fff;
- background: linear-gradient(160deg, #ff4b5c 0%, #9ad0fa 75%);
+  background: linear-gradient(160deg, #ff4b5c 0%, #9ad0fa 75%);
 }
 .igx-row.received:not(.last) .igx-msg {
   border-bottom-left-radius: 6px;
@@ -9946,4 +9398,34 @@
   height: 100%;
   object-fit: cover;
 }
-
+.app-screen:has(.spotify-ui),
+.phone-screen:has(.spotify-ui) .home-indicator {
+  background: #181818;
+}
+/* 電話：最近通話圖示上的未接來電徽章 */
+.pn-badge-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.pn-badge {
+  position: absolute;
+  top: -6px;
+  left: 58%;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+/* 聯絡人列表最下面的總數 */
+.ct-count {
+  padding: 18px 0 30px;
+  text-align: center;
+  color: #8e8e93;
+  font-size: 15px;
+}

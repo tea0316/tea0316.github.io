@@ -37,6 +37,7 @@ import {
   NativeSettings,
 } from "./DeviceSystem";
 import { AppArtwork, hasNativeArtwork } from "./AppArtwork";
+import { PHONE_ITEMS } from "./phoneContacts";
 import { getFields } from "./fields";
 import { catalogSkins } from "./skins/catalog";
 import "./skins/skins.css";
@@ -406,11 +407,11 @@ function PhoneRuntime({
     if (locked && lineBanner) dismissBanner();
   }, [locked, lineBanner]);
     useEffect(() => {
-    setPhoneItems(work.data.phone ?? []);
+    setPhoneItems([...(work.data.phone ?? []), ...PHONE_ITEMS]);
   }, [work.data.phone]);
     // 把 LINE 對象的頭像交給通知使用
   useEffect(() => {
-     const map: Record<string, string> = { ...CONTACT_AVATARS };
+   const map: Record<string, string> = { ...CONTACT_AVATARS };
     for (const i of work.data[LINE_APP] ?? []) {
       if (i.avatar && !i.outgoing && !map[i.title]) map[i.title] = i.avatar;
     }
@@ -775,8 +776,9 @@ onClick={(e) => {
                   name={
                     work.apps.find((a) => a.id === app)?.name ?? plugin.name
                   }
-                  items={[
+                    items={[
                     ...(work.data[app] ?? []),
+                    ...(app === "phone" ? PHONE_ITEMS : []),
                     ...(s.messages[app] ?? []),
                   ]}
                   creator={creator}

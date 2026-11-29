@@ -3,7 +3,7 @@
   "id": "foundphone-demo",
   "title": "山下瞳月的IPHONE",
   "description": "僅用於介面測試，不含劇情",
-  "revision": 102,
+  "revision": 110,
   "phone": {
     "owner": "山下瞳月",
     "date": "2026-10-25",
@@ -12,44 +12,42 @@
     "network": "5G",
     "wallpaper": "custom"
   },
-  "installedApps": [
+   "installedApps": [
+    "photos",
+    { "id": "phone", "name": "電話", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
+    { "id": "camera", "name": "相機", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
+    { "id": "line", "name": "LINE", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
 
-"appstore",
-"contacts",
-"photos",
-"notes",
-"mail",
-"reminders",
-{ "id": "phone", "name": "電話", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
-{ "id": "camera", "name": "相機", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
-{ "id": "line", "name": "LINE", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
+    { "id": "notes", "name": "備忘錄", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
+    { "id": "contacts", "name": "聯絡人", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
+    { "id": "mail", "name": "郵件", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
+    { "id": "reminders", "name": "提醒事項", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
+    { "id": "messages", "name": "訊息", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
 
-{ "id": "messages", "name": "訊息", "installed": true, "visible": true, "dock": false, "folder": "", "icon": "" },
-{ "id": "safari", "name": "Safari", "installed": true, "visible": true, "dock": false, "folder": "", "icon": "" },
+    { "id": "instagram", "name": "Instagram", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
+    { "id": "twitter", "name": "X", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
+    { "id": "threads", "name": "Threads", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
 
-{ "id": "calendar", "name": "日曆", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-{ "id": "weather", "name": "天氣", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-{ "id": "maps", "name": "地圖", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-{ "id": "wallet", "name": "錢包", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "spotify", "name": "Spotify", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
+    { "id": "music", "name": "音樂", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
+    { "id": "youtube", "name": "YouTube", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
+    { "id": "netflix", "name": "Netflix", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
+    { "id": "tiktok", "name": "TikTok", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
 
+    { "id": "safari", "name": "Safari", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "calendar", "name": "日曆", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "weather", "name": "天氣", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "appstore", "name": "App Store", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "maps", "name": "地圖", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
+    { "id": "wallet", "name": "錢包", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
 
-{ "id": "calculator", "name": "計算機", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-{ "id": "clock", "name": "時鐘", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-{ "id": "settings", "name": "設定", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-{ "id": "find", "name": "尋找", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-{ "id": "files", "name": "檔案", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
+    { "id": "calculator", "name": "計算機", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
+    { "id": "clock", "name": "時鐘", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
+    { "id": "settings", "name": "設定", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
+    { "id": "find", "name": "尋找", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
+    { "id": "files", "name": "檔案", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" }
+  ],
 
-
-"instagram",
-"tiktok",
-"twitter",
-"youtube",
-"spotify",
-"music",
-"netflix",
-"threads"
-
-],
   "contacts": [
     {
       "id": "test-contact",
@@ -78,98 +76,10 @@
   "content": {
 "line": [],
     
-"phone": [
-{
-  "id": "contact-1",
-  "title": "村井優",
-  "body": "",
-  "sender": "村井優",
-  "avatar": "/phone/yu.jpg",
-  "kind": "call",
-  "media": "",
-  "folder": "聯絡人",
-  "meta": { "number": "090-0818-6012" },
-  "likes": 0,
-  "comments": [],
-  "time": "2026-11-23 00:00",
-  "read": true,
-  "favorite": true
-},
-{
-  "id": "contact-test-1",
-  "title": "測試A（秒接）",
-  "body": "喂？\n聽得到嗎？\n（停2秒）\n我：聽得到。\n（以下放慢）\n那就好，我只是想確認一下。",
-  "sender": "測試A",
-  "avatar": "",
-  "kind": "call",
-  "media": "",
-  "folder": "聯絡人",
-  "meta": { "number": "0911111111", "answer": "1" },
-  "likes": 0,
-  "comments": [],
-  "time": "2026-11-23 00:00",
-  "read": true,
-  "favorite": true
-},
-{
-  "id": "contact-test-2",
-  "title": "測試B（響很久、沒人說話）",
-  "body": "",
-  "sender": "測試B",
-  "avatar": "",
-  "kind": "call",
-  "media": "",
-  "folder": "聯絡人",
-  "meta": { "number": "0922222222", "answer": "5" },
-  "likes": 0,
-  "comments": [],
-  "time": "2026-11-23 00:00",
-  "read": true,
-  "favorite": false
-},
-{
-  "id": "vm-test-1",
-  "title": "村井優",
-  "body": "我是優。\n你有空的時候回我電話。",
-  "sender": "村井優",
-  "avatar": "",
-  "kind": "call",
-  "media": "",
-  "folder": "語音信箱",
-  "meta": { "duration": "0:18" },
-  "likes": 0,
-  "comments": [],
-  "time": "2026-11-22 20:30",
-  "read": false,
-  "favorite": false
-},
-{
-  "id": "call-1",
-  "title": "村井優",
-  "body": "",
-  "sender": "村井優",
-  "avatar": "",
-  "kind": "call",
-  "media": "",
-  "folder": "",
-  "meta": { "number": "0912345678", "status": "未接" },
-  "likes": 0,
-  "comments": [],
-  "time": "2026-11-22 21:30",
-  "read": false,
-  "favorite": false
-}
-    ],
-    "contacts": [
-      {
-        "id": "test-item-contacts",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
+
+"phone": [],
+    "contacts": [],
+
     "photos": [
 { "id": "photo-001", "title": "海邊", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/airi.jpg", "folder": "旅行", "meta": {}, "likes": 0, "comments": [], "time": "2026-07-01 10:00", "read": true, "favorite": true },
 { "id": "photo-002", "title": "民宿", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/mio.jpg", "folder": "旅行", "meta": {}, "likes": 0, "comments": [], "time": "2026-07-01 15:00", "read": true, "favorite": false },
@@ -716,9 +626,23 @@
         "title": "原聲 - 歌名",
         "body": "這是影片說明 #標籤",
         "sender": "A",
+        "avatar": "/yt/channel2.jpg",
         "kind": "video",
         "media": "/video/Usagineko1.mp4",
         "likes": 62500,
+        "meta": {
+        "liked": "true"
+        } 
+     },
+     { 
+        "id": "tiktok-2",
+        "title": "原聲 - 歌名",
+        "body": "這是影片說明 #標籤",
+        "sender": "A",
+        "avatar": "/yt/channel2.jpg",
+        "kind": "video",
+        "media": "/video/Usagineko2.mp4",
+        "likes": 33000,
         "meta": {}
      }
     ],
@@ -926,6 +850,67 @@
         "avatar": "/yt/channel2.jpg"
       }
     },
+    {
+      "id": "yt-13",
+      "title": "櫻坂46『Unhappy birthday構文』MUSIC VIDEO",
+      "body": "",
+      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
+      "kind": "image",
+      "media": "/yt/13.jpg",
+      "meta": {
+        "categories": "音樂",
+        "duration": "4:43",
+        "views": "449萬",
+        "youtubeId": "hBfDlIN0WtI",
+        "avatar": "/yt/channel2.jpg"
+      }
+    },
+    {
+      "id": "yt-14",
+      "title": "櫻坂46『自業自得』",
+      "body": "",
+      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
+      "kind": "image",
+      "media": "/yt/14.jpg",
+      "meta": {
+        "categories": "音樂",
+        "duration": "4:17",
+        "views": "999萬",
+        "youtubeId": "Rs-Y9MtHsoo",
+        "avatar": "/yt/channel2.jpg"
+      }
+    },
+    {
+      "id": "yt-15",
+      "title": "櫻坂46『I want tomorrow to come』",
+      "body": "",
+      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
+      "kind": "image",
+      "media": "/yt/15.jpg",
+      "meta": {
+        "categories": "音樂",
+        "duration": "4:39",
+        "views": "719萬",
+        "youtubeId": "07JLD3d1-W0",
+        "avatar": "/yt/channel2.jpg"
+      }
+    },
+    {
+      "id": "yt-16",
+      "title": "櫻坂46『僕は僕を好きになれない』",
+      "body": "",
+      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
+      "kind": "image",
+      "media": "/yt/16.jpg",
+      "meta": {
+        "categories": "音樂",
+        "duration": "5:19",
+        "views": "208萬",
+        "youtubeId": "Ktu_LGjGd7A",
+        "avatar": "/yt/channel2.jpg"
+      }
+    },
+
     {
         "id": "yt-shorts-1",
         "title": "櫻坂46『静寂の暴力』Music Video Short Ver.",

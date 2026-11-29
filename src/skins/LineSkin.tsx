@@ -30,7 +30,7 @@ import { sendDraft, setDraft, useCanSend } from "../draftStore";
 import { clearPending, usePendingThread } from "../lineNotify";
 import { useLineStory, useAllLive } from "../useLineStory";
 import { HISTORY_ITEMS } from "../lineContacts";
-import type { Item } from "../schema";
+import { safeMedia, type Item } from "../schema";
 import {
   Avatar,
   Empty,
@@ -216,7 +216,7 @@ function ChatLog({
         const isMedia = ["image", "video"].includes(i.kind);
         const isSticker = i.meta?.sticker === "1";
         const isVoice = i.meta?.voice === "1";
-        const rawImg = !!i.media && /^(\/|https?:)/.test(i.media);
+        const rawImg = !!safeMedia(i.media);
 
         if ((i.kind as string) === "system") {
           return (
@@ -258,11 +258,11 @@ function ChatLog({
                   >
                     {isVoice ? (
                       <VoiceBubble
-                        src={i.media}
+                        src={safeMedia(i.media)}
                         seconds={Number(i.meta?.seconds ?? 5)}
                       />
                     ) : isSticker || (i.kind === "image" && rawImg) ? (
-                      <img className="ln-img" src={i.media} alt="" />
+                      <img className="ln-img" src={safeMedia(i.media)} alt="" />
                     ) : ["image", "video", "audio"].includes(i.kind) ? (
                       <Media item={i} />
                     ) : (
