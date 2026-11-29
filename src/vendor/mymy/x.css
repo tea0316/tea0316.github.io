@@ -87,19 +87,6 @@
   border-bottom: 1px solid rgba(128,128,128,.25);
 }
 .mymy-x .kzxt > :first-child { width: 40px; height: 40px; min-width: 40px; }
-.mymy-x .x-rtlabel {
-  order: -1;
-  flex: 0 0 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 50px;
-  margin-bottom: 2px;
-  color: #71767b;
-  font-size: 13px;
-  font-weight: 700;
-}
-.mymy-x .x-rtlabel svg { width: 14px; height: 14px; }
 .mymy-x .kzxb { flex: 1; min-width: 0; }
 .mymy-x .kzxn { display: flex; align-items: center; gap: 6px; }
 .mymy-x .kzxn small { color: #71767b; }
@@ -180,31 +167,8 @@
 .mymy-x .kzxnav { background: #fff; border-top: 1px solid rgba(128,128,128,.25); }
 .mymy-x.x-reference-dark .kzxnav { background: #000; }
 
-/* 我的貼文底下的留言 */
-.mymy-x .x-cms { margin-top: 10px; display: flex; flex-direction: column; }
-.mymy-x .x-cm {
-  display: flex;
-  gap: 8px;
-  padding: 10px 0;
-  border-top: 1px solid rgba(128,128,128,.25);
-}
-.mymy-x .x-cm > :first-child { width: 28px; height: 28px; min-width: 28px; font-size: 12px; }
-.mymy-x .x-cm-h { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
-.mymy-x .x-cm-h small { color: #71767b; }
-.mymy-x .x-cm-t { font-size: 14px; line-height: 1.5; }
-.mymy-x .x-kw { background: none; border: 0; padding: 0; color: #1d9bf0; font: inherit; text-decoration: underline; }
 
-/* 已回覆區塊 */
-.mymy-x .x-sent {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(128,128,128,.3);
-  border-radius: 12px;
-}
-.mymy-x .x-sh { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.mymy-x .x-sh span { color: #71767b; }
-.mymy-x .x-s { margin: 2px 0 6px; font-size: 12px; color: #71767b; }
-.mymy-x .x-tx { font-size: 14px; line-height: 1.5; }
+.mymy-x .x-kw { background: none; border: 0; padding: 0; color: #1d9bf0; font: inherit; text-decoration: underline; }
 
 /* 撰寫視窗 */
 .mymy-x .x-comp {
@@ -234,7 +198,6 @@
   opacity: .4;
 }
 .mymy-x .x-comp-h .x-send.ready { opacity: 1; }
-.mymy-x .x-comp-to { padding: 8px 16px; font-size: 13px; color: #71767b; }
 .mymy-x .x-comp textarea {
   flex: 1;
   padding: 12px 16px;
@@ -455,10 +418,10 @@
   position: absolute !important;
   left: 50% !important;
   bottom: 0 !important;
-  width: 80% !important;
+  width: 70px !important;
   height: 4px !important;
   border-radius: 2px !important;
-  background: #e7e9ea !important;
+  background: #1d9bf0 !important;
   transform: translateX(-50%) !important;
 }
 .mymy-x .kzxtb button.on::before { display: none !important; }
@@ -511,4 +474,45 @@
 .mymy-x .kzxac button.on.rt svg {
   color: #00ba7c !important;
   stroke: #00ba7c !important;
+}
+
+/* 愛心變紅（跟轉發同樣做法） */
+.mymy-x .kzxac button.on.lk,
+.mymy-x .kzxac button.on.lk .x-ico,
+.mymy-x .kzxac button.on.lk svg {
+  color: #f91880 !important;
+  stroke: #f91880 !important;
+}
+.mymy-x .kzxac button.on.lk svg path {
+  fill: #f91880 !important;
+}
+
+/* 貼文詳情頁（自己發的貼文）的轉發、愛心按鈕 */
+.mymy-x .x-dt-act button {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.mymy-x .x-dt-act button.on.lk,
+.mymy-x .x-dt-act button.on.lk svg {
+  color: #f91880 !important;
+  stroke: #f91880 !important;
+}
+.mymy-x .x-dt-act button.on.lk svg path {
+  fill: #f91880 !important;
+}
+.mymy-x .x-dt-act button.on.rt,
+.mymy-x .x-dt-act button.on.rt svg {
+  color: #00ba7c !important;
+  stroke: #00ba7c !important;
+}
+/* 別人貼文互動列：留言、轉發、愛心平均分散，收藏、分享靠右 */
+.mymy-x .kzxac.others {
+  gap: 18px;
+}
+.mymy-x .kzxac.others > button:nth-child(-n + 3) {
+  flex: 1;
+  justify-content: flex-start;
 }

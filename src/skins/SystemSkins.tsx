@@ -72,6 +72,7 @@ import {
     Shuffle,  
 } from "lucide-react";
 import { useEffect, useState,useMemo,useRef  } from "react";
+
 import { download } from "../io";
 import type { Item } from "../schema";
 import {
@@ -707,6 +708,10 @@ export function ContactsSkin(p: Props) {
   );
 }
 //相簿//
+// 預覽用：判斷是不是影片
+const isVideoItem = (i: Item) =>
+  i.kind === "video" || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(i.media || "");
+
 export function PhotosSkin(p: Props) {
   const { tab, setTab, q, setQ, items } = useContent(p, "圖庫");
   const [album, setAlbum] = useState("");
@@ -715,7 +720,11 @@ export function PhotosSkin(p: Props) {
   const [bad, setBad] = useState(false);
   const [previewList, setPreviewList] = useState<Item[]>([]);
   const [previewIndex, setPreviewIndex] = useState(0);
-  const FAV = "個人收藏";
+  const stripRef = useRef<HTMLDivElement>(null);
+  const wheelAt = useRef(0);
+  // 內部用的收藏相簿代號（不會跟你自己取的資料夾名稱撞），畫面上顯示「個人收藏」
+  const FAV = "__fav__";
+  const label = (g: string) => (g === FAV ? "個人收藏" : g);
 
   // 依時間由舊到新（跟 iPhone 一樣，最新在最下面）
   const HID = "已上鎖";
@@ -729,7 +738,7 @@ export function PhotosSkin(p: Props) {
     "未分類",
   );
   const albums = [...folders, ...(favs.length ? [FAV] : [])];
-   const inAlbum = (g: string) =>
+  const inAlbum = (g: string) =>
     g === FAV
       ? favs
       : g === HID
@@ -744,35 +753,63 @@ export function PhotosSkin(p: Props) {
         (i.folder || "").toLowerCase().includes(kw)),
   );
 
-   // 建立一個輔助函式，用來取得目前畫面上顯示的所有照片陣列
-  const currentPhotos = tab === "圖庫" ? sorted 
-    : tab === "搜尋" ? found 
-    : album ? inAlbum(album) 
-    : sorted;
-
-  const thumb = (i: Item, list: Item[]) => {
-    const index = list.findIndex((photo) => photo.id === i.id);
-    return (
-      <button
-        aria-label={`查看${i.title}`}
-        key={i.id}
-        onClick={() => {
-          setPreviewList(list);
-          setPreviewIndex(index);
-        }}
-      >
-        <Media item={i} />
-        {i.favorite && <Heart size={14} fill="#ff2d55" color="#ff2d55" />}
-      </button>
-    );
+  // 打開全螢幕預覽（所有地方都用這個）
+  const openPreview = (list: Item[], i: Item) => {
+    setPreviewList(list);
+    setPreviewIndex(Math.max(0, list.findIndex((x) => x.id === i.id)));
   };
+  const closePreview = () => setPreviewList([]);
+
+  // 換張：往左(-1)、往右(1)
+  const go = (step: number) => {
+    const el = stripRef.current;
+    if (!el || !el.clientWidth) return;
+    const cur = Math.round(el.scrollLeft / el.clientWidth);
+    const next = Math.max(0, Math.min(previewList.length - 1, cur + step));
+    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+  };
+
+  // 預覽一打開，直接捲到點的那一張
+  useEffect(() => {
+    const el = stripRef.current;
+    if (el) el.scrollLeft = previewIndex * el.clientWidth;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewList]);
+
+  // 鍵盤：Esc 關閉、左右鍵換張
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!previewList.length) return;
+      if (e.key === "Escape") closePreview();
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewList]);
+
+  const thumb = (i: Item, list: Item[]) => (
+    <button
+      aria-label={`查看${i.title}`}
+      key={i.id}
+      onClick={() => openPreview(list, i)}
+    >
+      <Media item={i} />
+      {i.favorite && <Heart size={14} fill="#ff2d55" color="#ff2d55" />}
+    </button>
+  );
+
+  const featured = favs.length ? favs : sorted.slice(0, 5);
 
   return (
     <div className="catalog-skin native-photos">
       <div className="catalog-scroll">
         {tab === "圖庫" && (
           <>
-             <h3 className="pf-sec">我的照片</h3>
+            <h3 className="pf-sec">我的照片</h3>
             <div className="photo-mosaic">{sorted.map((i) => thumb(i, sorted))}</div>
             <p className="media-count">{sorted.length} 張照片</p>
           </>
@@ -782,12 +819,12 @@ export function PhotosSkin(p: Props) {
           <>
             <h3 className="pf-sec">精選照片</h3>
             <div className="pf-row">
-              {(favs.length ? favs : sorted.slice(0, 5)).map((i) => (
+              {featured.map((i) => (
                 <button
                   className="pf-feat"
                   key={i.id}
                   aria-label={`查看${i.title}`}
-                  onClick={() => p.onItem(i)}
+                  onClick={() => openPreview(featured, i)}
                 >
                   <Media item={i} />
                 </button>
@@ -823,11 +860,11 @@ export function PhotosSkin(p: Props) {
               {albums.map((g) => (
                 <button key={g} onClick={() => setAlbum(g)}>
                   <Media item={inAlbum(g)[0]} />
-                  <strong>{g}</strong>
+                  <strong>{label(g)}</strong>
                   <small>{inAlbum(g).length}</small>
                 </button>
               ))}
-              
+
               {/* 渲染已上鎖的相簿 */}
               {secret.length > 0 && (
                 <button onClick={() => setAlbum(HID)}>
@@ -863,17 +900,19 @@ export function PhotosSkin(p: Props) {
                 </div>
                 <h2>已上鎖</h2>
                 <p>請輸入密碼以查看此相簿</p>
-                
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  if (pin === PW) {
-                    setOk(true);
-                    setBad(false);
-                  } else {
-                    setBad(true);
-                    setPin("");
-                  }
-                }}>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (pin === PW) {
+                      setOk(true);
+                      setBad(false);
+                    } else {
+                      setBad(true);
+                      setPin("");
+                    }
+                  }}
+                >
                   <input
                     type="password"
                     inputMode="numeric"
@@ -883,7 +922,7 @@ export function PhotosSkin(p: Props) {
                     className={bad ? "error" : ""}
                   />
                   {bad && <span className="error-text">密碼錯誤，請再試一次</span>}
-                  
+
                   <button type="submit" className="unlock-btn">
                     解鎖
                   </button>
@@ -891,8 +930,10 @@ export function PhotosSkin(p: Props) {
               </div>
             ) : (
               <>
-                {album !== HID && <h1>{album}</h1>}
-                <div className="photo-mosaic">{inAlbum(album).map((i) => thumb(i, inAlbum(album)))}</div>
+                {album !== HID && <h1>{label(album)}</h1>}
+                <div className="photo-mosaic">
+                  {inAlbum(album).map((i) => thumb(i, inAlbum(album)))}
+                </div>
                 <p className="media-count">{inAlbum(album).length} 張照片</p>
               </>
             )}
@@ -919,85 +960,64 @@ export function PhotosSkin(p: Props) {
         }}
         icons={[<Image />, <Sparkles />, <Folder />, <Search />]}
       />
-      {/* 👇 全螢幕預覽 */}
-      {previewList.length > 0 && previewIndex >= 0 && (
-        <div style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 9999,
-          background: "#000",
-          display: "flex",
-          flexDirection: "column"
-        }}>
-          {/* 頂部導航列 */}
-          <div style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "16px",
-            color: "#fff",
-            background: "linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)",
-            zIndex: 10
-          }}>
-            <button 
-              onClick={() => setPreviewList([])} 
-              style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center" }}
-            >
+
+      {/* 全螢幕預覽 */}
+      {previewList.length > 0 && (
+        <div className="pf-preview">
+          <div className="pf-preview-bar">
+            <button className="pf-preview-back" onClick={closePreview}>
               <ChevronLeft size={24} />
-              <span style={{ marginLeft: "4px" }}>返回</span>
+              <span>返回</span>
             </button>
-            <span style={{ fontSize: "14px" }}>
+            <span className="pf-preview-count">
               {previewIndex + 1} / {previewList.length}
             </span>
           </div>
 
-          {/* 左右滑動的照片區 */}
-          <div 
-            style={{ 
-              flex: 1, 
-              display: "flex", 
-              overflowX: "auto", 
-              scrollSnapType: "x mandatory",
-              scrollbarWidth: "none"
+          <div
+            className="pf-preview-strip"
+            ref={stripRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (!el.clientWidth) return;
+              const idx = Math.max(
+                0,
+                Math.min(
+                  previewList.length - 1,
+                  Math.round(el.scrollLeft / el.clientWidth),
+                ),
+              );
+              if (idx !== previewIndex) setPreviewIndex(idx);
             }}
             onWheel={(e) => {
-              // 👇 滑鼠滾輪切換
-              e.preventDefault();
-              if (e.deltaY > 0 && previewIndex < previewList.length - 1) {
-                setPreviewIndex(previewIndex + 1);
-              } else if (e.deltaY < 0 && previewIndex > 0) {
-                setPreviewIndex(previewIndex - 1);
-              }
+              // 滑鼠滾輪換張：每 0.4 秒最多換一張，避免一滑就飛過很多張
+              if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+              const now = Date.now();
+              if (now - wheelAt.current < 400) return;
+              wheelAt.current = now;
+              go(e.deltaY > 0 ? 1 : -1);
             }}
           >
             {previewList.map((item, idx) => (
-              <div 
-                key={item.id} 
-                style={{ 
-                  flex: "0 0 100%", 
-                  height: "100%", 
-                  display: "flex", 
-                  alignItems: "center", 
-                  justifyContent: "center",
-                  scrollSnapAlign: "start",
-                  background: "#000" // 
-                }}
-                ref={(el) => {
-                  if (el && idx === previewIndex) {
-                    el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-                  }
-                }}
-              >
-                {/* 👇 直接放圖片，不要讓 Media 元件影響排版 */}
-                <img 
-              src={safeMedia(item.media)} 
-                  alt={item.title} 
-                  style={{ 
-                    width: "100%", 
-                    height: "100%", 
-                    objectFit: "contain" // 👈 完整顯示圖片，不裁切
-                  }} 
-                />
+              <div className="pf-preview-slide" key={item.id}>
+                {/* 只載入目前這張和前後各一張，照片很多時才不會卡 */}
+                {Math.abs(idx - previewIndex) <= 1 &&
+                  (isVideoItem(item) ? (
+                    idx === previewIndex && (
+                      <video
+                        className="pf-preview-media"
+                        src={safeMedia(item.media)}
+                        controls
+                        playsInline
+                      />
+                    )
+                  ) : (
+                    <img
+                      className="pf-preview-media"
+                      src={safeMedia(item.media)}
+                      alt={item.title}
+                    />
+                  ))}
               </div>
             ))}
           </div>

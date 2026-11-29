@@ -1426,6 +1426,72 @@
 .phone-screen:has(.native-camera) .home-indicator::after {
   background: #fff !important;
 }
+
+/* ===== 相簿：全螢幕預覽 ===== */
+/* 讓預覽只蓋住手機螢幕，不會蓋到整個瀏覽器視窗 */
+.native-photos {
+  contain: layout;
+}
+.pf-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.pf-preview-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  color: #fff;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+}
+.pf-preview-back {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.pf-preview-back span {
+  margin-left: 4px;
+}
+.pf-preview-count {
+  font-size: 14px;
+}
+.pf-preview-strip {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pf-preview-strip::-webkit-scrollbar {
+  display: none;
+}
+.pf-preview-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+  background: #000;
+}
+.pf-preview-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 /* ===== iOS 系統 App｜Safari 歷史紀錄風格 ===== */
 .native-safari.sf-ref-theme {
   position: relative;
@@ -7758,6 +7824,44 @@
 }
 .am-np-heart:active {
   transform: scale(0.9);
+}
+/* ===== Apple Music 全螢幕播放頁：文字與進度條變黑 ===== */
+
+/* 1. 歌名與歌手強制深灰 */
+.am-np-info strong,
+.am-np-info span {
+  color: #333 !important;
+}
+
+/* 2. 進度條軌道：已播放深灰、未播放半透明灰 */
+.am-np-seek::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #333 var(--pct, 0%),
+    rgba(0, 0, 0, 0.15) var(--pct, 0%)
+  ) !important;
+}
+
+/* 3. Chrome / Safari 的圓點改深灰 */
+.am-np-seek::-webkit-slider-thumb {
+  background: #333 !important;
+  box-shadow: none !important;
+}
+
+/* 4. Firefox 的軌道與進度改深灰 */
+.am-np-seek::-moz-range-track {
+  background: rgba(0, 0, 0, 0.15) !important;
+}
+.am-np-seek::-moz-range-progress {
+  background: #333 !important;
+}
+.am-np-seek::-moz-range-thumb {
+  background: #333 !important;
+}
+
+/* 5. 時間文字（0:02 / 3:14）改成中灰 */
+.am-np-time {
+  color: rgba(0, 0, 0, 0.45) !important;
 }
 /* ======================================================================
    09｜特效與動畫

@@ -32,6 +32,19 @@ import { makeItem, type Item } from "../../schema";
 import "./ui.css";
 import "./adapter.css";
 import "./x.css";
+import {
+  ALL_KEYWORDS,
+  HIGHLIGHT_WORDS,
+  MAX_RULES,
+  PER_RULE,
+  REPLY_DELAY,
+  X_FALLBACK,
+  X_ME,
+  X_RECENT_TERMS,
+  X_RECENT_USERS,
+  X_RULES,
+  type XReply,
+} from "../../xRules";
 
 function grouped(items: Item[]) {
   return [...new Set(items.map((i) => i.title))].map((title) => ({
@@ -323,6 +336,9 @@ export function MymyInstagram(p: SkinProps) {
   return <InstagramSkin {...p} />;
 }
 
+
+
+
 /* ================= X ================= */
 const XI = {
   rep: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H11l-4 4v-4H4Z"/></svg>',
@@ -339,128 +355,43 @@ function XIcon({ html }: { html: string }) {
 }
 
 type MyPost = { id: string; text: string; time: string };
-type MyComment = { pid: string; name: string; handle: string; text: string };
+type MyComment = {
+  pid: string;
+  name: string;
+  handle: string;
+  avatar?: string;
+  ago?: string;
+  text: string;
+};
 
-/* ===== 自動留言規則 =====
-   keywords：貼文「包含」其中任一個詞，就觸發這組留言
-   replies ：這組可以留的言（留言裡可以埋別的關鍵字，讓玩家接著發）
-   要新增劇情，就照這個格式再加一組 */
-type XRule = { keywords: string[]; replies: string[] };
-
-const X_RULES: XRule[] = [
-  {
-    keywords: ["咖啡", "coffee"],
-    replies: [
-      "我只喝美式，你有試過手沖嗎？",
-      "巷口新開了一間貓咖啡，聽說店貓超黏人",
-      "咖啡喝多了晚上會睡不著欸",
-    ],
-  },
-  {
-    keywords: ["手沖"],
-    replies: [
-      "手沖我推薦淺焙，花香很明顯",
-      "我家有磨豆機，但一直沒拿出來用",
-      "下雨天手沖特別有氣氛",
-    ],
-  },
-  {
-    keywords: ["貓", "貓咪"],
-    replies: [
-      "你家貓會不會在你喝咖啡時跳上桌？",
-      "我家貓最近只吃罐罐，其他都不理我",
-      "牠半夜跑酷害我睡不著",
-    ],
-  },
-  {
-    keywords: ["睡不著", "失眠"],
-    replies: [
-      "睡不著的話我都半夜煮宵夜",
-      "數羊沒有用，要不要試試聽雨聲？",
-      "失眠的夜晚最適合發廢文",
-    ],
-  },
-  {
-    keywords: ["宵夜", "夜宵"],
-    replies: [
-      "宵夜我選泡麵加蛋",
-      "半夜吃火鍋才是王道",
-      "吃完宵夜明天又要後悔了",
-    ],
-  },
-  {
-    keywords: ["下雨", "雨天"],
-    replies: [
-      "下雨天最適合窩在家喝咖啡",
-      "我今天沒帶傘，整個人濕透",
-      "雨聲配貓呼嚕聲，完美",
-    ],
-  },
-  {
-    keywords: ["火鍋"],
-    replies: [
-      "火鍋一定要有芝麻醬",
-      "冬天來一鍋，什麼煩惱都沒了",
-      "吃完火鍋還想喝杯咖啡",
-    ],
-  },
-];
-
-// 沒有任何關鍵字符合時的通用留言
-const X_FALLBACK = [
-  "⋯⋯？",
-  "我好像沒看懂 XD",
-  "這個話題沒什麼人在聊欸",
-  "+1",
-];
-// 搜尋頁「最近」的帳號和關鍵字，自己改
-const X_RECENT_USERS = [
-  { name: "でんでん", handle: "1636fafa", lock: true },
-  { name: "サクラミ…", handle: "sakura__", lock: false },
-  { name: "サクコ…", handle: "sakukoio", lock: false },
-  { name: "ぽーた", handle: "t46_sakura", lock: false },
-];
-const X_RECENT_TERMS = [
-  "ヌオー壁紙",
-  "壁紙",
-  "村井優 山下瞳月",
-  "村井優不仲",
-  "兔貓不仲",
-];
-const X_ME = "/avatar/ig.jpg";
-
-// 留言的人（輪流使用）
-const X_USERS = [
-  { name: "小圓", handle: "yuan_0" },
-  { name: "阿倫", handle: "alun88" },
-  { name: "夜貓子", handle: "nightcat" },
-  { name: "Mia", handle: "mia_daily" },
-  { name: "路過的人", handle: "passerby" },
-  
-];
-
-const MAX_RULES = 3; // 一則貼文最多觸發幾組規則
-const PER_RULE = 2; // 每組隨機取幾則留言
-const REPLY_DELAY = 1500; // 每則留言間隔（毫秒）
-const HIGHLIGHT_WORDS = false; // true = 留言裡的關鍵字會變成可點的連結，點了直接帶入撰寫視窗
-
-const ALL_KEYWORDS = X_RULES.flatMap((r) => r.keywords);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function makeReplies(text: string): string[] {
+// 依貼文內容，照順序挑出要留的言
+function makeReplies(text: string): XReply[] {
   const low = text.toLowerCase();
   const hit = X_RULES.filter((r) =>
     r.keywords.some((k) => low.includes(k.toLowerCase())),
   ).slice(0, MAX_RULES);
-  const out = hit.flatMap((r) =>
-    [...r.replies].sort(() => Math.random() - 0.5).slice(0, PER_RULE),
-  );
-  return out.length ? out : X_FALLBACK.slice(0, 2);
+  const take = (list: XReply[]) => (PER_RULE > 0 ? list.slice(0, PER_RULE) : list);
+  const out = hit.flatMap((r) => take(r.replies));
+  return out.length ? out : take(X_FALLBACK);
 }
+// 時間顯示：meta.ago 優先；沒寫就顯示日期（11月28日）；time 只有時間就顯示時間
+const postAgo = (i: Item) => {
+  if (i.meta?.ago) return i.meta.ago;
+  const m = (i.time ?? "").match(/^\d{4}-(\d{2})-(\d{2})/);
+  return m
+    ? Number(m[1]) + "月" + Number(m[2]) + "日"
+    : (i.time ?? "").slice(-5);
+};
+
+// 數字縮寫：12000 → 1.2萬
+const fmt = (n: number) =>
+  n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "萬" : String(n);
 
 // 留言文字：HIGHLIGHT_WORDS 開啟時，關鍵字變成可點
 function XText({ text, onPick }: { text: string; onPick: (w: string) => void }) {
-  if (!HIGHLIGHT_WORDS) return <>{text}</>;
+  if (!HIGHLIGHT_WORDS || !ALL_KEYWORDS.length) return <>{text}</>;
   const re = new RegExp("(" + ALL_KEYWORDS.map(escapeRe).join("|") + ")", "g");
   return (
     <>
@@ -479,22 +410,42 @@ function XText({ text, onPick }: { text: string; onPick: (w: string) => void }) 
 
 export function MymyX(p: SkinProps) {
   const [dark, setDark] = useSkinState<boolean>(p, "x-dark", true);
-  const [tab, setTab] = useSkinState<string>(p, "mymyTab", "推薦"),
-[likes, setLikes] = useState<string[]>([]),
-[reposts, setReposts] = useState<string[]>([]),
-[marks, setMarks] = useState<string[]>([]),
-    [query, setQuery] = useState("");
+  const [tab, setTab] = useSkinState<string>(p, "mymyTab", "為你推薦");
+  const [query, setQuery] = useState("");
   const [recentOn, setRecentOn] = useState(true);
   const [detailId, setDetailId] = useState("");
   const [rep, setRep] = useState("");
-  /* ===== 玩家自己發的貼文 + 自動留言（存起來，重新整理還在）===== */
-const [postLog, setPostLog] = useState<string[]>([]);
-const [cmLog, setCmLog] = useState<string[]>([]);
+
+  /* ===== 愛心、轉發、收藏：存在 p.ui（離開再回來還在），沒有 p.ui 時用本地備援 ===== */
+  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const flag = (key: string, base = false): boolean =>
+    typeof p.ui?.[key] === "boolean"
+      ? Boolean(p.ui[key])
+      : key in flags
+        ? flags[key]
+        : base;
+  const toggleFlag = (key: string, base = false) => {
+    const next = !flag(key, base);
+    setFlags((f) => ({ ...f, [key]: next }));
+    p.onUi?.(key, next);
+  };
+
+  /* ===== 玩家自己發的貼文 + 自動留言（只存在這次開啟 X 的期間，離開就清空）===== */
+  const [postLog, setPostLog] = useState<string[]>([]);
+  const [cmLog, setCmLog] = useState<string[]>([]);
   const postRef = useRef(postLog);
   postRef.current = postLog;
   const cmRef = useRef(cmLog);
   cmRef.current = cmLog;
   const feedRef = useRef<HTMLDivElement>(null);
+
+  // 離開 X 時，把還沒出現的留言計時器清掉
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    return () => {
+      timers.current.forEach((t) => clearTimeout(t));
+    };
+  }, []);
 
   // 最新的貼文排最上面
   const myPosts: MyPost[] = postLog.map((s) => JSON.parse(s)).reverse();
@@ -514,7 +465,7 @@ const [cmLog, setCmLog] = useState<string[]>([]);
   };
   const cancel = () => setOpen(false);
 
-  // 發出貼文，然後讓大家一則一則留言
+  // 發出貼文，然後讓大家一則一則留言（固定順序）
   const publishPost = (text: string) => {
     const pid = "my-" + Date.now();
     const nextPosts = [
@@ -525,14 +476,21 @@ const [cmLog, setCmLog] = useState<string[]>([]);
     setPostLog(nextPosts);
     feedRef.current?.scrollTo({ top: 0, behavior: "smooth" });
 
-    makeReplies(text).forEach((line, n) => {
-      setTimeout(() => {
-        const u = X_USERS[cmRef.current.length % X_USERS.length];
-        const c: MyComment = { pid, name: u.name, handle: u.handle, text: line };
+    makeReplies(text).forEach((r, n) => {
+      const t = setTimeout(() => {
+        const c: MyComment = {
+          pid,
+          name: r.name,
+          handle: r.handle,
+          avatar: r.avatar,
+          ago: n === 0 ? "剛剛" : n + " 分鐘",
+          text: r.text,
+        };
         const next = [...cmRef.current, JSON.stringify(c)];
         cmRef.current = next;
         setCmLog(next);
       }, REPLY_DELAY * (n + 1));
+      timers.current.push(t);
     });
   };
 
@@ -546,19 +504,7 @@ const [cmLog, setCmLog] = useState<string[]>([]);
     setTimeout(() => setToast(false), 1400);
   };
 
-  const isLiked = (id: string) =>
-    typeof p.ui?.["liked-" + id] === "boolean"
-      ? Boolean(p.ui["liked-" + id])
-      : likes.includes(id);
-
-  const isSaved = (id: string) =>
-    typeof p.ui?.["saved-" + id] === "boolean"
-      ? Boolean(p.ui["saved-" + id])
-      : marks.includes(id);
-
-  const toggle = (id: string, v: string[], set: (x: string[]) => void) =>
-    set(v.includes(id) ? v.filter((x) => x !== id) : [...v, id]);
-  if (tab === "搜尋") {
+  if (tab === "搜尋" && !detailId) {
     const q = query.trim();
     return (
       <div
@@ -622,11 +568,11 @@ const [cmLog, setCmLog] = useState<string[]>([]);
             p.items
               .filter((i) => (i.title + i.body + i.sender).includes(q))
               .map((i) => (
-                <button key={i.id} className="x-sp-r" onClick={() => p.onItem(i)}>
+                 <button key={i.id} className="x-sp-r" onClick={() => setDetailId(i.id)}>
                   <Avatar name={i.sender} src={i.avatar} />
                   <div>
                     <b>{i.sender}</b>
-                    <small> @{i.meta.handle || "user"}</small>
+                    <small> @{i.meta?.handle || "user"}</small>
                     <div>{i.body}</div>
                   </div>
                 </button>
@@ -635,9 +581,92 @@ const [cmLog, setCmLog] = useState<string[]>([]);
       </div>
     );
   }
-    const detail = myPosts.find((m) => m.id === detailId);
+  const storyItem = p.items.find((i) => i.id === detailId);
+  if (storyItem) {
+    const i = storyItem;
+    const baseLk = String(i.meta?.liked) === "true";
+    const baseRt = String(i.meta?.reposted) === "true";
+    const lk = flag("liked-" + i.id, baseLk);
+    const rt = flag("rt-" + i.id, baseRt);
+    const sv = flag("saved-" + i.id);
+    const likeCount = (i.likes ?? 0) + (lk ? 1 : 0) - (baseLk ? 1 : 0);
+    const rtCount =
+      (Number(i.meta?.reposts) || 0) + (rt ? 1 : 0) - (baseRt ? 1 : 0);
+    const replyCount = Number(i.meta?.replies) || i.comments?.length || 0;
+    return (
+      <div
+        className={"mymy-ui mymy-x " + (dark ? "x-reference-dark" : "")}
+        data-mymy="twitter"
+      >
+        <div className="x-dt">
+          <div className="x-dt-bar">
+            <button aria-label="返回" onClick={() => setDetailId("")}>
+              <ArrowLeft size={22} />
+            </button>
+            <b>貼文</b>
+            <span />
+          </div>
+          <div className="x-dt-body">
+            <div className="x-dt-main">
+              <div className="x-dt-au">
+                <Avatar name={i.sender} src={i.avatar} />
+                <div>
+                  <b>{i.sender}</b>
+                  <small>@{i.meta?.handle || "user"}</small>
+                </div>
+              </div>
+              <div className="x-dt-tx">{i.body}</div>
+              {i.media && (
+                <div className="kzxv">
+                  <Media item={i} />
+                </div>
+              )}
+              <div className="x-dt-meta">
+  {postAgo(i)}
+              </div>
+              <div className="x-dt-stat">
+                <span><b>{fmt(replyCount)}</b> 回覆</span>
+                <span><b>{fmt(rtCount)}</b> 轉發</span>
+                <span><b>{fmt(likeCount)}</b> 喜歡</span>
+              </div>
+              <div className="x-dt-act">
+                <XIcon html={XI.rep} />
+                <button
+                  aria-label="轉發"
+                  aria-pressed={rt}
+                  className={rt ? "on rt" : ""}
+                  onClick={() => toggleFlag("rt-" + i.id, baseRt)}
+                >
+                  <XIcon html={XI.rt} />
+                </button>
+                <button
+                  aria-label="按讚"
+                  aria-pressed={lk}
+                  className={lk ? "on lk" : ""}
+                  onClick={() => toggleFlag("liked-" + i.id, baseLk)}
+                >
+                  <XIcon html={XI.lk} />
+                </button>
+                <button
+                  aria-label="收藏"
+                  aria-pressed={sv}
+                  onClick={() => toggleFlag("saved-" + i.id)}
+                >
+                  <Bookmark size={18} fill={sv ? "currentColor" : "none"} />
+                </button>
+                <Share size={18} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const detail = myPosts.find((m) => m.id === detailId);
   if (detail) {
     const cms = commentsOf(detail.id);
+    const dRt = flag("rt-" + detail.id);
+    const dLk = flag("liked-" + detail.id);
     const addMine = () => {
       const t = rep.trim();
       if (!t) return;
@@ -645,6 +674,8 @@ const [cmLog, setCmLog] = useState<string[]>([]);
         pid: detail.id,
         name: p.owner ?? "我",
         handle: "me",
+        avatar: X_ME,
+        ago: "剛剛",
         text: t,
       };
       const next = [...cmRef.current, JSON.stringify(c)];
@@ -678,24 +709,38 @@ const [cmLog, setCmLog] = useState<string[]>([]);
               <div className="x-dt-meta">{detail.time} · 1 次查看</div>
               <div className="x-dt-stat">
                 <span><b>{cms.length}</b> 回覆</span>
-                <span><b>0</b> 轉發</span>
-                <span><b>0</b> 喜歡</span>
+                <span><b>{dRt ? 1 : 0}</b> 轉發</span>
+                <span><b>{dLk ? 1 : 0}</b> 喜歡</span>
               </div>
               <div className="x-dt-act">
                 <XIcon html={XI.rep} />
-                <XIcon html={XI.rt} />
-                <XIcon html={XI.lk} />
+                <button
+                  aria-label="轉發"
+                  aria-pressed={dRt}
+                  className={dRt ? "on rt" : ""}
+                  onClick={() => toggleFlag("rt-" + detail.id)}
+                >
+                  <XIcon html={XI.rt} />
+                </button>
+                <button
+                  aria-label="按讚"
+                  aria-pressed={dLk}
+                  className={dLk ? "on lk" : ""}
+                  onClick={() => toggleFlag("liked-" + detail.id)}
+                >
+                  <XIcon html={XI.lk} />
+                </button>
                 <Bookmark size={18} />
                 <Share size={18} />
               </div>
             </div>
             {cms.map((c, n) => (
               <div className="x-dt-c" key={n}>
-                <Avatar name={c.name} />
+                <Avatar name={c.name} src={c.avatar} />
                 <div className="x-dt-cb">
                   <div className="x-dt-ch">
                     <b>{c.name}</b>
-                    <small>@{c.handle} · 剛剛</small>
+                    <small>@{c.handle} · {c.ago ?? "剛剛"}</small>
                   </div>
                   <div className="x-dt-ct">
                     <XText
@@ -729,28 +774,29 @@ const [cmLog, setCmLog] = useState<string[]>([]);
       </div>
     );
   }
+
   return (
     <div
       className={"mymy-ui mymy-x " + (dark ? "x-reference-dark" : "")}
       data-mymy="twitter"
     >
       <div className="kzxw">
-       <header className="kzxh">
-  <button className="x-me" aria-label="關閉目前 App" onClick={p.onBack}>
-    <Avatar name={p.owner ?? "我"} src="/avatar/ig.jpg" />
-  </button>
-  <button
-    className="kzxlg"
-    aria-label="切換 X 外觀"
-    onClick={() => setDark(!dark)}
-    dangerouslySetInnerHTML={{ __html: XLOGO }}
-  />
-  <span className="x-up">升級</span>
-</header>
+        <header className="kzxh">
+          <button className="x-me" aria-label="關閉目前 App" onClick={p.onBack}>
+            <Avatar name={p.owner ?? "我"} src={X_ME} />
+          </button>
+          <button
+            className="kzxlg"
+            aria-label="切換 X 外觀"
+            onClick={() => setDark(!dark)}
+            dangerouslySetInnerHTML={{ __html: XLOGO }}
+          />
+          <span className="x-up">升級</span>
+        </header>
         <div className="kzxtb">
           {["為你推薦", "正在追蹤", "新增 +"].map((t) => (
             <button
-              className={t === tab ? "on" : ""}
+              className={t === "為你推薦" ? "on" : ""}
               key={t}
               disabled={t === "正在追蹤"}
               onClick={() => (t === "新增 +" ? startNew() : setTab(t))}
@@ -759,47 +805,63 @@ const [cmLog, setCmLog] = useState<string[]>([]);
             </button>
           ))}
         </div>
-        {tab === "搜尋" && (
-          <input
-            className="mymy-search"
-            aria-label="搜尋 X"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋"
-          />
-        )}
-        <div className="kzxfd">
-
-          {myPosts.map((m) => (
-            <article className="kzxt" key={m.id} id={"x-post-" + m.id}>
-              <Avatar name={p.owner ?? "我"} src={X_ME} />
-              <div className="kzxb">
-                <div className="kzxn">
-                  <b>{p.owner ?? "我"}</b>
-                  <small>@me · {m.time}</small>
-                </div>
-                <button className="kzxx" onClick={() => setDetailId(m.id)}>
-                  {m.text}
-                </button>
-                <div className="kzxac">
-                  <button
-                    aria-label="查看留言"
-                    onClick={() => setDetailId(m.id)}
-                  >
-                    <XIcon html={XI.rep} />
-                    {commentsOf(m.id).length}
+        <div className="kzxfd" ref={feedRef}>
+          {myPosts.map((m) => {
+            const rt = flag("rt-" + m.id);
+            const lk = flag("liked-" + m.id);
+            return (
+              <article className="kzxt" key={m.id} id={"x-post-" + m.id}>
+                <Avatar name={p.owner ?? "我"} src={X_ME} />
+                <div className="kzxb">
+                  <div className="kzxn">
+                    <b>{p.owner ?? "我"}</b>
+                    <small>@me · {m.time}</small>
+                  </div>
+                  <button className="kzxx" onClick={() => setDetailId(m.id)}>
+                    {m.text}
                   </button>
-                  <span><XIcon html={XI.rt} />0</span>
-                  <span><XIcon html={XI.lk} />0</span>
-                  <span><XIcon html={XI.vw} />1</span>
+                  <div className="kzxac">
+                    <button aria-label="查看留言" onClick={() => setDetailId(m.id)}>
+                      <XIcon html={XI.rep} />
+                      {commentsOf(m.id).length}
+                    </button>
+                    <button
+                      aria-label="轉發"
+                      aria-pressed={rt}
+                      className={rt ? "on rt" : ""}
+                      onClick={() => toggleFlag("rt-" + m.id)}
+                    >
+                      <XIcon html={XI.rt} />
+                      {rt ? 1 : 0}
+                    </button>
+                    <button
+                      aria-label="按讚"
+                      aria-pressed={lk}
+                      className={lk ? "on lk" : ""}
+                      onClick={() => toggleFlag("liked-" + m.id)}
+                    >
+                      <XIcon html={XI.lk} />
+                      {lk ? 1 : 0}
+                    </button>
+                    <span><XIcon html={XI.vw} />1</span>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
           {p.items
             .filter((i) => (i.title + i.body).includes(query))
             .map((i) => {
-
+              // meta.liked / meta.reposted 寫 true：一開始就是按過的狀態
+              const baseLk = String(i.meta?.liked) === "true";
+              const baseRt = String(i.meta?.reposted) === "true";
+              const lk = flag("liked-" + i.id, baseLk);
+              const rt = flag("rt-" + i.id, baseRt);
+              const sv = flag("saved-" + i.id);
+              const likeCount = (i.likes ?? 0) + (lk ? 1 : 0) - (baseLk ? 1 : 0);
+              const rtCount =
+                (Number(i.meta?.reposts) || 0) + (rt ? 1 : 0) - (baseRt ? 1 : 0);
+              const replyCount = Number(i.meta?.replies) || i.comments?.length || 0;
               return (
                 <article className="kzxt" key={i.id} id={"x-post-" + i.id}>
                   <Avatar name={i.sender} src={i.avatar} />
@@ -807,57 +869,52 @@ const [cmLog, setCmLog] = useState<string[]>([]);
                     <div className="kzxn">
                       <b>{i.sender}</b>
                       <small>
-                        @{i.meta.handle || "user"} · {i.time.slice(-5)}
+                        @{i.meta?.handle || "user"} ·{" "}
+                        {postAgo(i)}
                       </small>
                       <em>
                         <MoreHorizontal size={18} />
                       </em>
                     </div>
-<div className="kzxx">{i.body}</div>
+                    <div className="kzxx">{i.body}</div>
                     {i.media && (
                       <div className="kzxv">
-  <Media item={i} />
-</div>
+                        <Media item={i} />
+                      </div>
                     )}
-                    <div className="kzxac">
-<button aria-label={"留言" + i.title}>
-  <XIcon html={XI.rep} />
-  {Number(i.meta.replies) || i.comments.length || ""}
-</button>
+                    <div className="kzxac others">
+                      <button aria-label={"留言" + i.title}>
+                        <XIcon html={XI.rep} />
+                        {replyCount ? fmt(replyCount) : ""}
+                      </button>
                       <button
                         aria-label={"轉發" + i.title}
-                        aria-pressed={reposts.includes(i.id)}
-                        className={reposts.includes(i.id) ? "on rt" : ""}
-                        onClick={() => toggle(i.id, reposts, setReposts)}
+                        aria-pressed={rt}
+                        className={rt ? "on rt" : ""}
+                        onClick={() => toggleFlag("rt-" + i.id, baseRt)}
                       >
                         <XIcon html={XI.rt} />
-                        {(Number(i.meta.reposts) || 0) + (reposts.includes(i.id) ? 1 : 0)}
+                        {fmt(rtCount)}
                       </button>
                       <button
                         aria-label={"對" + i.title + "按讚"}
-                        aria-pressed={isLiked(i.id)}
-                        className={isLiked(i.id) ? "on lk" : ""}
-                        onClick={() => {
-                          toggle(i.id, likes, setLikes);
-                          p.onUi?.("liked-" + i.id, !isLiked(i.id));
-                        }}
+                        aria-pressed={lk}
+                        className={lk ? "on lk" : ""}
+                        onClick={() => toggleFlag("liked-" + i.id, baseLk)}
                       >
                         <XIcon html={XI.lk} />
-                        {i.likes + (isLiked(i.id) ? 1 : 0)}
+                        {fmt(likeCount)}
                       </button>
                       <button
                         aria-label={"收藏" + i.title}
-                        aria-pressed={isSaved(i.id)}
-                        onClick={() => {
-                          toggle(i.id, marks, setMarks);
-                          p.onUi?.("saved-" + i.id, !isSaved(i.id));
-                        }}
+                        aria-pressed={sv}
+                        onClick={() => toggleFlag("saved-" + i.id)}
                       >
                         <Bookmark />
                       </button>
-<button aria-label="分享">
-  <XIcon html={XI.sh} />
-</button>
+                      <button aria-label="分享">
+                        <XIcon html={XI.sh} />
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -866,42 +923,50 @@ const [cmLog, setCmLog] = useState<string[]>([]);
           {!p.items.length && <Blank />}
         </div>
         <button className="x-fab" aria-label="新增貼文" onClick={() => startNew()}>
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-</button>
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
         <nav className="kzxnav">
-  {[Home, Search, Bell, MessageCircle].map((Icon, n) => (
-    <button
-      key={n}
-      aria-label={["動態", "搜尋", "通知", "私訊"][n]}
-      onClick={() => n < 2 && setTab(n ? "搜尋" : "為你推薦")}
-    >
-      <Icon />
-    </button>
-  ))}
-</nav>
+          {[Home, Search, Bell, MessageCircle].map((Icon, n) => (
+            <button
+              key={n}
+              aria-label={["動態", "搜尋", "通知", "私訊"][n]}
+              onClick={() => n < 2 && setTab(n ? "搜尋" : "為你推薦")}
+            >
+              <Icon />
+            </button>
+          ))}
+        </nav>
 
-{open && (
-  <div className="x-comp">
-    <div className="x-comp-h">
-      <button onClick={cancel}>取消</button>
-      <strong>新貼文</strong>
-      <button
-        className={"x-send" + (txt.trim() ? " ready" : "")}
-        onClick={send}
-      >
-        傳送
-      </button>
-    </div>
-    <textarea
-      ref={taRef}
-      value={txt}
-      onChange={(e) => setTxt(e.target.value)}
-      placeholder="有什麼新鮮事？"
-    />
-  </div>
-)}
+        {open && (
+          <div className="x-comp">
+            <div className="x-comp-h">
+              <button onClick={cancel}>取消</button>
+              <strong>新貼文</strong>
+              <button
+                className={"x-send" + (txt.trim() ? " ready" : "")}
+                onClick={send}
+              >
+                傳送
+              </button>
+            </div>
+            <textarea
+              ref={taRef}
+              value={txt}
+              onChange={(e) => setTxt(e.target.value)}
+              placeholder="有什麼新鮮事？"
+            />
+          </div>
+        )}
         <div className="x-toast" hidden={!toast}>已傳送</div>
       </div>
     </div>

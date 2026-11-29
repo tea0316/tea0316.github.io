@@ -653,14 +653,14 @@
   "body": "開心",
   "sender": "しらたまさん",
   "avatar": "/ig/post/yu3.jpg",
-  "kind": "post",
+  "kind": "image",
   "media": "/ig/post/yu3.jpg",
   "folder": "",
   "meta": {
     "handle": "yama2ki_0m0",
     "replies": "12",
     "reposts": "35",
-    "repostBy": ""
+    "ago": "9小時"
   },
   "likes": 128,
   "comments": [],
@@ -1202,16 +1202,7 @@
         }
       }
     ],
-    "appstore": [
-      {
-        "id": "test-appstore",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ]
+    "appstore": []
   },
   "variables": {},
   "events": [],
