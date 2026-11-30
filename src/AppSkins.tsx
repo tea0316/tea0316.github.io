@@ -1222,7 +1222,6 @@ const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id)
     if (tab === "私訊") {
       p.onRead("ig-chat");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   const inFolder = (i: Item, names: string[]) => names.includes(i.folder);

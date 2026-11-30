@@ -1685,7 +1685,6 @@ export function CalendarSkin(p: Props) {
       monthWheelRef.current.scrollTop = (draftMonth - 1) * 56;
     if (dayWheelRef.current)
       dayWheelRef.current.scrollTop = (draftDay - 1) * 56;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showDatePicker]);
 
   // 年月改變時，避免日期超出當月天數；同時把「日」滾輪捲到正確位置
@@ -1696,7 +1695,6 @@ export function CalendarSkin(p: Props) {
       setDraftDay(maxDay);
       if (dayWheelRef.current) dayWheelRef.current.scrollTop = (maxDay - 1) * 56;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftYear, draftMonth]);
 
   const confirmDate = () => {
