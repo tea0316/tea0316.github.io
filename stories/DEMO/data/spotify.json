@@ -1,0 +1,10 @@
+[
+  {"id":"spotify-1","title":"この空がトリガー","avatar":"/MUSIC/CD-1.jpg","body":"","sender":"=LOVE","folder":"我的音樂","kind":"audio","media":"/MUSIC/=LOVE(この空がトリガー).mp3","meta":{}},
+  {"id":"spotify-rec-4","title":"Love Options","avatar":"/MUSIC/REC-4.jpg","body":"","sender":"BESTie","folder":"為你推薦","kind":"audio","media":"/MUSIC/BESTie(Love Options).mp3","meta":{}},
+  {"id":"spotify-rec-3","title":"If you love me let me know","avatar":"/MUSIC/REC-3.jpg","body":"","sender":"NCT WISH","folder":"為你推薦","kind":"audio","media":"/MUSIC/NCTWISH (If you love me let me know).mp3","meta":{}},
+  {"id":"spotify-rec-5","title":"五月雨","avatar":"/MUSIC/REC-5.jpg","body":"","sender":"&TEAM","folder":"為你推薦","kind":"audio","media":"/MUSIC/&TEAM(五月雨).mp3","meta":{}},
+  {"id":"spotify-rec-6","title":"Turbulence","avatar":"/MUSIC/REC-6.jpg","body":"","sender":"ATEEZ","folder":"為你推薦","kind":"audio","media":"/MUSIC/ATEEZ( Turbulence).mp3","meta":{}},
+  {"id":"spotify-rec-1","title":"病","avatar":"/MUSIC/REC-1.jpg","body":"","sender":"TREASURE","folder":"為你推薦","kind":"audio","media":"/MUSIC/TREASURE(病).mp3","meta":{}},
+  {"id":"spotify-rec-2","title":"Say Yes","avatar":"/MUSIC/REC-2.jpg","body":"","sender":"宇宙少女","folder":"為你推薦","kind":"audio","media":"/MUSIC/宇宙少女(SayYes).mp3","meta":{}},
+  {"id":"spotify-rec-7","title":"井上梨名のおしゃべりな時間","avatar":"/MUSIC/REC-7.jpg","body":"","sender":"井上梨名","folder":"Podcast","kind":"audio","media":"/MUSIC/井上梨名(からのお知らせ).mp3","meta":{}}
+]

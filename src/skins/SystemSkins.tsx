@@ -1155,7 +1155,7 @@ function hasItemContent(item: SafariItem): boolean {
   const hasMeta = Boolean(
     String(m.image || "").trim() ||
       String(m.video || "").trim() ||
-      String(m.linkUrl || "").trim()
+      String(m.linkUrl || "").trim(),
   );
   return hasBody || hasMeta;
 }
@@ -1179,62 +1179,66 @@ function renderItemDetail(item: SafariItem) {
     return (
       <div className="sf-video-fullscreen">
         <video
-        src={videoSrc}
-        poster={posterSrc}
-        autoPlay
-        loop
-        playsInline
-        preload="auto"
-        className="sf-video-fullscreen-player"
-        onClick={(e) => {
-          const video = e.currentTarget;
-          if (video.paused) {
-            video.play();
-          } else {
-            video.pause();
-          }
-        }}
-      />
-      {caption && <div className="sf-video-fullscreen-caption">{caption}</div>}
-    </div>
-  );
-}
+          src={videoSrc}
+          poster={posterSrc}
+          autoPlay
+          loop
+          playsInline
+          preload="auto"
+          className="sf-video-fullscreen-player"
+          onClick={(e) => {
+            const video = e.currentTarget;
+            if (video.paused) {
+              video.play();
+            } else {
+              video.pause();
+            }
+          }}
+        />
+        {caption && <div className="sf-video-fullscreen-caption">{caption}</div>}
+      </div>
+    );
+  }
 
-return (
-  <div className="sf-site">
-    <h1>{item.title}</h1>
-    <div className="sf-blocks">
-      {bodyText && <p className="sf-block-text">{bodyText}</p>}
+  return (
+    <div className="sf-site">
+      <h1>{item.title}</h1>
+      <div className="sf-blocks">
+        {bodyText && <p className="sf-block-text">{bodyText}</p>}
 
-      {videoSrc && (
-        <figure className="sf-block-figure">
-          <video
-            src={videoSrc}
-            poster={posterSrc}
-            autoPlay
-            loop
-            playsInline
-            preload="auto"
-            className="sf-block-video"
-            onClick={(e) => {
-              const video = e.currentTarget;
-              if (video.paused) {
-                video.play();
-              } else {
-                video.pause();
-              }
-            }}
-          />
-          {caption && <figcaption>{caption}</figcaption>}
-        </figure>
-      )}
+        {videoSrc && (
+          <figure className="sf-block-figure">
+            <video
+              src={videoSrc}
+              poster={posterSrc}
+              autoPlay
+              loop
+              playsInline
+              preload="auto"
+              className="sf-block-video"
+              onClick={(e) => {
+                const video = e.currentTarget;
+                if (video.paused) {
+                  video.play();
+                } else {
+                  video.pause();
+                }
+              }}
+            />
+            {caption && <figcaption>{caption}</figcaption>}
+          </figure>
+        )}
 
-      {imageSrc && (
-        <figure className="sf-block-figure">
-          <img src={imageSrc} alt={caption || item.title || ""} className="sf-block-img" />
-          {!videoSrc && caption && <figcaption>{caption}</figcaption>}
-        </figure>
-      )}
+        {imageSrc && (
+          <figure className="sf-block-figure">
+            <img
+              src={imageSrc}
+              alt={caption || item.title || ""}
+              className="sf-block-img"
+            />
+            {!videoSrc && caption && <figcaption>{caption}</figcaption>}
+          </figure>
+        )}
 
         {linkUrl && (
           <div className="sf-block-link-wrap">
@@ -1268,17 +1272,38 @@ export function SafariSkin(p: Props) {
   });
 
   const [activeItem, setActiveItem] = useState<SafariItem | null>(null);
+  // 按「返回」後暫存剛剛那一頁，讓「前進」可以回去
+  const [forwardItem, setForwardItem] = useState<SafariItem | null>(null);
+  // 底部搜尋框輸入的文字
+  const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const kw = q.trim().toLowerCase();
+  const shownHistory = kw
+    ? shuffledHistory.filter((i) => i.title.toLowerCase().includes(kw))
+    : shuffledHistory;
+
+  const toTop = () => contentRef.current?.scrollTo(0, 0);
+
+  // 從列表點開新頁面：前進紀錄清掉
   const openPage = (item: SafariItem) => {
     setActiveItem(item);
-    contentRef.current?.scrollTo(0, 0);
+    setForwardItem(null);
+    toTop();
   };
 
   const goBack = () => {
+    if (activeItem) setForwardItem(activeItem);
     setActiveItem(null);
-    contentRef.current?.scrollTo(0, 0);
+    toTop();
+  };
+
+  const goForward = () => {
+    if (!forwardItem) return;
+    setActiveItem(forwardItem);
+    setForwardItem(null);
+    toTop();
   };
 
   return (
@@ -1290,10 +1315,10 @@ export function SafariSkin(p: Props) {
           <div className="sf-history-page">
             <div className="sf-history-header">
               <h1>{HISTORY}</h1>
-              <span className="sf-history-count">{shuffledHistory.length}條</span>
+              <span className="sf-history-count">{shownHistory.length}條</span>
             </div>
 
-            {bookmarkItems.length > 0 && (
+            {!kw && bookmarkItems.length > 0 && (
               <div className="sf-bookmark-bar" aria-label="書籤列">
                 {bookmarkItems.map((bm) => {
                   const canOpen = hasItemContent(bm);
@@ -1320,7 +1345,7 @@ export function SafariSkin(p: Props) {
             <div className="sf-history-section-label">搜尋歷史</div>
 
             <div className="sf-history-card">
-              {shuffledHistory.map((item) => {
+              {shownHistory.map((item) => {
                 const canOpen = hasItemContent(item);
 
                 if (canOpen) {
@@ -1355,8 +1380,10 @@ export function SafariSkin(p: Props) {
                 );
               })}
 
-              {shuffledHistory.length === 0 && (
-                <div className="sf-history-empty">沒有歷史紀錄</div>
+              {shownHistory.length === 0 && (
+                <div className="sf-history-empty">
+                  {kw ? "沒有符合的紀錄" : "沒有歷史紀錄"}
+                </div>
               )}
             </div>
           </div>
@@ -1369,13 +1396,22 @@ export function SafariSkin(p: Props) {
           <input
             ref={inputRef}
             className="sf-pill-input"
-            value=""
-            readOnly
-            tabIndex={-1}
+            value={activeItem ? activeItem.title : q}
+            readOnly={Boolean(activeItem)}
+            onChange={(e) => setQ(e.target.value)}
             placeholder="搜尋歷史"
             aria-label="搜尋歷史"
           />
-          <span className="sf-pill-clear" aria-hidden="true">
+          <span
+            className="sf-pill-clear"
+            role="button"
+            aria-label="清除"
+            style={{ visibility: !activeItem && q ? "visible" : "hidden" }}
+            onClick={() => {
+              setQ("");
+              inputRef.current?.focus();
+            }}
+          >
             ×
           </span>
         </div>
@@ -1389,20 +1425,18 @@ export function SafariSkin(p: Props) {
           >
             <ChevronLeft size={24} />
           </button>
-          <button type="button" disabled aria-label="前進">
+          <button
+            type="button"
+            onClick={goForward}
+            disabled={!forwardItem || Boolean(activeItem)}
+            aria-label="前進"
+          >
             <ChevronRight size={24} />
           </button>
           <button type="button" aria-label="分享">
             <Share size={20} color="#007aff" />
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveItem(null);
-              contentRef.current?.scrollTo(0, 0);
-            }}
-            aria-label="書籤"
-          >
+          <button type="button" onClick={goBack} aria-label="書籤">
             <Book size={20} color="#9ad0fa" />
           </button>
           <button type="button" aria-label="分頁">
@@ -1421,8 +1455,21 @@ export function NotesSkin(p: Props) {
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState(false);
-  const [unlocked, setUnlocked] = useState(false); // 👈 新增解鎖狀態
-  
+  // 這次開啟備忘錄期間，已經解鎖過的備忘錄 id（離開備忘錄 App 才會重新上鎖）
+  const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
+  const isOpen = (i: Item) => !i.password || unlockedIds.includes(i.id);
+  // 輸入密碼後解鎖（按「解鎖」或按 Enter 都走這裡）
+  const tryUnlock = () => {
+    if (selectedNote && pin === selectedNote.password) {
+      setPinOpen(false);
+      setPin("");
+      setUnlockedIds([...unlockedIds, selectedNote.id]); // 解鎖成功，這次期間記住
+    } else {
+      setPinError(true);
+      setPin("");
+    }
+  };
+
   const fname = (i: Item) => i.folder || "備忘錄";
   const byTime = (a: Item, b: Item) => b.time.localeCompare(a.time);
   const day = (t: string) => `${Number(t.slice(5, 7))}月${Number(t.slice(8, 10))}日`;
@@ -1433,40 +1480,37 @@ export function NotesSkin(p: Props) {
     list: rest.filter((i) => fname(i) === g).sort(byTime),
   }));
 
-  // 👇 點擊列表時，設定選中的筆記
+  // 點擊列表時，設定選中的筆記；沒解鎖過的鎖定備忘錄先要密碼
   const row = (i: Item) => (
-    <button key={i.id} onClick={() => {
-      if (i.password) {
+    <button
+      key={i.id}
+      onClick={() => {
         setSelectedNote(i);
-        setPinOpen(true);
-        setPin("");
-        setPinError(false);
-        setUnlocked(false); // 確保每次點擊有鎖的筆記都是鎖定狀態
-      } else {
-        setSelectedNote(i);
-      }
-    }}>
+        if (!isOpen(i)) {
+          setPinOpen(true);
+          setPin("");
+          setPinError(false);
+        }
+      }}
+    >
       <strong>
         {i.password && <LockKeyhole size={13} />}
         {i.title}
       </strong>
       <span>
         <time>{day(i.time)}</time>
-        {i.password ? "已鎖定的備忘錄" : i.body.split("\n")[0]}
+        {i.password && !isOpen(i) ? "已鎖定的備忘錄" : i.body.split("\n")[0]}
       </span>
     </button>
   );
 
-  // 👇 如果選中了筆記，且（已解鎖 或 這則筆記沒有密碼），顯示內文頁面
-  if (selectedNote && (unlocked || !selectedNote.password)) {
+  // 如果選中了筆記，且（已解鎖過 或 這則筆記沒有密碼），顯示內文頁面
+  if (selectedNote && isOpen(selectedNote)) {
     return (
       <div className="catalog-skin native-notes note-detail">
         {/* 頂部導航列 */}
         <div className="nd-top">
-          <button 
-            onClick={() => { setSelectedNote(null); setUnlocked(false); }} 
-            className="nd-back"
-          >
+          <button onClick={() => setSelectedNote(null)} className="nd-back">
             <ChevronLeft size={24} />
             備忘錄
           </button>
@@ -1480,14 +1524,12 @@ export function NotesSkin(p: Props) {
         <div className="nd-content">
           <div className="nd-date">
             {(() => {
-              const dateStr = selectedNote.time.slice(0, 10); 
-              const dateObj = new Date(dateStr);
-              const year = dateObj.getFullYear();
-              const month = dateObj.getMonth() + 1;
-              const day = dateObj.getDate();
+              // 直接用日期文字算，不受瀏覽器所在時區影響（日期就是資料裡寫的那天）
+              const [y, m, d] = selectedNote.time.slice(0, 10).split("-").map(Number);
+              if (!y || !m || !d) return "";
               const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
-              const wd = weekdays[dateObj.getDay()];
-              return `${year}/${month}/${day}(${wd})`;
+              const wd = weekdays[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+              return `${y}/${m}/${d}(${wd})`;
             })()}
           </div>
           <h1 className="nd-title">{selectedNote.title}</h1>
@@ -1509,7 +1551,7 @@ export function NotesSkin(p: Props) {
     );
   }
 
-  // 👇 原本的列表頁面
+  // 原本的列表頁面
   return (
     <div className="catalog-skin native-notes">
       {pinOpen && (
@@ -1518,7 +1560,7 @@ export function NotesSkin(p: Props) {
             <LockKeyhole size={40} color="#e5a800" />
             <h2>已上鎖的備忘錄</h2>
             <p>請輸入密碼以查看此備忘錄</p>
-            
+
             <input
               type="password"
               inputMode="numeric"
@@ -1529,27 +1571,21 @@ export function NotesSkin(p: Props) {
                 setPinError(false);
               }}
               className={pinError ? "error" : ""}
+              onKeyDown={(e) => e.key === "Enter" && tryUnlock()}
             />
-            
+
             {pinError && <span className="error-text">密碼錯誤，請再試一次</span>}
-            
+
             <div className="nt-pin-actions">
-              <button onClick={() => { setPinOpen(false); setSelectedNote(null); }}>
-                取消
-              </button>
-              <button 
-                className="confirm"
+              <button
                 onClick={() => {
-                  if (selectedNote && pin === selectedNote.password) {
-                    setPinOpen(false);
-                    setPin("");
-                    setUnlocked(true); // 👈 解鎖成功
-                  } else {
-                    setPinError(true);
-                    setPin("");
-                  }
+                  setPinOpen(false);
+                  setSelectedNote(null);
                 }}
               >
+                取消
+              </button>
+              <button className="confirm" onClick={tryUnlock}>
                 解鎖
               </button>
             </div>
@@ -1594,394 +1630,371 @@ export function NotesSkin(p: Props) {
 //日曆//
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const formatDateKey = (year: number, monthIndex: number, day: number) =>
-    `${year}-${pad2(monthIndex + 1)}-${pad2(day)}`;
+  `${year}-${pad2(monthIndex + 1)}-${pad2(day)}`;
 
-// 日本星期名稱（以星期日為索引 0）
-const WEEKDAY_LABELS = ["日","月","火","水", "木", "金", "土",];
+// 日本星期名稱（以星期日為索引 0，日曆從星期日開始）
+const WEEKDAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
+
+// 取得「日本現在」的年月日（不受你電腦所在時區影響）
+const tokyoToday = () => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value);
+  return { y: get("year"), m: get("month") - 1, d: get("day") };
+};
 
 export function CalendarSkin(p: Props) {
-    const now = useMemo(() => new Date(), []);
-    const todayYear = now.getFullYear();
-    const todayMonth = now.getMonth(); // 0-11
-    const todayDay = now.getDate();
+  const today = useMemo(() => tokyoToday(), []);
+  const todayYear = today.y;
+  const todayMonth = today.m; // 0-11
+  const todayDay = today.d;
 
-    const [year, setYear] = useState(todayYear);
-    const [month, setMonth] = useState(todayMonth);
-    const [day, setDay] = useState(todayDay);
-    const [showAll, setShowAll] = useState(false);
-    // 日期滾輪選擇器
-const [showDatePicker, setShowDatePicker] = useState(false);
+  const [year, setYear] = useState(todayYear);
+  const [month, setMonth] = useState(todayMonth);
+  const [day, setDay] = useState(todayDay);
+  const [showAll, setShowAll] = useState(false);
 
-const [draftYear, setDraftYear] = useState(year);
-const [draftMonth, setDraftMonth] = useState(month + 1);
-const [draftDay, setDraftDay] = useState(day);
+  // 日期滾輪選擇器
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [draftYear, setDraftYear] = useState(year);
+  const [draftMonth, setDraftMonth] = useState(month + 1);
+  const [draftDay, setDraftDay] = useState(day);
 
-const yearWheelRef = useRef<HTMLDivElement>(null);
-const monthWheelRef = useRef<HTMLDivElement>(null);
-const dayWheelRef = useRef<HTMLDivElement>(null);
+  const yearWheelRef = useRef<HTMLDivElement>(null);
+  const monthWheelRef = useRef<HTMLDivElement>(null);
+  const dayWheelRef = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
-const pickerYears = Array.from(
-    { length: 201 },
-    (_, i) => 1900 + i
-);
-
-const pickerMonths = Array.from(
-    { length: 12 },
-    (_, i) => i + 1
-);
-
-const pickerDays = Array.from(
+  const pickerYears = Array.from({ length: 201 }, (_, i) => 1900 + i);
+  const pickerMonths = Array.from({ length: 12 }, (_, i) => i + 1);
+  const pickerDays = Array.from(
     { length: new Date(draftYear, draftMonth, 0).getDate() },
-    (_, i) => i + 1
-);
-// 開啟時，將目前日期定位到滾輪中央
-useEffect(() => {
+    (_, i) => i + 1,
+  );
+
+  // 開啟時，將目前日期定位到滾輪中央
+  useEffect(() => {
     if (!showDatePicker) return;
+    if (yearWheelRef.current)
+      yearWheelRef.current.scrollTop = pickerYears.indexOf(draftYear) * 56;
+    if (monthWheelRef.current)
+      monthWheelRef.current.scrollTop = (draftMonth - 1) * 56;
+    if (dayWheelRef.current)
+      dayWheelRef.current.scrollTop = (draftDay - 1) * 56;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showDatePicker]);
 
-    const scrollToValue = (
-        ref: React.RefObject<HTMLDivElement | null>,
-        index: number
-    ) => {
-        if (ref.current) {
-            ref.current.scrollTop = index * 56;
-        }
-    };
+  // 年月改變時，避免日期超出當月天數；同時把「日」滾輪捲到正確位置
+  useEffect(() => {
+    if (!showDatePicker) return;
+    const maxDay = new Date(draftYear, draftMonth, 0).getDate();
+    if (draftDay > maxDay) {
+      setDraftDay(maxDay);
+      if (dayWheelRef.current) dayWheelRef.current.scrollTop = (maxDay - 1) * 56;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftYear, draftMonth]);
 
-    scrollToValue(
-        yearWheelRef,
-        pickerYears.indexOf(draftYear)
-    );
-
-    scrollToValue(
-        monthWheelRef,
-        draftMonth - 1
-    );
-
-    scrollToValue(
-        dayWheelRef,
-        draftDay - 1
-    );
-}, [showDatePicker]);
-
-// 年月改變時，避免日期超出當月天數
-useEffect(() => {
-    const maxDay = new Date(
-        draftYear,
-        draftMonth,
-        0
-    ).getDate();
-
-    setDraftDay((prev) => Math.min(prev, maxDay));
-}, [draftYear, draftMonth]);
-
-// 確認選擇日期
-const confirmDate = () => {
+  const confirmDate = () => {
     setYear(draftYear);
     setMonth(draftMonth - 1);
     setDay(draftDay);
     setShowAll(false);
     setShowDatePicker(false);
-};
+  };
 
-// 開啟日期選擇器
-const openDatePicker = () => {
+  const openDatePicker = () => {
     setDraftYear(year);
     setDraftMonth(month + 1);
     setDraftDay(day);
     setShowDatePicker(true);
-};
+  };
 
-    const selectedKey = formatDateKey(year, month, day);
-    const isViewingToday =
-        year === todayYear && month === todayMonth && day === todayDay;
+  const selectedKey = formatDateKey(year, month, day);
+  const isViewingToday =
+    year === todayYear && month === todayMonth && day === todayDay;
 
-    const datesWithEvents = useMemo(() => {
-        const set = new Set<string>();
-        for (const item of p.items) {
-            if (item.time.length >= 10) {
-                set.add(item.time.slice(0, 10));
-            }
-        }
-        return set;
-    }, [p.items]);
+  const datesWithEvents = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of p.items) {
+      if (item.time.length >= 10) {
+        set.add(item.time.slice(0, 10));
+      }
+    }
+    return set;
+  }, [p.items]);
 
-    const list = useMemo(() => {
-        if (showAll) {
-            const monthPrefix = `${year}-${pad2(month + 1)}`;
-            return p.items
-                .filter((i) => i.time.startsWith(monthPrefix))
-                .sort((a, b) => a.time.localeCompare(b.time));
-        }
-        return p.items.filter((i) => i.time.startsWith(selectedKey));
-    }, [p.items, selectedKey, showAll, year, month]);
+  const list = useMemo(() => {
+    if (showAll) {
+      const monthPrefix = `${year}-${pad2(month + 1)}`;
+      return p.items
+        .filter((i) => i.time.startsWith(monthPrefix))
+        .sort((a, b) => a.time.localeCompare(b.time));
+    }
+    return p.items.filter((i) => i.time.startsWith(selectedKey));
+  }, [p.items, selectedKey, showAll, year, month]);
 
-    const move = (deltaMonth: number) => {
-        const nextDate = new Date(year, month + deltaMonth, 1);
-        const nextYear = nextDate.getFullYear();
-        const nextMonth = nextDate.getMonth();
-        const maxDay = new Date(nextYear, nextMonth + 1, 0).getDate();
+  const move = (deltaMonth: number) => {
+    const nextDate = new Date(year, month + deltaMonth, 1);
+    const nextYear = nextDate.getFullYear();
+    const nextMonth = nextDate.getMonth();
+    const maxDay = new Date(nextYear, nextMonth + 1, 0).getDate();
 
-        setYear(nextYear);
-        setMonth(nextMonth);
-        setDay((prev) => Math.min(prev, maxDay));
-        setShowAll(false);
-    };
+    setYear(nextYear);
+    setMonth(nextMonth);
+    setDay((prev) => Math.min(prev, maxDay));
+    setShowAll(false);
+  };
 
-    const goToday = () => {
-        setYear(todayYear);
-        setMonth(todayMonth);
-        setDay(todayDay);
-        setShowAll(false);
-    };
+  const goToday = () => {
+    setYear(todayYear);
+    setMonth(todayMonth);
+    setDay(todayDay);
+    setShowAll(false);
+  };
 
-    const firstDayOfWeek = (new Date(year, month, 1).getDay() + 6) % 7;
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // 左右滑動切換月份
+  const onSwipeEnd = (x: number, y: number) => {
+    const s = swipeStart.current;
+    swipeStart.current = null;
+    if (!s) return;
+    const dx = x - s.x;
+    const dy = y - s.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      move(dx < 0 ? 1 : -1);
+    }
+  };
 
-    return (
-        <div className="catalog-skin native-calendar">
-            <div className="catalog-scroll">
-                <div className="month-title">
-                    <div className="month-nav">
-                        <button
-                            type="button"
-                            aria-label="上個月"
-                            onClick={() => move(-1)}
-                        >
-                            <ChevronLeft />
-                        </button>
-<button
-    type="button"
-    className="date-picker-trigger"
-    onClick={openDatePicker}
->
-    {year} 年 {month + 1} 月
-</button>
-                        <button
-                            type="button"
-                            aria-label="下個月"
-                            onClick={() => move(1)}
-                        >
-                            <ChevronRight />
-                        </button>
-                    </div>
-                    {!isViewingToday && (
-                        <button
-                            type="button"
-                            className="today-btn"
-                            aria-label="回到今天"
-                            onClick={goToday}
-                        >
-                            今天
-                        </button>
-                    )}
-                </div>
-                 {showDatePicker && (
-    <div className="date-picker-overlay">
-        <div className="date-picker-modal">
+  // 一週從星期日開始
+  const firstDayOfWeek = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const dowClass = (dow: number) =>
+    dow === 0 ? "sun" : dow === 6 ? "sat" : "";
 
-            <div className="date-picker-heading">
-                <button
-                    type="button"
-                    onClick={() => setShowDatePicker(false)}
-                >
-                    取消
+  return (
+    <div className="catalog-skin native-calendar">
+      <div className="catalog-scroll">
+        <div className="month-title">
+          <div className="month-nav">
+            <button type="button" aria-label="上個月" onClick={() => move(-1)}>
+              <ChevronLeft />
+            </button>
+            <button
+              type="button"
+              className="date-picker-trigger"
+              onClick={openDatePicker}
+            >
+              {year} 年 {month + 1} 月
+            </button>
+            <button type="button" aria-label="下個月" onClick={() => move(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+          {!isViewingToday && (
+            <button
+              type="button"
+              className="today-btn"
+              aria-label="回到今天"
+              onClick={goToday}
+            >
+              今天
+            </button>
+          )}
+        </div>
+
+        {showDatePicker && (
+          <div className="date-picker-overlay">
+            <div className="date-picker-modal">
+              <div className="date-picker-heading">
+                <button type="button" onClick={() => setShowDatePicker(false)}>
+                  取消
                 </button>
-
                 <strong>選擇日期</strong>
-
-                <button
-                    type="button"
-                    onClick={confirmDate}
-                >
-                    確定
+                <button type="button" onClick={confirmDate}>
+                  確定
                 </button>
-            </div>
+              </div>
 
-            <div className="date-wheel-container">
-
+              <div className="date-wheel-container">
                 {/* 年 */}
                 <div
-                    className="date-wheel"
-                    ref={yearWheelRef}
-                    onScroll={(e) => {
-                        const index = Math.round(
-                            e.currentTarget.scrollTop / 56
-                        );
-
-                        if (pickerYears[index] !== undefined) {
-                            setDraftYear(pickerYears[index]);
-                        }
-                    }}
+                  className="date-wheel"
+                  ref={yearWheelRef}
+                  onScroll={(e) => {
+                    const index = Math.round(e.currentTarget.scrollTop / 56);
+                    if (pickerYears[index] !== undefined) {
+                      setDraftYear(pickerYears[index]);
+                    }
+                  }}
                 >
-                    {pickerYears.map((v) => (
-                        <div
-                            key={v}
-                            className={
-                                draftYear === v
-                                    ? "date-wheel-item active"
-                                    : "date-wheel-item"
-                            }
-                        >
-                            {v}年
-                        </div>
-                    ))}
+                  {pickerYears.map((v) => (
+                    <div
+                      key={v}
+                      className={
+                        draftYear === v
+                          ? "date-wheel-item active"
+                          : "date-wheel-item"
+                      }
+                    >
+                      {v}年
+                    </div>
+                  ))}
                 </div>
 
                 {/* 月 */}
                 <div
-                    className="date-wheel"
-                    ref={monthWheelRef}
-                    onScroll={(e) => {
-                        const index = Math.round(
-                            e.currentTarget.scrollTop / 56
-                        );
-
-                        if (pickerMonths[index] !== undefined) {
-                            setDraftMonth(pickerMonths[index]);
-                        }
-                    }}
+                  className="date-wheel"
+                  ref={monthWheelRef}
+                  onScroll={(e) => {
+                    const index = Math.round(e.currentTarget.scrollTop / 56);
+                    if (pickerMonths[index] !== undefined) {
+                      setDraftMonth(pickerMonths[index]);
+                    }
+                  }}
                 >
-                    {pickerMonths.map((v) => (
-                        <div
-                            key={v}
-                            className={
-                                draftMonth === v
-                                    ? "date-wheel-item active"
-                                    : "date-wheel-item"
-                            }
-                        >
-                            {v}月
-                        </div>
-                    ))}
+                  {pickerMonths.map((v) => (
+                    <div
+                      key={v}
+                      className={
+                        draftMonth === v
+                          ? "date-wheel-item active"
+                          : "date-wheel-item"
+                      }
+                    >
+                      {v}月
+                    </div>
+                  ))}
                 </div>
 
                 {/* 日 */}
                 <div
-                    className="date-wheel"
-                    ref={dayWheelRef}
-                    onScroll={(e) => {
-                        const index = Math.round(
-                            e.currentTarget.scrollTop / 56
-                        );
-
-                        if (pickerDays[index] !== undefined) {
-                            setDraftDay(pickerDays[index]);
-                        }
-                    }}
+                  className="date-wheel"
+                  ref={dayWheelRef}
+                  onScroll={(e) => {
+                    const index = Math.round(e.currentTarget.scrollTop / 56);
+                    if (pickerDays[index] !== undefined) {
+                      setDraftDay(pickerDays[index]);
+                    }
+                  }}
                 >
-                    {pickerDays.map((v) => (
-                        <div
-                            key={v}
-                            className={
-                                draftDay === v
-                                    ? "date-wheel-item active"
-                                    : "date-wheel-item"
-                            }
-                        >
-                            {v}日
-                        </div>
-                    ))}
+                  {pickerDays.map((v) => (
+                    <div
+                      key={v}
+                      className={
+                        draftDay === v
+                          ? "date-wheel-item active"
+                          : "date-wheel-item"
+                      }
+                    >
+                      {v}日
+                    </div>
+                  ))}
                 </div>
 
                 <div className="date-wheel-highlight" />
-
+              </div>
             </div>
+          </div>
+        )}
+
+        <div
+          className="calendar-grid"
+          onPointerDown={(e) => {
+            swipeStart.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => onSwipeEnd(e.clientX, e.clientY)}
+          onPointerCancel={() => {
+            swipeStart.current = null;
+          }}
+        >
+          {WEEKDAY_LABELS.map((label, i) => (
+            <small key={label} className={dowClass(i) || undefined}>
+              {label}
+            </small>
+          ))}
+          {Array.from({ length: firstDayOfWeek }, (_, i) => (
+            <span key={`blank-${i}`} aria-hidden="true" />
+          ))}
+          {Array.from({ length: daysInMonth }, (_, i) => {
+            const d = i + 1;
+            const key = formatDateKey(year, month, d);
+            const isToday =
+              year === todayYear && month === todayMonth && d === todayDay;
+            const isSelected = !showAll && day === d;
+            const hasEvent = datesWithEvents.has(key);
+
+            const classNames = [
+              isToday ? "today" : "",
+              isSelected ? "selected" : "",
+              dowClass(new Date(year, month, d).getDay()),
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            return (
+              <button
+                type="button"
+                key={key}
+                className={classNames || undefined}
+                aria-current={isToday ? "date" : undefined}
+                onClick={() => {
+                  setDay(d);
+                  setShowAll(false);
+                }}
+              >
+                {d}
+                {hasEvent && <i />}
+              </button>
+            );
+          })}
         </div>
+
+        <div className="agenda-header">
+          <h4>
+            {showAll ? `${month + 1}月全部行程` : `${month + 1}月${day}日`}
+          </h4>
+          <button
+            type="button"
+            className="show-all-btn"
+            onClick={() => setShowAll((prev) => !prev)}
+          >
+            {showAll ? "返回" : "顯示全部"}
+          </button>
+        </div>
+
+        {list.map((item) => {
+          const itemDay = Number(item.time.slice(8, 10)) || day;
+          const itemWeekday =
+            WEEKDAY_LABELS[new Date(year, month, itemDay).getDay()];
+
+          return (
+            <button
+              type="button"
+              className="calendar-event"
+              key={item.id}
+              onClick={() => p.onItem(item)}
+            >
+              <div className="event-date-col">
+                <span className="event-day">{itemDay}</span>
+                <span className="event-weekday">{itemWeekday}</span>
+              </div>
+              <div className="event-body">
+                <strong>{item.title}</strong>
+                <p>{meta(item, "location", item.body)}</p>
+              </div>
+            </button>
+          );
+        })}
+
+        <Empty items={list} label={showAll ? "本月沒有行程" : "當天沒有行程"} />
+        <Add p={p} label="新增行程" />
+      </div>
     </div>
-)}
-                <div className="calendar-grid">
-                   {["月", "火", "水", "木", "金", "土", "日"].map((label) => (
-                   <small key={label}>{label}</small>
-                    ))}
-                    {Array.from({ length: firstDayOfWeek }, (_, i) => (
-                        <span key={`blank-${i}`} aria-hidden="true" />
-                    ))}
-                    {Array.from({ length: daysInMonth }, (_, i) => {
-                        const d = i + 1;
-                        const key = formatDateKey(year, month, d);
-                        const isToday =
-                            year === todayYear &&
-                            month === todayMonth &&
-                            d === todayDay;
-                        const isSelected = !showAll && day === d;
-                        const hasEvent = datesWithEvents.has(key);
-
-                        const classNames = [
-                            isToday ? "today" : "",
-                            isSelected ? "selected" : "",
-                        ]
-                            .filter(Boolean)
-                            .join(" ");
-
-                        return (
-                            <button
-                                type="button"
-                                key={key}
-                                className={classNames || undefined}
-                                aria-current={isToday ? "date" : undefined}
-                                onClick={() => {
-                                    setDay(d);
-                                    setShowAll(false);
-                                }}
-                            >
-                                {d}
-                                {hasEvent && <i />}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="agenda-header">
-                    <h4>
-                        {showAll
-                            ? `${month + 1}月全部行程`
-                            : `${month + 1}月${day}日`}
-                    </h4>
-                    <button
-                        type="button"
-                        className="show-all-btn"
-                        onClick={() => setShowAll((prev) => !prev)}
-                    >
-                        {showAll ? "返回" : "顯示全部"}
-                    </button>
-                </div>
-
-                {list.map((item) => {
-                    const itemDay = Number(item.time.slice(8, 10)) || day;
-                    const itemWeekday =
-                        WEEKDAY_LABELS[
-                            new Date(year, month, itemDay).getDay()
-                        ];
-                    
-                    return (
-                        <button
-                            type="button"
-                            className="calendar-event"
-                            key={item.id}
-                            onClick={() => p.onItem(item)}
-                        >
-                            <div className="event-date-col">
-                                <span className="event-day">{itemDay}</span>
-                                <span className="event-weekday">
-                                    {itemWeekday}
-                                </span>
-                            </div>
-                            <div className="event-body">
-                                <strong>{item.title}</strong>
-                                <p>{meta(item, "location", item.body)}</p>
-                            </div>
-                        </button>
-                    );
-                })}
-
-                <Empty
-                    items={list}
-                    label={showAll ? "本月沒有行程" : "當天沒有行程"}
-                />
-                <Add p={p} label="添加行程" />
-            </div>
-        </div>
-    );
+  );
 }
 export function MailSkin(p: Props) {
     const { tab, setTab, q, setQ, items } = useContent(p, "訊息");

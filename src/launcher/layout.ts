@@ -57,9 +57,47 @@ export function ensureAppStore(work: Work): Work {
       };
 }
 
+// ===== 固定小工具 =====
+// 這裡列出的小工具，每次「重新整理頁面」都會回到桌面最上方。
+// 玩家可以在這次使用時把它移除，但重新整理後就會恢復成這裡的設定。
+// type：calendar（日曆）/ weather（天氣）/ clock（時鐘）/ notes（備忘錄）/ battery（電池）
+// size：small（小）/ medium（中）/ large（大）
+// x：放在第幾格（0 = 最左邊，2 = 右半邊；「小」佔 2 格寬）
+// 不想要固定小工具：把下面整個清單清空，變成 []
+export const PINNED_WIDGETS: {
+  type: "calendar" | "clock" | "weather" | "notes" | "battery";
+  size: "small" | "medium" | "large";
+  x: number;
+}[] = [
+  { type: "calendar", size: "small", x: 2 }, // 右：日曆
+  { type: "weather", size: "small", x: 0 }, // 左：天氣
+];
+
+export function withPinnedWidgets(layout: DeviceLayout): DeviceLayout {
+  if (!PINNED_WIDGETS.length) return layout;
+  const next = structuredClone(layout);
+  const ids = PINNED_WIDGETS.map((w) => "widget-pinned-" + w.type);
+  // 先拿掉舊的固定小工具（避免重複），再依照上面的設定放回去
+  next.widgets = next.widgets.filter((w) => !ids.includes(w.id));
+  // 固定小工具佔用第 1 頁最上方，其他東西如果原本放在那裡，改成自動往下排
+  const rows = Math.max(
+    ...PINNED_WIDGETS.map((w) => (w.size === "large" ? 4 : 2)),
+  );
+  for (const key of Object.keys(next.positions)) {
+    const p = next.positions[key];
+    if (p.page === 0 && p.y < rows) delete next.positions[key];
+  }
+  PINNED_WIDGETS.forEach((w, i) => {
+    next.widgets.push({ id: ids[i], type: w.type, size: w.size });
+    next.positions[ids[i]] = { page: 0, x: w.x, y: 0 };
+  });
+  next.order = [...ids, ...next.order.filter((k) => !ids.includes(k))];
+  return next;
+}
+
 export function defaultLayout(input: Work): DeviceLayout {
   const w = ensureAppStore(input);
-  return {
+  return withPinnedWidgets({
     version: 1,
     workId: w.id,
     previewLayoutRevision: w.id === "ui-test-phone-v2" ? 1 : 0,
@@ -67,14 +105,14 @@ export function defaultLayout(input: Work): DeviceLayout {
       .sort((a, b) => (a.id === "appstore" ? -1 : b.id === "appstore" ? 1 : 0))
       .map((a) =>
         a.id === "appstore"
-          ? { ...a, installed: true, visible: true, folder: "", dock: false }
+          ? { ...a, installed: true, visible: true, dock: false }
           : a,
       ),
     widgets: [],
     order: [],
     cleared: [],
     positions: {},
-  };
+  });
 }
 
 export function validateLayout(raw: unknown, input: Work) {
@@ -96,9 +134,8 @@ export function validateLayout(raw: unknown, input: Work) {
   );
   const store = layout.apps.find((a) => a.id === "appstore");
   if (store) {
-    store.installed = true;
+   store.installed = true;
     store.visible = true;
-    store.folder = "";
   }
   if (w.id === "ui-test-phone-v2" && layout.previewLayoutRevision < 1) {
     const visibleApps = ["wechat", "douyin"];
@@ -145,7 +182,7 @@ export function useDeviceLayout(authored: Work, creator = false) {
       try {
         const text = localStorage.getItem(key);
         return text
-          ? validateLayout(JSON.parse(text), base)
+          ? withPinnedWidgets(validateLayout(JSON.parse(text), base))
           : defaultLayout(base);
       } catch {
         return defaultLayout(base);

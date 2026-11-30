@@ -162,7 +162,7 @@ export function NativeSettings({
           <div className="settings-group">
             {work.apps
               .filter((a) => a.installed)
-              .map((a) => row(a.name, `${work.data[a.id]?.length || 0} 项`))}
+              .map((a) => row(a.name, `${work.data[a.id]?.length || 0} 項`))}
           </div>
         );
       case "軟體更新":
@@ -188,13 +188,13 @@ export function NativeSettings({
       <NavigationPage
         page={nav.page}
         back={nav.pop}
-        title={nav.depth > 1 ? "管理" : "設置"}
+        title={nav.depth > 1 ? "管理" : "設定"}
       >
         {nav.page ? (
           sub()
         ) : (
           <>
-            <h1>設置</h1>
+            <h1>設定</h1>
             {!query && (
               <button
                 className="settings-account"

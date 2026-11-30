@@ -52,9 +52,20 @@ const native = new Set([
   "pinterest",
   "threads",
 ]);
+// 日本「今天」的日期（YYYY-MM-DD）。沒有傳入日期的地方（例如打開資料夾後、搜尋結果）就用這個
+const tokyoDate = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+const isDateStr = (v?: string): v is string => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+
 /** Code-drawn artwork; no extracted Apple bitmap, SF Symbol or font is embedded. */
 function DrawnArtwork({ id, date }: { id: string; date?: string }) {
   const uid = useId().replaceAll(":", "");
+  const calDate = isDateStr(date) ? date : tokyoDate();
   if (detailedIcons.has(id)) return <DetailedArtwork id={id} />;
   if (!native.has(id)) {
     const Icon = getApp(id).icon;
@@ -153,13 +164,18 @@ function DrawnArtwork({ id, date }: { id: string; date?: string }) {
   else if (id === "calendar")
     art = (
       <>
-        <text x="32" y="18" fill="#ee404b" textAnchor="middle" fontSize="12">
-          {date
-            ? new Intl.DateTimeFormat("ja-JP", {
-                weekday: "long",
-                timeZone: "Asia/Tokyo",
-              }).format(new Date(date + "T12:00:00Z"))
-            : "火曜日"}
+        <text
+          x="32"
+          y="18"
+          fill="#ee404b"
+          textAnchor="middle"
+          fontSize="11"
+          fontWeight="600"
+        >
+          {new Intl.DateTimeFormat("ja-JP", {
+            weekday: "long",
+            timeZone: "Asia/Tokyo",
+          }).format(new Date(calDate + "T12:00:00Z"))}
         </text>
         <text
           x="32"
@@ -169,7 +185,7 @@ function DrawnArtwork({ id, date }: { id: string; date?: string }) {
           textAnchor="middle"
           fontSize="40"
         >
-          {date ? Number(date.slice(8, 10)) : 1}
+          {Number(calDate.slice(8, 10))}
         </text>
       </>
     );
@@ -853,9 +869,7 @@ export function AppArtwork({
   const file = originalIconFiles[id];
   if (!originalsEnabled || !file || failed)
     return <DrawnArtwork id={id} date={date} />;
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(date || "")
-    ? new Date(date + "T12:00:00Z")
-    : new Date("2026-10-25T12:00:00Z");
+  const d = new Date((isDateStr(date) ? date : tokyoDate()) + "T12:00:00Z");
   const [hour, minute] = /^\d{2}:\d{2}$/.test(time)
     ? time.split(":").map(Number)
     : [9, 41];
@@ -910,4 +924,4 @@ export function AppArtwork({
 export const hasNativeArtwork = (id: string) =>
   native.has(id) ||
   detailedIcons.has(id) ||
-  (originalsEnabled && id in originalIconFiles);
+  (originalsEnabled && id in originalIconFiles)

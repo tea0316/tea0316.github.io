@@ -1,0 +1,11 @@
+[
+  {"id":"camera-front","folder":"前鏡頭","body":"","sender":"我","kind":"image","media":"/camera/1.jpg","time":"","meta":{}},
+  {"id":"camera-front2","folder":"前鏡頭","body":"","sender":"我","kind":"image","media":"/camera/2.jpg","time":"","meta":{}},
+  {"id":"camera-front3","folder":"前鏡頭","body":"","sender":"我","kind":"image","media":"/camera/3.jpg","time":"","meta":{}},
+  {"id":"camera-front4","folder":"前鏡頭","body":"","sender":"我","kind":"video","media":"/camera/1.mp4","time":""},
+  {"id":"camera-front5","folder":"前鏡頭","body":"","sender":"我","kind":"video","media":"/camera/2.mp4","time":""},
+  {"id":"camera-front6","folder":"前鏡頭","body":"","sender":"我","kind":"video","media":"/camera/3.mp4","time":""},
+  {"id":"camera-back7","folder":"後鏡頭","body":"","sender":"我","kind":"image","media":"/camera/4.jpg","time":"","meta":{}},
+  {"id":"camera-back8","folder":"後鏡頭","body":"","sender":"我","kind":"video","media":"/camera/4.mp4","time":"","meta":{"muted":"true"}},
+  {"id":"camera-back9","folder":"後鏡頭","body":"","sender":"我","kind":"video","media":"/camera/5.mp4","time":"","meta":{"muted":"true"}}
+]

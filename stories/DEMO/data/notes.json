@@ -1,0 +1,5 @@
+[
+  {"id":"note-1","title":"購物清單","body":"牛奶\n雞蛋\n麵包\n咖啡豆","sender":"我","kind":"text","time":"2026-10-06 12:00","folder":"備忘錄","favorite":true,"meta":{}},
+  {"id":"note-2","title":"會議紀錄","body":"10/7 下午三點，討論新專案進度。\n需要準備簡報。","sender":"我","kind":"text","time":"2026-10-05 09:30","folder":"工作","favorite":false,"meta":{}},
+  {"id":"note-3","title":"秘密日記","body":"今天發生了一件很棒的事⋯⋯","sender":"我","kind":"text","time":"2026-10-04 22:00","folder":"備忘錄","password":"1234","meta":{}}
+]

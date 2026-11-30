@@ -5,7 +5,6 @@ import {
   Minus,
   ChevronLeft,
   Grip,
-  Clock,
   CloudSun,
   Battery,
   Download,
@@ -37,6 +36,8 @@ type Props = {
   search: () => void;
   icon: (app: AppConfig, small?: boolean) => ReactNode;
   time: string;
+  battery?: number; // 目前電量（從 Phone.tsx 傳進來）
+  charging?: boolean; // 是否充電中
   clearApp: (id: string) => void;
 };
 const widgetLabels = {
@@ -53,16 +54,100 @@ const widgetApp = {
   notes: "notes",
   battery: "settings",
 };
+// 日本「今天」的年月日（不受電腦時區影響，跟手機狀態列一致）
+const tokyoToday = () => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value);
+  return { y: get("year"), m: get("month"), d: get("day") };
+};
+
+// 指針式時鐘（顏色跟著文字顏色走，深淺色背景都看得到）
+function AnalogClock({ time, px }: { time: string; px: number }) {
+  const [h, m] = time.split(":").map((n) => Number(n) || 0);
+  const hourDeg = ((h % 12) + m / 60) * 30;
+  const minDeg = m * 6;
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      width={px}
+      height={px}
+      aria-hidden="true"
+      style={{ display: "block" }}
+    >
+      <circle
+        cx="50"
+        cy="50"
+        r="46"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+      />
+      {Array.from({ length: 12 }, (_, i) => (
+        <line
+          key={i}
+          x1="50"
+          y1="9"
+          x2="50"
+          y2={i % 3 === 0 ? 18 : 14}
+          stroke="currentColor"
+          strokeWidth={i % 3 === 0 ? 3 : 2}
+          opacity="0.8"
+          transform={`rotate(${i * 30} 50 50)`}
+        />
+      ))}
+      <line
+        x1="50"
+        y1="50"
+        x2="50"
+        y2="27"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinecap="round"
+        transform={`rotate(${hourDeg} 50 50)`}
+      />
+      <line
+        x1="50"
+        y1="50"
+        x2="50"
+        y2="14"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        transform={`rotate(${minDeg} 50 50)`}
+      />
+      <circle cx="50" cy="50" r="4" fill="#ff9500" />
+    </svg>
+  );
+}
+
 function WidgetFace({
   widget,
   work,
   time,
+  battery,
+  charging,
 }: {
   widget: Widget;
   work: Work;
   time: string;
+  battery?: number;
+  charging?: boolean;
 }) {
-  const date = new Date((work.phone.date || "2026-10-25") + "T12:00:00Z");
+  // 日本今天
+  const t = tokyoToday();
+  const todayKey = `${t.y}-${String(t.m).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
+  const date = new Date(Date.UTC(t.y, t.m - 1, t.d, 12));
+  // 只列出「今天」的行程；小工具越大列越多
+  const todayEvents = (work.data.calendar || []).filter((i) =>
+    i.time.startsWith(todayKey),
+  );
+  const eventLimit = widget.size === "small" ? 1 : widget.size === "medium" ? 2 : 4;
+  const level = battery ?? work.phone.battery;
   const weather = work.data.weather?.[0];
   return (
     <div className={"widget-face widget-" + widget.type}>
@@ -71,28 +156,38 @@ function WidgetFace({
           <span className="widget-red">
             {new Intl.DateTimeFormat("ja-JP", {
               weekday: "long",
-              timeZone: "Asia/Tokyo"
+              timeZone: "Asia/Tokyo",
             }).format(date)}
           </span>
           <b className="widget-day">{date.getUTCDate()}</b>
-          <small>{work.data.calendar?.[0]?.title || "今天沒有行程"}</small>
+          {todayEvents.length === 0 ? (
+            <small className="widget-empty">今天沒有行程</small>
+          ) : (
+            todayEvents.slice(0, eventLimit).map((i) => (
+              <small className="widget-ev" key={i.id}>
+                {i.title}
+              </small>
+            ))
+          )}
         </>
       ) : widget.type === "clock" ? (
         <>
-          <Clock size={31} />
-          <b>{time}</b>
-          <small>時鐘</small>
+          <AnalogClock
+            time={time}
+            px={widget.size === "large" ? 140 : widget.size === "medium" ? 84 : 76}
+          />
+          <small>{time}</small>
         </>
       ) : widget.type === "weather" ? (
         <>
-          <small>{weather?.title || "未添加城市"}</small>
+          <small>{weather?.title || "尚未新增城市"}</small>
           <b>{weather?.meta.temperature || "—"}°</b>
           <CloudSun size={27} />
           <small>{weather?.meta.condition || "暫無天氣資訊"}</small>
         </>
       ) : widget.type === "notes" ? (
         <>
-          <strong>備忘錄'</strong>
+          <strong>備忘錄</strong>
           {(work.data.notes || [])
             .filter((i) => !i.hidden && !i.password)
             .slice(0, 3)
@@ -106,8 +201,8 @@ function WidgetFace({
       ) : (
         <>
           <Battery size={44} />
-          <b>{work.phone.battery}%</b>
-          <small>電池</small>
+          <b>{level}%</b>
+          <small>{charging ? "充電中" : "電池"}</small>
         </>
       )}
     </div>
@@ -325,7 +420,7 @@ export function HomeLauncher(p: Props) {
       !apps.find((a) => a.id === d.entry.key)?.dock &&
       apps.filter((a) => a.dock && a.visible && a.installed).length >= 3
     ) {
-      setError("Dock最多放3個App");
+      setError("Dock 最多只能放 3 個 App");
       return;
     }
     p.change((l) => {
@@ -461,7 +556,13 @@ export function HomeLauncher(p: Props) {
       {entry.app ? (
         p.icon({ ...entry.app, ...(dock ? { name: "" } : {}) })
       ) : entry.widget ? (
-        <WidgetFace widget={entry.widget} work={p.work} time={p.time} />
+        <WidgetFace
+          widget={entry.widget}
+          work={p.work}
+          time={p.time}
+          battery={p.battery}
+          charging={p.charging}
+        />
       ) : (
         <span className="app-icon-wrap">
           <span className="folder-icon">
@@ -482,7 +583,7 @@ export function HomeLauncher(p: Props) {
   );
   const addWidget = () => {
     if (p.layout.widgets.length >= 24) {
-      setError("最多添加24個小工具");
+      setError("最多新增 24 個小工具");
       return;
     }
     p.change((l) => {
@@ -771,6 +872,8 @@ export function HomeLauncher(p: Props) {
                     widget={{ id: "preview", type: widgetType, size }}
                     work={p.work}
                     time={p.time}
+                    battery={p.battery}
+                    charging={p.charging}
                   />
                 </div>
                 <div className="widget-types">
@@ -790,7 +893,7 @@ export function HomeLauncher(p: Props) {
               </>
             ) : sheet === "layout" ? (
               <>
-                <p>版面配置、安裝狀態與小工具會自動儲存于此瀏覽器中。</p>
+                <p>版面配置、安裝狀態與小工具會自動儲存於此瀏覽器中。</p>
                 <button className="launcher-action" onClick={download}>
                   <Download />
                   匯出版面配置 JSON

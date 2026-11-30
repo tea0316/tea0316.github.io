@@ -1,0 +1,6 @@
+[
+  {"id":"photo-001","title":"海邊","body":"","sender":"","avatar":"","kind":"image","media":"/ig/airi.jpg","folder":"旅行","meta":{},"likes":0,"comments":[],"time":"2026-07-01 10:00","read":true,"favorite":true},
+  {"id":"photo-002","title":"民宿","body":"","sender":"","avatar":"","kind":"image","media":"/ig/mio.jpg","folder":"旅行","meta":{},"likes":0,"comments":[],"time":"2026-07-01 15:00","read":true,"favorite":false},
+  {"id":"photo-003","title":"晚餐","body":"","sender":"","avatar":"","kind":"image","media":"/ig/rika.jpg","folder":"","meta":{},"likes":0,"comments":[],"time":"2026-07-02 19:00","read":true,"favorite":false},
+  {"id":"photo-009","title":"不能讓人看到","body":"","sender":"","avatar":"","kind":"image","media":"/ig/odkr.jpg","folder":"已上鎖","meta":{"password":"1234"},"likes":0,"comments":[],"time":"2026-07-03 23:10","read":true,"favorite":false}
+]

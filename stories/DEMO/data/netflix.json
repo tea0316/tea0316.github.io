@@ -1,0 +1,14 @@
+[
+  {"id":"netflix-feature","title":"路地裏ホテル","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-1.png","folder":"為你推薦","meta":{"year":"2026","genre":"青春奇幻","duration":"4小時40分","youtubeId":"G9OuMB-3PDA","banner":"/netflix/nf.png","videoUrl":"/netflix/nf.mp4"}},
+  {"id":"netflix-2","title":"劊樂小丑","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-2.png","folder":"劊樂小丑系列","meta":{"youtubeId":"JJ9nrpdFE8o"}},
+  {"id":"netflix-3","title":"劊樂小丑2","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-3.png","folder":"劊樂小丑系列","meta":{"youtubeId":"6KkONLf_ZKU"}},
+  {"id":"netflix-4","title":"劊樂小丑3","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-4.png","folder":"劊樂小丑系列","meta":{"youtubeId":"tk2mkXHN2G8"}},
+  {"id":"netflix-5","title":"靈異入侵","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-5.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"sjiyV8mtXiU"}},
+  {"id":"netflix-6","title":"異靈七殺","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-6.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"A1LRR3jLNBs"}},
+  {"id":"netflix-7","title":"惡靈入侵:少年軍團","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-7.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"3No1jTRSvg8"}},
+  {"id":"netflix-8","title":"鬼娃新娘","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-8.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"I-WZYQ6nABA"}},
+  {"id":"netflix-9","title":"鬼娃新娘之鬼娃也有種","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-9.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"U18RvBCCGEg"}},
+  {"id":"netflix-10","title":"鬼娃魔咒","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-10.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"GTE3SiaGIiY"}},
+  {"id":"netflix-11","title":"鬼娃恰吉7:鬼娃儀式","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-11.png","folder":"鬼娃恰吉系列","meta":{"youtubeId":"ksTv0_dGiX4"}},
+  {"id":"netflix-12","title":"新・三茶のポルターガイスト","body":"","sender":"Netflix","kind":"image","media":"/netflix/nf-12.png","folder":"為你推薦","meta":{"youtubeId":"GL0ywmxhMCo"}}
+]

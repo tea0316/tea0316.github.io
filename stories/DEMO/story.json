@@ -1,53 +1,271 @@
 {
   "scriptVersion": 1,
   "id": "foundphone-demo",
-  "title": "山下瞳月的IPHONE",
+  "title": "山下瞳月的手機",
   "description": "僅用於介面測試，不含劇情",
-  "revision": 110,
+  "revision": 112,
   "phone": {
     "owner": "山下瞳月",
     "date": "2026-10-25",
     "time": "09:41",
-    "battery": 50,
+    "battery": 5,
     "network": "5G",
     "wallpaper": "custom"
   },
-   "installedApps": [
-    "photos",
-    { "id": "phone", "name": "電話", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
-    { "id": "camera", "name": "相機", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
-    { "id": "line", "name": "LINE", "installed": true, "visible": true, "dock": true, "folder": "", "icon": "" },
-
-    { "id": "notes", "name": "備忘錄", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
-    { "id": "contacts", "name": "聯絡人", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
-    { "id": "mail", "name": "郵件", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
-    { "id": "reminders", "name": "提醒事項", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
-    { "id": "messages", "name": "訊息", "installed": true, "visible": true, "dock": false, "folder": "工作", "icon": "" },
-
-    { "id": "instagram", "name": "Instagram", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
-    { "id": "twitter", "name": "X", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
-    { "id": "threads", "name": "Threads", "installed": true, "visible": true, "dock": false, "folder": "社交", "icon": "" },
-
-    { "id": "spotify", "name": "Spotify", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
-    { "id": "music", "name": "音樂", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
-    { "id": "youtube", "name": "YouTube", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
-    { "id": "netflix", "name": "Netflix", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
-    { "id": "tiktok", "name": "TikTok", "installed": true, "visible": true, "dock": false, "folder": "影音", "icon": "" },
-
-    { "id": "safari", "name": "Safari", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-    { "id": "calendar", "name": "日曆", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-    { "id": "weather", "name": "天氣", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-    { "id": "appstore", "name": "App Store", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-    { "id": "maps", "name": "地圖", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-    { "id": "wallet", "name": "錢包", "installed": true, "visible": true, "dock": false, "folder": "生活", "icon": "" },
-
-    { "id": "calculator", "name": "計算機", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-    { "id": "clock", "name": "時鐘", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-    { "id": "settings", "name": "設定", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-    { "id": "find", "name": "尋找", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" },
-    { "id": "files", "name": "檔案", "installed": true, "visible": true, "dock": false, "folder": "工具", "icon": "" }
+  "installedApps": [
+    {
+      "id": "phone",
+      "name": "電話",
+      "installed": true,
+      "visible": true,
+      "dock": true,
+      "folder": "",
+      "icon": ""
+    },
+    {
+      "id": "camera",
+      "name": "相機",
+      "installed": true,
+      "visible": true,
+      "dock": true,
+      "folder": "",
+      "icon": ""
+    },
+    {
+      "id": "line",
+      "name": "LINE",
+      "installed": true,
+      "visible": true,
+      "dock": true,
+      "folder": "",
+      "icon": ""
+    },
+    {
+      "id": "notes",
+      "name": "備忘錄",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工作",
+      "icon": ""
+    },
+    {
+      "id": "contacts",
+      "name": "聯絡人",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工作",
+      "icon": ""
+    },
+    {
+      "id": "mail",
+      "name": "郵件",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工作",
+      "icon": ""
+    },
+    {
+      "id": "reminders",
+      "name": "提醒事項",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工作",
+      "icon": ""
+    },
+    {
+      "id": "messages",
+      "name": "訊息",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工作",
+      "icon": ""
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "社交",
+      "icon": ""
+    },
+    {
+      "id": "twitter",
+      "name": "X",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "社交",
+      "icon": ""
+    },
+    {
+      "id": "threads",
+      "name": "Threads",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "社交",
+      "icon": ""
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "影音",
+      "icon": ""
+    },
+    {
+      "id": "music",
+      "name": "音樂",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "影音",
+      "icon": ""
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "影音",
+      "icon": ""
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "影音",
+      "icon": ""
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "影音",
+      "icon": ""
+    },
+    {
+      "id": "photos",
+      "name": "照片",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "safari",
+      "name": "Safari",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "calendar",
+      "name": "日曆",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "weather",
+      "name": "天氣",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "appstore",
+      "name": "App Store",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    },
+    {
+      "id": "maps",
+      "name": "地圖",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "wallet",
+      "name": "錢包",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "生活",
+      "icon": ""
+    },
+    {
+      "id": "calculator",
+      "name": "計算機",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    },
+    {
+      "id": "clock",
+      "name": "時鐘",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    },
+    {
+      "id": "settings",
+      "name": "設定",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    },
+    {
+      "id": "find",
+      "name": "尋找",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    },
+    {
+      "id": "files",
+      "name": "檔案",
+      "installed": true,
+      "visible": true,
+      "dock": false,
+      "folder": "工具",
+      "icon": ""
+    }
   ],
-
   "contacts": [
     {
       "id": "test-contact",
@@ -62,7 +280,10 @@
       "id": "test-chat-messages",
       "app": "messages",
       "title": "測試對話",
-      "participants": ["owner", "test-contact"],
+      "participants": [
+        "owner",
+        "test-contact"
+      ],
       "messages": [
         {
           "id": "test-message-messages",
@@ -73,1137 +294,7 @@
       ]
     }
   ],
-  "content": {
-"line": [],
-    
-
-"phone": [],
-    "contacts": [],
-
-    "photos": [
-{ "id": "photo-001", "title": "海邊", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/airi.jpg", "folder": "旅行", "meta": {}, "likes": 0, "comments": [], "time": "2026-07-01 10:00", "read": true, "favorite": true },
-{ "id": "photo-002", "title": "民宿", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/mio.jpg", "folder": "旅行", "meta": {}, "likes": 0, "comments": [], "time": "2026-07-01 15:00", "read": true, "favorite": false },
-{ "id": "photo-003", "title": "晚餐", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/rika.jpg", "folder": "", "meta": {}, "likes": 0, "comments": [], "time": "2026-07-02 19:00", "read": true, "favorite": false },
-{ "id": "photo-009", "title": "不能讓人看到", "body": "", "sender": "", "avatar": "", "kind": "image", "media": "/ig/odkr.jpg", "folder": "已上鎖", "meta": { "password": "1234" }, "likes": 0, "comments": [], "time": "2026-07-03 23:10", "read": true, "favorite": false }
-    ],
-
-    "camera": [
-  {
-    "id": "camera-front",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "image",
-    "media": "/camera/1.jpg",
-    "time": "",
-    "meta": {}
-  },
-  {
-    "id": "camera-front2",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "image",
-    "media": "/camera/2.jpg",
-    "time": "",
-    "meta": {}
-  },
-  {
-    "id": "camera-front3",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "image",
-    "media": "/camera/3.jpg",
-    "time": "",
-    "meta": {}
-  },
-  {
-    "id": "camera-front4",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "video",
-    "media": "/camera/1.mp4",
-    "time": ""
-  },
-  {
-    "id": "camera-front5",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "video",
-    "media": "/camera/2.mp4",
-    "time": ""
-  },
-  {
-    "id": "camera-front6",
-    "folder": "前鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "video",
-    "media": "/camera/3.mp4",
-    "time": ""
-  },
-  {
-    "id": "camera-back7",
-    "folder": "後鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "image",
-    "media": "/camera/4.jpg",
-    "time": "",
-    "meta": {}
-  },
-  {
-    "id": "camera-back8",
-    "folder": "後鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "video",
-    "media": "/camera/4.mp4",
-    "time": "",
-    "meta": { "muted": "true" }
-  },
-  {
-    "id": "camera-back9",
-    "folder": "後鏡頭",
-    "body": "",
-    "sender": "我",
-    "kind": "video",
-    "media": "/camera/5.mp4",
-    "time": "",
-    "meta": { "muted": "true" }
-  }
-    ],
-
-    "safari": [
-  {
-    "id": "bm-1",
-    "folder": "書籤",
-    "title": "一蘭拉麵"
-  },
-  {
-    "id": "bm-2",
-    "folder": "書籤",
-    "title": "沼王"
-  },
-  {
-    "id": "safari-1",
-    "folder": "歷史紀錄",
-    "title": "すみっコぐらし堂 角落生物"
-  },
-  {
-    "id": "safari-2",
-    "folder": "歷史紀錄",
-    "title": "如果一直待在床上會怎樣？",
-    "meta": {
-      "video": "/safari/1.mp4"
-    }
-  },
-  {
-    "id": "safari-3",
-    "folder": "歷史紀錄",
-    "title": "拉拉熊 拉麵娃娃",
-    "meta": {
-      "image": "/safari/5.jpg",
-      "caption": "🍜🐻"
-    }
-  },
-  {
-    "id": "safari-4",
-    "folder": "歷史紀錄",
-    "title": "上海 迪士尼",
-    "meta": {
-      "image": "/safari/3.jpg",
-      "caption": "迪士尼🏰"
-    }
-  },
-  {
-    "id": "safari-5",
-    "folder": "歷史紀錄",
-    "title": "貓咪會不會知道自己很可愛？"
-  },
-  {
-    "id": "safari-6",
-    "folder": "歷史紀錄",
-    "title": "一蘭拉麵",
-    "meta": {
-      "image": "/safari/4.jpg",
-      "caption": "一蘭拉麵🍜"
-    }
-  },
-  {
-    "id": "safari-7",
-    "folder": "歷史紀錄",
-    "title": "ウェーブ君",
-    "meta": {
-      "linkLabel": "ウェーブ君",
-      "linkUrl": "https://reurl.cc/yWx7Y8"
-    }
-  },
-  {
-    "id": "safari-8",
-    "folder": "歷史紀錄",
-    "title": "可愛的睡衣推薦",
-    "meta": {
-      "image": "/safari/1.jpg",
-      "caption": "睡衣派對"
-    }
-  },
-  {
-    "id": "safari-9",
-    "folder": "歷史紀錄",
-    "title": "兇寓 恐怖遊戲",
-    "meta": {
-      "linkLabel": "お婆ちゃんから全力逃走『Dread Flats 凶寓』に挑戦！",
-      "linkUrl": "https://reurl.cc/ln3DYv"
-    }
-  },
-  {
-    "id": "safari-10",
-    "folder": "歷史紀錄",
-    "title": "捏捏樂"
-  },
-  {
-    "id": "safari-11",
-    "folder": "歷史紀錄",
-    "title": "台北 巧克力泡芙"
-  },
-  {
-    "id": "safari-12",
-    "folder": "歷史紀錄",
-    "title": "沼王 高知縣",
-    "meta": {
-      "image": "/safari/2.jpg",
-      "caption": "ヌオーさん❤️"
-    }
-  },
-  {
-    "id": "safari-13",
-    "folder": "歷史紀錄",
-    "title": "兔子會不會知道我喜歡她呢"
-  },
-  {
-    "id": "safari-14",
-    "folder": "歷史紀錄",
-    "title": "櫻坂46 6th YEAR ANNIVERSARY LIVE"
-  }
-],
-    "notes": [
-      {
-        "id": "note-1",
-        "title": "購物清單",
-        "body": "牛奶\n雞蛋\n麵包\n咖啡豆",
-        "sender": "我",
-        "kind": "text",
-        "time": "2026-10-06 12:00",
-        "folder": "備忘錄",
-        "favorite": true,
-        "meta": {}
-      },
-      {
-        "id": "note-2",
-        "title": "會議紀錄",
-        "body": "10/7 下午三點，討論新專案進度。\n需要準備簡報。",
-        "sender": "我",
-        "kind": "text",
-        "time": "2026-10-05 09:30",
-        "folder": "工作",
-        "favorite": false,
-        "meta": {}
-      },
-      {
-        "id": "note-3",
-        "title": "秘密日記",
-        "body": "今天發生了一件很棒的事⋯⋯",
-        "sender": "我",
-        "kind": "text",
-        "time": "2026-10-04 22:00",
-        "folder": "備忘錄",
-        "password": "1234",
-        "meta": {}
-      }
-    ],
-    "calendar": [
-      {
-        "id": "test-item-calendar",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-    "mail": [
-      {
-        "id": "test-item-mail",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-  "clock": [
-{ "id": "ck-city-1", "title": "首爾", "sender": "", "avatar": "", "body": "", "kind": "text", "media": "", "folder": "世界時鐘", "meta": { "timezone": "Asia/Seoul" }, "likes": 0, "comments": [], "time": "", "read": true, "favorite": false },
-{ "id": "ck-city-2", "title": "香港", "sender": "", "avatar": "", "body": "", "kind": "text", "media": "", "folder": "世界時鐘", "meta": { "timezone": "Asia/Hong_Kong" }, "likes": 0, "comments": [], "time": "", "read": true, "favorite": false },
-{ "id": "ck-city-3", "title": "馬來西亞", "sender": "", "avatar": "", "body": "", "kind": "text", "media": "", "folder": "世界時鐘", "meta": { "timezone": "Asia/Kuala_Lumpur" }, "likes": 0, "comments": [], "time": "", "read": true, "favorite": false },
-{ "id": "ck-city-4", "title": "台北", "sender": "", "avatar": "", "body": "", "kind": "text", "media": "", "folder": "世界時鐘", "meta": { "timezone": "Asia/Taipei" }, "likes": 0, "comments": [], "time": "", "read": true, "favorite": false },
-{ "id": "ck-alarm-1", "title": "起床", "sender": "", "avatar": "", "body": "", "kind": "text", "media": "", "folder": "鬧鐘", "meta": { "time": "07:30", "repeat": "平日", "on": "true" }, "likes": 0, "comments": [], "time": "", "read": true, "favorite": false }
-
-    ],
-    "reminders": [
-      {
-        "id": "test-item-reminders",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-    "files": [
-      {
-        "id": "test-item-files",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-     "music": [
-      {
-        "id": "test-item-music-3",
-        "title": "I'm very proud of you",
-        "body": "天之歌",
-        "sender": "天之歌",
-        "avatar": "/MUSIC/TEN.jpg",
-        "kind": "audio",
-        "media": "/MUSIC/I'm very proud of you.mp3",
-        "meta": {
-          "folder": "收藏庫", "password": "1116", "hint": "三代目キャプテン" 
-        }
-      }
-    ],
-    "maps": [
-      {
-        "id": "test-item-maps",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-"weather": [
-  {
-    "id": "weather-tokyo",
-    "title": "東京",
-    "body": "即時天氣資料。",
-    "sender": "天氣",
-    "kind": "text",
-    "meta": {
-      "latitude": "35.6895",
-      "longitude": "139.6917",
-      "timezone": "Asia/Tokyo",
-      "locationLabel": "日本",
-      "temperature": "18",
-      "high": "21",
-      "low": "12",
-      "condition": "晴時多雲",
-      "aqi": "45",
-      "aqiLabel": "良好",
-      "rain": "10%",
-      "wind": "12 公里/時",
-      "sunrise": "06:12",
-      "sunset": "16:35",
-      "uv": "3",
-      "hourly": "[{\"time\":\"現在\",\"temperature\":18},{\"time\":\"20時\",\"temperature\":17},{\"time\":\"21時\",\"temperature\":16},{\"time\":\"22時\",\"temperature\":15},{\"time\":\"23時\",\"temperature\":14}]",
-      "daily": "[{\"label\":\"今天\",\"low\":12,\"high\":21},{\"label\":\"週四\",\"low\":11,\"high\":20},{\"label\":\"週五\",\"low\":10,\"high\":18},{\"label\":\"週六\",\"low\":9,\"high\":19},{\"label\":\"週日\",\"low\":10,\"high\":20},{\"label\":\"週一\",\"low\":11,\"high\":19},{\"label\":\"週二\",\"low\":8,\"high\":15}]"
-    }
-  }
-    ],
-
-    "wallet": [
-      {
-        "id": "test-item-wallet",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-    "find": [
-      {
-        "id": "test-item-find",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-    "calculator": [],
-    "settings": [
-      {
-        "id": "test-item-settings",
-        "title": "測試內容",
-        "body": "這是一條測試內容。",
-        "sender": "測試使用者",
-        "kind": "text",
-        "meta": {}
-      }
-    ],
-"instagram": [
-      {
-        "id": "ig-profile",
-        "title": "しらたまさん ",
-        "sender": "yama2ki_0m0",
-        "avatar": "/avatar/ig.jpg",
-        "folder": "個人主頁",
-        "body": "",
-        "meta": {
-          "followers": "0",
-          "following": "8"
-        }
-      },
-      {
-        "id": "ig-following-1",
-        "title": "yu.murai_official",
-        "sender": "村井優",
-        "avatar": "/ig/yu.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-      {
-        "id": "ig-following-2",
-        "title": "rika.ishimori.official",
-        "sender": "石森璃花",
-        "avatar": "/ig/rika.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-      {
-        "id": "ig-following-3",
-        "title": "yuzuki_nakashima_official",
-        "sender": "中嶋優月",
-        "avatar": "/ig/yuzu.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-            {
-        "id": "ig-following-4",
-        "title": "miumurayama_official",
-        "sender": "村山美羽",
-        "avatar": "/ig/miu.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-            {
-        "id": "ig-following-5",
-        "title": "airi.taniguchi.official",
-        "sender": "谷口愛季",
-        "avatar": "/ig/airi.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-            {
-        "id": "ig-following-6",
-        "title": "reinaodakura_official",
-        "sender": "小田倉麗奈",
-        "avatar": "/ig/odkr.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-            {
-        "id": "ig-following-7",
-        "title": "riko.endo_official",
-        "sender": "遠藤理子",
-        "avatar": "/ig/riko.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-            {
-        "id": "ig-following-8",
-        "title": "matonomio.official",
-        "sender": "的野美青",
-        "avatar": "/ig/mio.jpg",
-        "folder": "追蹤中",
-        "body": "",
-        "meta": {}
-      },
-
-      {
-        "id": "ig-post-1",
-        "title": "貼文1",
-        "sender": "yu.murai_official",
-        "avatar": "/ig/yu.jpg",
-        "body": "今天天氣很好 ☀️",
-        "kind": "image",
-        "media": "/ig/post/yu.jpg",
-        "meta":{
-         "images": "/ig/post/yu.jpg,/ig/post/yu2.jpg,/ig/post/yu3.jpg"
-         },
-        "likes": 128,
-        "read": true,
-        "folder": "",
-        "favorite": false
-      },
-      {
-        "id": "ig-saved-1",
-        "title": "珍藏1",
-        "sender": "",
-        "avatar": "",
-        "body": "",
-        "kind": "image",
-        "media": "/ig/post/saved.yu.jpg",
-        "folder": "珍藏",
-        "meta": {},
-        "likes": 0,
-        "comments": [],
-        "read": true,
-        "favorite": false
-      },
-      {
-         "id": "ig-saved-2",
-        "title": "珍藏2",
-        "sender": "",
-        "avatar": "",
-        "body": "",
-        "kind": "image",
-        "media": "/ig/post/saved.yu2.jpg",
-        "folder": "珍藏",
-        "meta": {},
-        "likes": 0,
-        "comments": [],
-        "read": true,
-        "favorite": false
-      },
-      {
-       "id": "ig-reel-1",
-       "title": "Reels1",
-       "sender": "yu.murai_official",
-       "avatar": "/ig/yu.jpg",
-       "body": "今天的練習 🎵",
-       "kind": "video",
-       "media": "/ig/reels.mp4",
-       "folder": "Reels",
-       "meta": { "audio": "原創音訊", "commentCount": "320" },
-       "likes": 12800,
-       "comments": [],
-       "read": true,
-       "favorite": false
-      },
-      {
-       "id": "ig-reel-2",
-       "title": "Reels2",
-       "sender": "yu.murai_official",
-       "avatar": "/ig/yu.jpg",
-       "body": "今天的練習 🎵",
-       "kind": "video",
-       "media": "/ig/reels2.mp4",
-       "folder": "Reels",
-       "meta": { "audio": "原創音訊", "commentCount": "320" },
-       "likes": 18000,
-       "comments": [],
-       "read": true,
-       "favorite": false
-      }
-    ],
-    "tiktok": [
-     { 
-        "id": "tiktok-1",
-        "title": "原聲 - 歌名",
-        "body": "這是影片說明 #標籤",
-        "sender": "A",
-        "avatar": "/yt/channel2.jpg",
-        "kind": "video",
-        "media": "/video/Usagineko1.mp4",
-        "likes": 62500,
-        "meta": {
-        "liked": "true"
-        } 
-     },
-     { 
-        "id": "tiktok-2",
-        "title": "原聲 - 歌名",
-        "body": "這是影片說明 #標籤",
-        "sender": "A",
-        "avatar": "/yt/channel2.jpg",
-        "kind": "video",
-        "media": "/video/Usagineko2.mp4",
-        "likes": 33000,
-        "meta": {}
-     }
-    ],
-    "twitter": [
-      {
-  "id": "x-001",
-  "title": "",
-  "body": "開心",
-  "sender": "しらたまさん",
-  "avatar": "/ig/post/yu3.jpg",
-  "kind": "image",
-  "media": "/ig/post/yu3.jpg",
-  "folder": "",
-  "meta": {
-    "handle": "yama2ki_0m0",
-    "replies": "12",
-    "reposts": "35",
-    "ago": "9小時"
-  },
-  "likes": 128,
-  "comments": [],
-  "read": false,
-  "favorite": false
-    }
-    ],
-
-  "youtube": [
-    {
-      "id": "yt-8",
-      "title": "三期生ドキュメンタリー『私たち、櫻坂46三期生です』+2 Another Story",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/8.jpg",
-      "meta": {
-        "categories": "UsagiNeko,紀錄片",
-        "duration": "26:54",
-        "views": "205萬",
-        "youtubeId": "R3qQjdGoy10",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-1",
-      "title": "【Vlog】的野のまったり休日withうさぎねこ",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/3.jpg",
-      "meta": {
-        "categories": "Vlog,UsagiNeko",
-        "duration": "22:30",
-        "views": "131萬",
-        "youtubeId": "-aSJADouHkA",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {   
-      "id": "yt-12",
-      "title": "【Vlog】初韓国ライブの裏側&お食事会に密着【in韓国】",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/12.jpg",
-      "meta": {
-        "categories": "Vlog,UsagiNeko",
-        "duration": "15:39",
-        "views": "54萬",
-        "youtubeId": "hxGBWgFuKeI",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {  
-      "id": "yt-5",
-      "title": "【Vlog】海外ライブin香港!&自由時間もしっかり満喫！",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/6.jpg",
-      "meta": {
-        "categories": "Vlog,UsagiNeko",
-        "duration": "16:37",
-        "views": "57萬",
-        "youtubeId": "yyTJDXW7dEY",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {   
-      "id": "yt-4",
-      "title": "四期生ドキュメンタリー『櫻坂46 四期生物語 ーいま、わたしたちに、できることー』Episode 01",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/4.jpg",
-      "meta": {
-        "categories": "UsagiNeko,紀錄片",
-        "duration": "17:29",
-        "views": "75萬",
-        "youtubeId": "FhanHuEsLq0",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {
-      "id": "yt-7",
-      "title": "【Vlog】海外ライブin台北!ライブの裏側&台北満喫の自由時間！",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/7.jpg",
-      "meta": {
-        "categories": "Vlog",
-        "duration": "20:11",
-        "views": "54萬",
-        "youtubeId": "Ux5Va4GuSIQ",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {
-      "id": "yt-2",
-      "title": "【夢叶う】学校貸切って隠れ鬼ごっこ！制服で爆走！",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/2.jpg",
-      "meta": {
-        "categories": "Vlog",
-        "duration": "42:51",
-        "views": "62萬",
-        "youtubeId": "2eU8J8TDjiM",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {
-      "id": "yt-10",
-      "title": "櫻坂46 三期生 Vlog「村井 優」",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/10.jpg",
-      "meta": {
-        "categories": "UsagiNeko",
-        "duration": "4:42",
-        "views": "50萬",
-        "youtubeId": "Nz-4tc4Oigc",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-3",
-      "title": "【マンホール巡り】しーのお友達ヌオーさんとポケふた巡りin高知県!",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/1.jpg",
-      "meta": {
-        "categories": "Vlog",
-        "duration": "27:23",
-        "views": "54萬",
-        "youtubeId": "5olEEaDPVz0",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {
-      "id": "yt-6",
-      "title": "【京都】関西出身コンビが京都で陶芸体験！嵐山でお散歩&足湯も満喫！【観光】",
-      "body": "",
-      "sender": "櫻坂チャンネル",
-      "kind": "image",
-      "media": "/yt/5.jpg",
-      "meta": {
-        "categories": "Vlog",
-        "duration": "22:24",
-        "views": "60萬",
-        "youtubeId": "K2zmKCy223k",
-        "avatar": "/yt/channel.jpg"
-      }
-    },
-    {
-      "id": "yt-9",
-      "title": "櫻坂46 三期生 Vlog「山下 瞳月」",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/9.jpg",
-      "meta": {
-        "categories": "UsagiNeko",
-        "duration": "4:44",
-        "views": "54萬",
-        "youtubeId": "Nz-4tc4Oigc",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-11",
-      "title": "櫻坂46『静寂の暴力』",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/11.jpg",
-      "meta": {
-        "categories": "音樂",
-        "duration": "4:39",
-        "views": "682萬",
-        "youtubeId": "uhbvX4GUrpE",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-13",
-      "title": "櫻坂46『Unhappy birthday構文』MUSIC VIDEO",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/13.jpg",
-      "meta": {
-        "categories": "音樂",
-        "duration": "4:43",
-        "views": "449萬",
-        "youtubeId": "hBfDlIN0WtI",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-14",
-      "title": "櫻坂46『自業自得』",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/14.jpg",
-      "meta": {
-        "categories": "音樂",
-        "duration": "4:17",
-        "views": "999萬",
-        "youtubeId": "Rs-Y9MtHsoo",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-15",
-      "title": "櫻坂46『I want tomorrow to come』",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/15.jpg",
-      "meta": {
-        "categories": "音樂",
-        "duration": "4:39",
-        "views": "719萬",
-        "youtubeId": "07JLD3d1-W0",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-    {
-      "id": "yt-16",
-      "title": "櫻坂46『僕は僕を好きになれない』",
-      "body": "",
-      "sender": "櫻坂46 OFFICIAL YouTube CHANNEL",
-      "kind": "image",
-      "media": "/yt/16.jpg",
-      "meta": {
-        "categories": "音樂",
-        "duration": "5:19",
-        "views": "208萬",
-        "youtubeId": "Ktu_LGjGd7A",
-        "avatar": "/yt/channel2.jpg"
-      }
-    },
-
-    {
-        "id": "yt-shorts-1",
-        "title": "櫻坂46『静寂の暴力』Music Video Short Ver.",
-        "body": "",
-        "sender": "櫻坂チャンネル",
-        "kind": "video",
-        "media": "/yt/1.mp4", 
-        "folder": "Shorts",
-        "meta": {}
-      },
-       {
-        "id": "yt-shorts-2",
-        "title": "9th Single「#自業自得」Music Video Solo clip〜山下瞳月 Ver..",
-        "body": "",
-        "sender": "櫻坂チャンネル",
-        "kind": "video",
-        "media": "/yt/2.mp4", 
-        "folder": "Shorts",
-        "meta": {}
-      }
-    ],
-    "spotify": [
-      {
-        "id": "spotify-1",
-        "title": "この空がトリガー",
-        "avatar": "/MUSIC/CD-1.jpg",
-        "body": "",
-        "sender": "=LOVE",
-        "folder": "我的音樂",
-        "kind": "audio",
-        "media": "/MUSIC/=LOVE(この空がトリガー).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-4",
-        "title": "Love Options",
-        "avatar": "/MUSIC/REC-4.jpg",
-        "body": "",
-        "sender": "BESTie",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/BESTie(Love Options).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-3",
-        "title": "If you love me let me know",
-        "avatar": "/MUSIC/REC-3.jpg",
-        "body": "",
-        "sender": "NCT WISH",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/NCTWISH (If you love me let me know).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-5",
-        "title": "五月雨",
-        "avatar": "/MUSIC/REC-5.jpg",
-        "body": "",
-        "sender": "&TEAM",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/&TEAM(五月雨).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-6",
-        "title": "Turbulence",
-        "avatar": "/MUSIC/REC-6.jpg",
-        "body": "",
-        "sender": "ATEEZ",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/ATEEZ( Turbulence).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-1",
-        "title": "病",
-        "avatar": "/MUSIC/REC-1.jpg",
-        "body": "",
-        "sender": "TREASURE",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/TREASURE(病).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-2",
-        "title": "Say Yes",
-        "avatar": "/MUSIC/REC-2.jpg",
-        "body": "",
-        "sender": "宇宙少女",
-        "folder": "為你推薦",
-        "kind": "audio",
-        "media": "/MUSIC/宇宙少女(SayYes).mp3",
-        "meta": {}
-      },
-      {
-        "id": "spotify-rec-7",
-        "title": "井上梨名のおしゃべりな時間",
-        "avatar": "/MUSIC/REC-7.jpg",
-        "body": "",
-        "sender": "井上梨名",
-        "folder": "Podcast",
-        "kind": "audio",
-        "media": "/MUSIC/井上梨名(からのお知らせ).mp3",
-        "meta": {}
-        }
-    ],
-    "netflix": [
-      {
-        "id": "netflix-feature",
-        "title": "路地裏ホテル",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-1.png",
-        "folder": "為你推薦",
-        "meta": {
-          "year": "2026",
-          "genre": "青春奇幻",
-          "duration": "4小時40分",
-          "youtubeId": "G9OuMB-3PDA",
-          "banner": "/netflix/nf.png",
-          "videoUrl": "/netflix/nf.mp4"
-        }
-      },
-      {
-        "id": "netflix-2",
-        "title": "劊樂小丑",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-2.png",
-        "folder": "劊樂小丑系列",
-        "meta": {
-          "youtubeId": "JJ9nrpdFE8o"
-        }
-      },
-      {
-        "id": "netflix-3",
-        "title": "劊樂小丑2",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-3.png",
-        "folder": "劊樂小丑系列",
-        "meta": {
-          "youtubeId": "6KkONLf_ZKU"
-        }
-      },
-      {
-        "id": "netflix-4",
-        "title": "劊樂小丑3",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-4.png",
-        "folder": "劊樂小丑系列",
-        "meta": {
-          "youtubeId": "tk2mkXHN2G8"
-        }
-      },
-      {
-        "id": "netflix-5",
-        "title": "靈異入侵",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-5.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "sjiyV8mtXiU"
-        }
-      },
-      {
-        "id": "netflix-6",
-        "title": "異靈七殺",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-6.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "A1LRR3jLNBs"
-        }
-      },
-      {
-        "id": "netflix-7",
-        "title": "惡靈入侵:少年軍團",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-7.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "3No1jTRSvg8"
-        }
-      },
-      {
-        "id": "netflix-8",
-        "title": "鬼娃新娘",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-8.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "I-WZYQ6nABA"
-        }
-      },
-      {
-        "id": "netflix-9",
-        "title": "鬼娃新娘之鬼娃也有種",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-9.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "U18RvBCCGEg"
-        }
-      },
-      {
-        "id": "netflix-10",
-        "title": "鬼娃魔咒",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-10.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "GTE3SiaGIiY"
-        }
-      },
-      {
-        "id": "netflix-11",
-        "title": "鬼娃恰吉7:鬼娃儀式",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-11.png",
-        "folder": "鬼娃恰吉系列",
-        "meta": {
-          "youtubeId": "ksTv0_dGiX4"
-        }
-      },
-      {
-        "id": "netflix-12",
-        "title": "新・三茶のポルターガイスト",
-        "body": "",
-        "sender": "Netflix",
-        "kind": "image",
-        "media": "/netflix/nf-12.png",
-        "folder": "為你推薦",
-        "meta": {
-          "youtubeId": "GL0ywmxhMCo"
-        }
-      }
-    ],
-
-
-    "threads": [
-      {
-        "id": "threads-profile",
-        "title": "yama2ki",
-        "sender": "yama2ki_0m0",
-        "avatar": "/avatar/threads.jpg",
-        "folder": "個人主頁",
-        "body": "這是一段個人簡介",
-        "kind": "text",
-        "meta": {}
-      },
-      {
-        "id": "threads-post-1",
-        "title": "今天天氣真好",
-        "sender": "otinevflkd",
-        "avatar": "",
-        "body": "今天天氣真好，適合出門走走！",
-        "kind": "text",
-        "time": "2026-06-07 10:00",
-        "meta": {
-          "topic": "日常",
-          "ago": "2小時",
-          "reposts": "5",
-          "shares": "2"
-        }
-      }
-    ],
-    "appstore": []
-  },
+  "content": {},
   "variables": {},
   "events": [],
   "tests": []

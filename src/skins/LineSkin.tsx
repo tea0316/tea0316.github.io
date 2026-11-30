@@ -440,7 +440,9 @@ export function LineSkin(p: Props) {
   const friends = [
     ...new Set(items.filter((i) => !i.outgoing).map((i) => i.sender)),
   ].filter((f) => f.toLowerCase().includes(q.toLowerCase()));
-
+ // 如果這個「好友」其實是群組，回傳人數；不是群組就回傳 0
+  const groupSize = (name: string) =>
+    threads.find((t) => t.group && t.title === name)?.members ?? 0;
   // 點好友：優先進一對一聊天室
   const openFriend = (sender: string) => {
     const direct = threads.find((t) => !t.group && t.senders.has(sender));
@@ -577,16 +579,17 @@ export function LineSkin(p: Props) {
                   name={s}
                   src={items.find((i) => i.sender === s && i.avatar)?.avatar}
                 />
-                <span>{s}</span>
+                                <span>
+                  {s}
+                  {groupSize(s) ? ` (${groupSize(s)})` : ""}
+                </span>
               </button>
             ))}
           </>
         ) : (
           <>
-            {["群組", "朋友"].map((type) => {
-              const list = threads.filter((t) =>
-                type === "群組" ? t.group : !t.group,
-              );
+             {["全部"].map((type) => {
+               const list = threads;
               if (list.length === 0) return null;
               return (
                 <div key={type}>

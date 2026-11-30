@@ -1,0 +1,7 @@
+[
+  {"id":"ck-city-1","title":"首爾","sender":"","avatar":"","body":"","kind":"text","media":"","folder":"世界時鐘","meta":{"timezone":"Asia/Seoul"},"likes":0,"comments":[],"time":"","read":true,"favorite":false},
+  {"id":"ck-city-2","title":"香港","sender":"","avatar":"","body":"","kind":"text","media":"","folder":"世界時鐘","meta":{"timezone":"Asia/Hong_Kong"},"likes":0,"comments":[],"time":"","read":true,"favorite":false},
+  {"id":"ck-city-3","title":"馬來西亞","sender":"","avatar":"","body":"","kind":"text","media":"","folder":"世界時鐘","meta":{"timezone":"Asia/Kuala_Lumpur"},"likes":0,"comments":[],"time":"","read":true,"favorite":false},
+  {"id":"ck-city-4","title":"台北","sender":"","avatar":"","body":"","kind":"text","media":"","folder":"世界時鐘","meta":{"timezone":"Asia/Taipei"},"likes":0,"comments":[],"time":"","read":true,"favorite":false},
+  {"id":"ck-alarm-1","title":"起床","sender":"","avatar":"","body":"","kind":"text","media":"","folder":"鬧鐘","meta":{"time":"07:30","repeat":"平日","on":"true"},"likes":0,"comments":[],"time":"","read":true,"favorite":false}
+]

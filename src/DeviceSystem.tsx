@@ -65,7 +65,7 @@ export function NativeComposer({
   return (
     <button
       className="native-compose-field"
-      aria-label={creator ? "添加訊息" : "輸入訊息"}
+      aria-label={creator ? "新增訊息" : "輸入訊息"}
             onClick={() => {
         if (creator) onAdd();
         else {
@@ -396,7 +396,7 @@ const [sharedVolume, setSharedVolume] = useVolume();
         </button>
         <button className="cc-home" onClick={() => setTool("家庭")}>
           <House size={38} />
-          <span>未設置家庭</span>
+          <span>What's "KAZOKU"?</span>
         </button>
 {[
           { icon: Flashlight, label: "手電筒", run: () => openPanel("light") },

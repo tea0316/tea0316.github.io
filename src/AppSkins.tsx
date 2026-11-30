@@ -4,6 +4,7 @@ import { useSkinState } from "./skinState";
 import { useVolume } from "./volume";
 import { usePlayer, playerToggle } from "./player";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CHAT_BOTS, DEFAULT_BOT } from "./igChatBots";
 import { coverUrl } from "./player";
 import {
   ChevronLeft,
@@ -1109,47 +1110,45 @@ function IgVoiceBubble({
     </div>
   );
 }
-/* ===== 聊天室自動回覆規則 =====
-   key 要跟私訊列表上顯示的帳號（item.sender）完全一樣
-   rules：依序比對，輸入的文字「包含」任一關鍵字就回覆 reply，先符合的優先
-   fallback：沒有任何關鍵字符合時，固定回覆這句 */
-type ChatMsg = { from: "me" | "them"; text: string };
-type ChatBot = {
-  rules: { keywords: string[]; reply: string }[];
-  fallback: string;
+
+//ig//
+
+type ChatMsg = { from: "me" | "them"; text: string; at?: string };
+
+/* ===== 聊天室時間標籤 ===== */
+// 日本現在時間，格式 "YYYY-MM-DD HH:MM"
+const tokyoStamp = () => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const g = (t: string) => parts.find((x) => x.type === t)?.value ?? "00";
+  return `${g("year")}-${g("month")}-${g("day")} ${g("hour")}:${g("minute")}`;
 };
-
-const CHAT_BOTS: Record<string, ChatBot> = {
-  村井優: {
-    rules: [
-      { keywords: ["你好", "嗨"], reply: "A：你好呀" },
-      { keywords: ["吃飯", "晚餐"], reply: "A：我還沒吃" },
-    ],
-    fallback: "1",
-  },
-  石森璃花: {
-    rules: [
-      { keywords: ["在嗎"], reply: "B：在" },
-      { keywords: ["晚安"], reply: "B：晚安，好夢" },
-      { keywords: ["照片", "圖"], reply: "[image]/ig/rika.jpg" },
-      { keywords: ["愛你", "港區"], reply: "[audio]/ig/rika.mp3" },
-
-    ],
-    fallback: "來看看我的 IG：https://www.instagram.com/rika.ishimori.official/",
-  },
-  // 之後新增 C、D 就照這個格式再加一組：
-  // 對象C的帳號: { rules: [{ keywords: ["..."], reply: "..." }], fallback: "3" },
-};
-
-// 沒有設定規則的聊天對象（避免空白）
-const DEFAULT_BOT: ChatBot = { rules: [], fallback: "🌸" };
+const STAMP_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
+const stampMs = (s: string) =>
+  Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16));
+// 今天只顯示時間，其他天顯示「月日 時間」
+const stampLabel = (s: string) =>
+  s.slice(0, 10) === tokyoStamp().slice(0, 10)
+    ? s.slice(11, 16)
+    : `${+s.slice(5, 7)}月${+s.slice(8, 10)}日 ${s.slice(11, 16)}`;
+// 兩則訊息間隔超過幾分鐘，就在中間顯示時間
+const STAMP_GAP_MIN = 15;
 
 export function InstagramSkin(p: SkinProps) {
   
   const [tab, setTab] = useState("首頁");
   const [dm, setDm] = useState(false);
   const [chatWith, setChatWith] = useState<string | null>(null);
-  const [chatAvatar, setChatAvatar] = useState<string>(""); 
+  const [chatAvatar, setChatAvatar] = useState<string>("");
+  // 聊天室是從哪裡進來的：追蹤列表 / 私訊分頁（決定按返回後回到哪裡）
+  const [chatFrom, setChatFrom] = useState<"following" | "dm">("following");
   const [query, setQuery] = useState("");
   const [pTab, setPTab] = useState("grid");
 const [unliked, setUnliked] = useSkinState<string[]>(p, "unliked", []);
@@ -1174,11 +1173,16 @@ const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id)
       .filter((l) => l.startsWith(who + "\t"))
       .map((l) => {
         const [, from, ...rest] = l.split("\t");
-        return { from: from === "me" ? "me" : "them", text: rest.join("\t") };
+        // 新版訊息開頭帶有時間；舊的存檔沒有，照樣可以讀
+        const at = rest[0] && STAMP_RE.test(rest[0]) ? rest.shift() : undefined;
+        return { from: from === "me" ? "me" : "them", text: rest.join("\t"), at };
       });
 
   const pushChat = (who: string, msg: ChatMsg) => {
-    const next = [...logRef.current, who + "\t" + msg.from + "\t" + msg.text];
+    const next = [
+      ...logRef.current,
+      who + "\t" + msg.from + "\t" + tokyoStamp() + "\t" + msg.text,
+    ];
     logRef.current = next;
     setChatLog(next);
   };
@@ -1213,6 +1217,13 @@ const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id)
     const el = msgBox.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [chatLog, chatWith]);
+   // 每次打開 IG App，第一次切到「私訊」頁面時，通知手機顯示提示橫幅
+  useEffect(() => {
+    if (tab === "私訊") {
+      p.onRead("ig-chat");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
 
   const inFolder = (i: Item, names: string[]) => names.includes(i.folder);
   const dms = p.items.filter((i) => inFolder(i, ["私訊", "私信"]));
@@ -1228,7 +1239,32 @@ const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id)
   const name = profile?.title || p.owner || "我";
   const handle = profile?.sender || name;
   const me = profile?.avatar || "";
-    const followingList = p.items.filter((i) => i.folder === "追蹤中");
+  const followingList = p.items.filter((i) => i.folder === "追蹤中");
+    // 私訊列表：資料夾「私訊」裡的項目 + 追蹤中且有設定自動回覆（CHAT_BOTS）的人
+  const dmList = [
+    ...dms.map((i) => ({
+      key: i.id,
+      who: i.sender,
+      name: i.sender,
+      avatar: i.avatar,
+      preview: i.body,
+      time: i.time.slice(5, 10),
+    })),
+    ...followingList
+      .filter(
+        (u) =>
+          u.sender &&
+          !dms.some((d) => d.sender === u.sender),
+      )
+      .map((u) => ({
+        key: u.id,
+        who: u.sender,
+        name: u.sender,
+        avatar: u.avatar,
+        preview: u.title,
+        time: "",
+      })),
+  ];
   // 自己發布的貼文
 const myPosts = posts.filter((i) => i.sender === handle);
   const storyOrder = useMemo(
@@ -1239,9 +1275,11 @@ const myPosts = posts.filter((i) => i.sender === handle);
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
-  const found = posts.filter((i) =>
-    (i.title + i.body + i.sender).toLowerCase().includes(query.toLowerCase()),
-  );
+  const found = query.trim()
+    ? posts.filter((i) =>
+        (i.title + i.body + i.sender).toLowerCase().includes(query.toLowerCase()),
+      )
+    : [];
   const mine = pTab === "saved" ? savedPosts : myPosts;
 
     const post = (i: Item) => (
@@ -1329,7 +1367,7 @@ const myPosts = posts.filter((i) => i.sender === handle);
               handle
             ) : (
               <img
-                src="/ig.header.png"
+                src={import.meta.env.BASE_URL + "ig.header.png"}
                 alt="Instagram"
                 style={{ height: "38px", objectFit: "contain" }}
               />
@@ -1362,7 +1400,7 @@ const myPosts = posts.filter((i) => i.sender === handle);
         if (chatWith) clearChat(chatWith);
         setChatWith(null);
         setDm(false);
-        setFollowList("following");
+        if (chatFrom === "following") setFollowList("following");
       }}
     >
       <ArrowLeft size={26} />
@@ -1388,17 +1426,46 @@ const myPosts = posts.filter((i) => i.sender === handle);
     {(() => {
 const first = dms.find((d) => d.sender === chatWith);
     const history: ChatMsg[] = [
-      ...(first?.body ? [{ from: "them" as const, text: first.body }] : []),
+      ...(first?.body
+        ? [
+            {
+              from: "them" as const,
+              text: first.body,
+              at: STAMP_RE.test((first.time || "").slice(0, 16))
+                ? first.time.slice(0, 16)
+                : undefined,
+            },
+          ]
+        : []),
       ...chatOf(chatWith ?? ""),
     ];
       return (
         <>
 
-          {history.map((m, n) => {
+          {history.flatMap((m, n) => {
             const isFirst = history[n - 1]?.from !== m.from;
             const isLast = history[n + 1]?.from !== m.from;
             const cls = m.from === "me" ? "sent" : "received";
-            return (
+            // 第一則，或跟上一則間隔太久，就在上方顯示時間
+            const prev = history[n - 1];
+            const showTime =
+              !!m.at &&
+              (!prev?.at ||
+                stampMs(m.at) - stampMs(prev.at) >= STAMP_GAP_MIN * 60000);
+            const stamp = showTime ? (
+              <div
+                key={"t" + n}
+                style={{
+                  textAlign: "center",
+                  fontSize: 12,
+                  color: "#8e8e93",
+                  margin: "10px 0 6px",
+                }}
+              >
+                {stampLabel(m.at!)}
+              </div>
+            ) : null;
+            const row = (
               <div
                 key={n}
                 className={
@@ -1475,7 +1542,8 @@ const first = dms.find((d) => d.sender === chatWith);
                 </div>
                 </div>
               );
-            })}
+            return [stamp, row];
+          })}
           </>
         );
       })()}
@@ -1585,17 +1653,40 @@ const first = dms.find((d) => d.sender === chatWith);
           </>
         ) : tab === "搜尋" ? (
           <>
-            <label className="igx-search">
+            <label
+              className="igx-search"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                height: 38,
+                margin: "12px 12px 8px",
+                padding: "0 12px",
+                background: "#efefef",
+                borderRadius: 10,
+              }}
+            >
               <Search size={16} />
               <input
                 value={query}
                 placeholder="搜尋"
                 aria-label="搜尋"
                 onChange={(e) => setQuery(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  background: "none",
+                  border: 0,
+                  outline: "none",
+                  fontSize: 15,
+                  padding: 0,
+                }}
               />
             </label>
             {grid(found)}
-            {!found.length && <p className="igx-empty">沒有符合的內容</p>}
+                     {query.trim() && !found.length && (
+              <p className="igx-empty">沒有符合的內容</p>
+            )}
           </>
                 ) : tab === "Reels" ? (
           <div className="igr-wrap">
@@ -1615,23 +1706,32 @@ const first = dms.find((d) => d.sender === chatWith);
               {!reels.length && <p className="igx-empty">還沒有 Reels</p>}
             </div>
           </div>
-        ) : tab === "私訊" ? (
+                ) : tab === "私訊" ? (
           <>
-            {dms.map((i) => (
+          <div style={{ padding: "8px 16px 4px", fontSize: 16, fontWeight: 700 }}>
+              訊息
+            </div>
+            {dmList.map((d) => (
               <button
-                key={i.id}
+                key={d.key}
                 className="igx-dm"
-                onClick={() => p.onItem(i)}
+                style={{ marginBottom: 6 }}
+                onClick={() => {
+                  setChatFrom("dm");
+                  setChatWith(d.who);
+                  setChatAvatar(d.avatar);
+                  setDm(true);
+                }}
               >
-                <IgAvatar name={i.sender} src={i.avatar} size={52} />
+                <IgAvatar name={d.name} src={d.avatar} size={52} />
                 <div>
-                  <strong>{i.sender}</strong>
-                  <p>{i.body}</p>
+                  <strong>{d.name}</strong>
+                  {d.preview && <p>{d.preview}</p>}
                 </div>
-                <time>{i.time.slice(5, 10)}</time>
+                {d.time && <time>{d.time}</time>}
               </button>
             ))}
-            {!dms.length && <p className="igx-empty">還沒有訊息</p>}
+            {!dmList.length && <p className="igx-empty">還沒有訊息</p>}
           </>
         ) : (
           // 👇 個人主頁
@@ -1648,7 +1748,6 @@ const first = dms.find((d) => d.sender === chatWith);
               </button>
             </div>
             <div className="igx-phead">
-<div className="igx-phead">
   <IgAvatar name={name} src={me} size={90} ghost />
 
   <div className="igx-pinfo">
@@ -1674,7 +1773,6 @@ const first = dms.find((d) => d.sender === chatWith);
       </span>
     </div>
   </div>
-</div>
             </div>
 
             <div className="igx-pbtns">
@@ -1713,7 +1811,7 @@ const first = dms.find((d) => d.sender === chatWith);
                 aria-label={n.key}
                 className={isActive ? "on" : ""}
                 onClick={() => {
-                  if (n.key === "搜尋" || n.key === "私訊") return;
+                   if (n.key === "搜尋") return;
                   setTab(n.key);
                   setDm(false);
                 }}
@@ -1761,6 +1859,7 @@ const first = dms.find((d) => d.sender === chatWith);
                 <button
                   onClick={() => {
                     setFollowList(null);
+                    setChatFrom("following");
                     setChatWith(user.sender);
                     setChatAvatar(user.avatar);
                     setDm(true);

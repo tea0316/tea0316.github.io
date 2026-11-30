@@ -231,6 +231,59 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===== 通知中心：清除通知 ===== */
+.nc-group:has(.nc-clear) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nc-group .nc-clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(37, 37, 38, 0.235);
+  color: inherit;
+  cursor: pointer;
+}
+.nc-group .nc-clear.on {
+  width: auto;
+  height: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(37, 37, 38, 0.235);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* 滑動時右邊露出紅色「清除」 */
+.nc-card {
+  position: relative;
+  touch-action: pan-y;
+}
+.nc-card::after {
+  content: "清除";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--sw, 0) * -1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 0 20px 20px 0;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
 /* ======================================================================
    01｜iOS 系統 App
    ====================================================================== */
@@ -2230,7 +2283,7 @@
 .phone-screen:has(.note-detail) .home-indicator {
   background: #FFFEF8 !important;
 }
-/* ===== iOS 系統 App｜行事曆與郵件 ===== */
+/* ===== iOS 系統 App｜日曆與郵件 ===== */
 .month-title {
   position: relative;
   display: flex;
@@ -2269,14 +2322,7 @@
   font-size: 15px !important;
   padding: 6px 0;
 }
-/* 星期日：紅色（第7欄） */
-.calendar-grid > small:nth-of-type(7) {
-  color: #e5534b;
-}
-/* 星期六：藍色（第6欄） */
-.calendar-grid > small:nth-of-type(6) {
-  color: #72bef7;
-}
+
 .month-title .today-btn {
   display: inline-flex;
   align-items: center;
@@ -2582,7 +2628,20 @@
 .mail-footer {
   border-color: #ddd;
   color: #999;
+  }
+/* ===== 日曆：週末顏色、左右滑動 ===== */
+.native-calendar .calendar-grid {
+  touch-action: pan-y;
 }
+.native-calendar .calendar-grid small.sun,
+.native-calendar .calendar-grid button.sun:not(.today):not(.selected) {
+  color: #ff3b30 !important;
+}
+.native-calendar .calendar-grid small.sat,
+.native-calendar .calendar-grid button.sat:not(.today):not(.selected) {
+  color: #0a84ff !important;
+}
+
 /* ===== 純白背景 + 半透明圓角卡片｜時鐘（.ckx） ===== */
 .ckx.clock-ui {
   position: relative;
@@ -3418,6 +3477,20 @@
 }
 .native-find .catalog-row > span:last-child {
   font-size: 9px;
+}
+/* ===== Safari：讓底部搜尋框可以輸入 ===== */
+.native-safari .safari-bottom,
+.native-safari .sf-pill-bar,
+.native-safari .sf-pill-input {
+  pointer-events: auto !important;
+}
+.native-safari .sf-pill-input {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text !important;
+}
+.native-safari .sf-pill-clear {
+  cursor: pointer;
 }
 /* ===== iOS 系統 App｜尋找 ===== */
 .native-find {
@@ -8683,14 +8756,7 @@
   background: #efefef;
   color: #8e8e8e;
 }
-.igx-search input {
-  flex: 1;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 14px;
-  color: #111;
-}
+
 .igx-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -9532,4 +9598,103 @@
   text-align: center;
   color: #8e8e93;
   font-size: 15px;
+}
+
+/* ===== 桌面小工具：版面整理（仿 iPhone） ===== */
+.widget-face {
+  padding: 14px 16px !important;
+  gap: 2px !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.widget-face > b {
+  line-height: 1 !important;
+  font-weight: 300 !important;
+}
+.widget-face small {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 日曆 */
+.widget-calendar .widget-red {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.widget-calendar .widget-day {
+  font-size: 46px !important;
+  line-height: 1.05 !important;
+  margin: 0 0 6px !important;
+}
+.widget-calendar small {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+.widget-calendar .widget-ev {
+  display: block;
+  margin-top: 3px;
+  padding-left: 6px;
+  border-left: 3px solid #ff3b30;
+  font-weight: 600;
+  color: #111;
+}
+.widget-calendar .widget-empty {
+  color: #8e8e93 !important;
+}
+
+/* 天氣：城市和溫度在上，圖示與天氣狀況沉到底部 */
+.widget-weather small:first-child {
+  font-size: 15px !important;
+  font-weight: 600;
+}
+.widget-weather b {
+  font-size: 44px !important;
+}
+.widget-weather svg {
+  margin-top: auto;
+}
+.widget-weather small:last-child {
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+/* 時鐘：置中 */
+.widget-clock {
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.widget-clock small {
+  font-size: 11px !important;
+  opacity: 0.7;
+}
+/* 多工切換畫面：上方狀態列、下方橫條改成透明，露出中間同一層背景 */
+.ios18 .phone-screen:has(.device-switcher) .status-bar {
+  background: transparent !important;
+  color: #fff !important;
+}
+.ios18 .phone-screen:has(.device-switcher) .status-bar::before,
+.ios18 .phone-screen:has(.device-switcher) .status-bar::after {
+  background: transparent !important;
+}
+.ios18 .phone-screen:has(.device-switcher) .home-indicator {
+  background: transparent !important;
+}
+.ios18 .phone-screen:has(.device-switcher) .home-indicator::after {
+  background: #fff !important;
+}
+/* 多工畫面：允許橫向滑動 */
+.ios18 .device-switcher > .switcher-cards {
+  touch-action: pan-x !important;
+  cursor: grab;
+}
+/* 多工畫面：App 名稱改成黑色 */
+.ios18 .device-switcher .recent-app-label,
+.ios18 .device-switcher .recent-app-label strong {
+  color: #000000 !important;
 }

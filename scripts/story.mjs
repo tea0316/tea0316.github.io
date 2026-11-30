@@ -1,4 +1,5 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { createServer } from "vite";
 const [
   mode = "validate",
@@ -13,6 +14,47 @@ const server = await createServer({
 let source = "",
   json = "",
   lineOffset = 0;
+// 把 story.json 旁邊 data/ 資料夾裡的檔案合併進 content（檔名 = App id，內容是陣列）
+// 同時自動更新版本號：取「story.json 和 data 檔案最後修改時間」，不用再手動 +1 revision
+const origin = {};
+async function mergeData(raw, storyFile) {
+  const dir = join(dirname(storyFile), "data");
+  let names = [];
+  try {
+    names = (await readdir(dir)).filter((n) => n.endsWith(".json")).sort();
+  } catch {
+    return;
+  }
+  raw.content ??= {};
+  let latest = 0;
+  const touch = async (f) => {
+    try {
+      latest = Math.max(latest, Math.floor((await stat(f)).mtimeMs / 1000));
+    } catch {}
+  };
+  await touch(storyFile);
+  for (const name of names) {
+    const app = name.replace(/\.json$/, "");
+    const path = join(dir, name);
+    let items;
+    try {
+      items = JSON.parse(await readFile(path, "utf8"));
+    } catch (e) {
+      throw Error(
+        `${path} 格式錯誤：${String(e.message).replace(/position/g, "位置")}`,
+      );
+    }
+    if (!Array.isArray(items)) throw Error(`${path} 最外層必須是陣列 [ ... ]`);
+    const base = raw.content[app]?.length ?? 0;
+    origin[app] = { file: path, base };
+    raw.content[app] = [...(raw.content[app] ?? []), ...items];
+    await touch(path);
+  }
+  if (names.length) {
+    raw.revision = Math.max(Number(raw.revision) || 1, latest);
+    console.log(`已合併 ${names.length} 個資料檔 (${dir})，版本號 ${raw.revision}`);
+  }
+}
 // Map JSON paths to source positions without executing any author code.
 function positions(text) {
   let i = 0;
@@ -81,7 +123,8 @@ try {
       source.slice(0, match.index + match[0].indexOf(match[1])).split("\n")
         .length - 1;
   }
-  const raw = JSON.parse(json);
+    const raw = JSON.parse(json);
+  if (!/\.md$/i.test(file)) await mergeData(raw, file);
   const { compileStory, storySchema } = await server.ssrLoadModule(
     "/src/story-engine/compiler.ts",
   );
@@ -134,6 +177,14 @@ try {
     message: i.message,
   })) || [{ field: e.field || "", message: e.message }];
   for (const issue of issues) {
+    const hit = /^content\.([^.]+)\.(\d+)/.exec(issue.field);
+    const o = hit && origin[hit[1]];
+    if (o && Number(hit[2]) >= o.base) {
+      console.error(
+        `${o.file}:${Number(hit[2]) - o.base + 2} [${issue.field}] ${issue.message}`,
+      );
+      continue;
+    }
     let field = issue.field;
     while (!map.has(field) && field.includes("."))
       field = field.slice(0, field.lastIndexOf("."));

@@ -113,6 +113,48 @@ function NoticeAvatar({
     <span className={className}>{thread.slice(0, 1)}</span>
   );
 }
+// 通知卡片往左滑就清除（跟 iPhone 一樣）。直接改元素樣式，滑動時不會讓整支手機重畫
+const swipeProps = (onClear: () => void) => ({
+  onPointerDown: (e: { currentTarget: HTMLElement; clientX: number }) => {
+    const el = e.currentTarget;
+    const x0 = e.clientX;
+    let dx = 0;
+    let moved = false;
+    el.style.transition = "none";
+    const move = (ev: PointerEvent) => {
+      const d = ev.clientX - x0;
+      if (Math.abs(d) > 6) moved = true;
+      dx = Math.min(0, d);
+      el.style.transform = `translateX(${dx}px)`;
+      el.style.setProperty("--sw", String(dx));
+    };
+    const stopClick = (ev: Event) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      el.style.transition = "transform .2s ease";
+      if (dx < -90) {
+        el.style.transform = "translateX(-420px)";
+        setTimeout(onClear, 180);
+      } else {
+        el.style.transform = "";
+        el.style.setProperty("--sw", "0");
+      }
+      if (moved) {
+        // 滑動結束時不要誤觸「點開通知」
+        el.addEventListener("click", stopClick, true);
+        setTimeout(() => el.removeEventListener("click", stopClick, true), 50);
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  },
+});
 import { AnimatePresence } from "motion/react";
 import {
   ChevronLeft,
@@ -180,7 +222,295 @@ export function AppIcon({
     </span>
   );
 }
+// 充電音效：用瀏覽器直接合成，不需要音檔
+function playChargeSound() {
+  try {
+    const Ctx =
+      window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    [880, 1318.5].forEach((freq, i) => {
+      const t = ctx.currentTime + i * 0.11;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.65);
+    });
+    setTimeout(() => ctx.close(), 1500);
+  } catch {
+    /* 瀏覽器不支援就算了 */
+  }
+}
 const DECOR_APPS = ["maps", "find", "messages","mail","reminders","files" ];
+/* ===== 電量歸零：黑屏 + 把充電線插到電池左邊（平底那一端）===== */
+function DeadScreen({
+  level,
+  charging,
+  wake,
+  onPlug,
+}: {
+  level: number;
+  charging: boolean;
+  wake: number; // 充到幾 % 開機（只用來決定電池填滿的比例）
+  onPlug: () => void;
+}) {
+  const PLUG_W = 70; // 插頭長度
+  const PLUG_H = 34; // 插頭高度
+  const SNAP = 46; // 放開時離電池多近就算插上（數字越大越容易）
+  const box = useRef<HTMLDivElement>(null);
+  const bat = useRef<SVGSVGElement>(null);
+  const raf = useRef(0);
+  const cleanup = useRef<(() => void) | null>(null);
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const [size, setSize] = useState({ w: 393, h: 852 });
+  const [target, setTarget] = useState({ x: 160, y: 340 }); // 電池左邊平底的位置
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // 插頭尖端位置
+  const [flying, setFlying] = useState(false);
+
+  // 量出畫面大小，和電池左邊平底在哪裡
+  useEffect(() => {
+    const measure = () => {
+      const b = box.current,
+        s = bat.current;
+      if (!b || !s) return;
+      const r = b.getBoundingClientRect(),
+        br = s.getBoundingClientRect();
+      const k = r.width / (b.offsetWidth || 1) || 1; // 手機畫面被縮放的比例
+      setSize({ w: b.offsetWidth, h: b.offsetHeight });
+      setTarget({
+        x: (br.left - r.left) / k + ((2 / 96) * br.width) / k,
+        y: (br.top - r.top + br.height / 2) / k,
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(raf.current);
+      cleanup.current?.();
+    };
+  }, []);
+
+  const rest = { x: size.w * 0.5 - 20, y: size.h - 150 }; // 插頭平常待的位置
+  const tip = charging ? target : (pos ?? rest); // 插頭尖端（右邊那端）現在在哪
+  const back = { x: tip.x - PLUG_W, y: tip.y }; // 插頭後端（線接的地方）
+  const anchor = { x: size.w * 0.28, y: size.h + 12 }; // 線從畫面下方出來
+
+  const toLocal = (cx: number, cy: number) => {
+    const b = box.current!;
+    const r = b.getBoundingClientRect();
+    const k = r.width / (b.offsetWidth || 1) || 1;
+    return { x: (cx - r.left) / k, y: (cy - r.top) / k };
+  };
+
+  // 插頭平滑飛到某個位置
+  const fly = (
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    ms: number,
+    done: () => void,
+  ) => {
+    cancelAnimationFrame(raf.current);
+    setFlying(true);
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      setPos({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e });
+      if (k < 1) raf.current = requestAnimationFrame(step);
+      else {
+        setFlying(false);
+        done();
+      }
+    };
+    raf.current = requestAnimationFrame(step);
+  };
+  const plugIn = (from: { x: number; y: number }) =>
+    fly(from, target, 130, () => {
+      navigator.vibrate?.(30);
+      onPlug();
+    });
+  const springBack = (from: { x: number; y: number }) =>
+    fly(from, rest, 220, () => setPos(null));
+
+  const startDrag = (e: {
+    clientX: number;
+    clientY: number;
+    preventDefault: () => void;
+  }) => {
+    if (charging || flying) return;
+    e.preventDefault();
+    const p0 = toLocal(e.clientX, e.clientY);
+    const cur = pos ?? rest;
+    drag.current = { dx: cur.x - p0.x, dy: cur.y - p0.y };
+    const move = (ev: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const p = toLocal(ev.clientX, ev.clientY);
+      setPos({ x: p.x + d.dx, y: p.y + d.dy });
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      cleanup.current = null;
+      const d = drag.current;
+      drag.current = null;
+      if (!d) return;
+      const p = toLocal(ev.clientX, ev.clientY);
+      const end = { x: p.x + d.dx, y: p.y + d.dy };
+      if (Math.hypot(end.x - target.x, end.y - target.y) < SNAP) plugIn(end);
+      else springBack(end);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    cleanup.current = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  };
+
+  const color = charging ? "#34c759" : "#ff3b30";
+  const cable = `M ${anchor.x} ${anchor.y} C ${anchor.x} ${anchor.y - 170}, ${back.x - 130} ${back.y}, ${back.x} ${back.y}`;
+
+  return (
+    <div
+      ref={box}
+      onPointerDown={(e) => e.stopPropagation()}
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 99999,
+        background: "#000",
+        color: "#fff",
+        overflow: "hidden",
+        userSelect: "none",
+      }}
+    >
+      {/* 電池：左邊平底是插線的地方，右邊凸起是電池頭 */}
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "40%",
+          transform: "translate(-50%, -50%)",
+        }}
+      >
+        <svg
+          ref={bat}
+          width="120"
+          height="60"
+          viewBox="0 0 96 48"
+          aria-hidden="true"
+          style={{ display: "block" }}
+        >
+          <rect
+            x="2"
+            y="4"
+            width="84"
+            height="40"
+            rx="10"
+            fill="none"
+            stroke={color}
+            strokeWidth="4"
+          />
+          <rect x="88" y="16" width="6" height="16" rx="3" fill={color} />
+          {charging && (
+            <rect
+              x="8"
+              y="10"
+              width={Math.max(4, Math.min(1, level / wake) * 72)}
+              height="28"
+              rx="5"
+              fill="#34c759"
+            />
+          )}
+        </svg>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "calc(40% + 56px)",
+          transform: "translateX(-50%)",
+          fontSize: 17,
+          lineHeight: 1.6,
+          textAlign: "center",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {charging ? (
+          `充電中 ${level}%`
+        ) : (
+          <>
+            電量已耗盡
+            <br />
+            把充電線插到電池左邊
+          </>
+        )}
+      </div>
+
+      {/* 充電線 */}
+      <svg
+        viewBox={`0 0 ${size.w} ${size.h}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          pointerEvents: "none",
+        }}
+      >
+        <path d={cable} fill="none" stroke="#4a4a4f" strokeWidth="9" strokeLinecap="round" />
+        <path d={cable} fill="none" stroke="#7b7b82" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+
+      {/* 插頭（可以拖曳）*/}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="把充電線插到電池左邊（拖曳，或按 Enter 直接插上）"
+        onPointerDown={startDrag}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !charging && !flying) {
+            e.preventDefault();
+            plugIn(pos ?? rest);
+          }
+        }}
+        style={{
+          position: "absolute",
+          left: tip.x - PLUG_W,
+          top: tip.y - PLUG_H / 2,
+          width: PLUG_W,
+          height: PLUG_H,
+          touchAction: "none",
+          cursor: charging ? "default" : "grab",
+          outline: "none",
+        }}
+      >
+        <svg width={PLUG_W} height={PLUG_H} viewBox="0 0 70 34" aria-hidden="true">
+          <rect x="0" y="0" width="52" height="34" rx="9" fill="#e4e4e8" />
+          <rect x="0" y="0" width="52" height="34" rx="9" fill="none" stroke="#a9a9b0" strokeWidth="1.5" />
+          <rect x="52" y="9" width="18" height="16" rx="2" fill="#9a9aa2" />
+          <rect x="57" y="14" width="3" height="6" rx="1" fill="#2a2a2e" />
+          <rect x="63" y="14" width="3" height="6" rx="1" fill="#2a2a2e" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 type PhoneProps = Omit<Parameters<typeof PhoneRuntime>[0], "deviceLayout">;
 export function Phone(props: PhoneProps) {
   const deviceLayout = useDeviceLayout(props.work, props.creator);
@@ -241,7 +571,11 @@ function PhoneRuntime({
   const gestureConsumed = useRef(false);
   const [pinError, setPinError] = useState("");
   const [folder, setFolder] = useState("");
-  const [panel, setPanel] = useState("");
+    const [panel, setPanel] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
+  useEffect(() => {
+    setConfirmClear(false);
+  }, [panel]);
   const [own, setOwn] = useState(() => initialRuntime(work));
   const [ready, setReady] = useState(creator || !!external);
   const [loadError, setLoadError] = useState("");
@@ -446,27 +780,50 @@ const displayDate = creator ? work.phone.date : realDate;
 
 /*電量消耗模擬*/
 
+const FAST_CHARGE_MS = 600; // 沒電黑屏時的充電速度：每 0.6 秒 +1%（0→10% 約 6 秒）
+const WAKE_LEVEL = 10; // 黑屏時充到幾 % 才開機
+
 const [battery, setBattery] = useState(work.phone.battery);
 const [charging, setCharging] = useState(false);
+const [dead, setDead] = useState(false); // true = 沒電，黑屏中
 
 useEffect(() => {
-  if (creator) return; // 
+  if (creator) return undefined; //
   const timer = setInterval(
     () =>
       setBattery((v) =>
-        charging ? Math.min(100, v + 1) : Math.max(1, v - 1),
+        charging ? Math.min(100, v + 1) : Math.max(0, v - 1),
       ),
-    charging ? 20000 : 45000, // 充電時每 20秒 +1%，放電時每 45 秒 -1%
+    // 黑屏充電：很快；一般充電每 20 秒 +1%；放電每 45 秒 -1%
+    dead && charging ? FAST_CHARGE_MS : charging ? 20000 : 45000,
   );
 
-  return () => clearInterval(timer); // 
-}, [charging, creator]);
+  return () => clearInterval(timer); //
+}, [charging, creator, dead]);
 const level = creator ? work.phone.battery : battery;
 useEffect(() => {
   if (level >= 100 && charging) {
     setCharging(false); // 當電量達到 100% 且正在充電時，自動關閉充電狀態
   }
 }, [level, charging]); // 只要電量或充電狀態改變，就會觸發檢查
+// 從「沒充電」變成「充電中」的那一刻，播一次音效
+const chargeWas = useRef(false);
+useEffect(() => {
+  if (!creator && charging && !chargeWas.current) playChargeSound();
+  chargeWas.current = charging;
+}, [charging, creator]);
+
+// 電量到 0：黑屏；充到 WAKE_LEVEL：開機，回到鎖定畫面
+useEffect(() => {
+  if (creator) return;
+  if (level <= 0 && !dead) {
+    setDead(true);
+    setCharging(false);
+  } else if (dead && level >= WAKE_LEVEL) {
+    setDead(false);
+    setLocked(true);
+  }
+}, [level, dead, creator]);
 const lowWarned = useRef(false);
 useEffect(() => {
   if (creator) return;
@@ -501,7 +858,10 @@ useEffect(() => {
         (_, i) => i !== index,
       ),
     });
-  if (!ready) return <div className="phone-loading">正在恢復進度…</div>;
+    const clearLine = () => {
+    lineNotices.forEach((n) => dismissLineNotice(n.id));
+    setConfirmClear(false);
+  };
   return (
     <div
       ref={shell}
@@ -555,7 +915,7 @@ useEffect(() => {
                 setPanel("");
               } else if (locked) {
                 beginUnlock();
-              } else if (g.zone === "bottom" && Date.now() - g.time > 450) {
+              } else if (g.zone === "bottom") {
                 captureApp();
                 setPanel("switcher");
               } else {
@@ -586,10 +946,10 @@ useEffect(() => {
               className="status-time"
               aria-label="通知中心"
             >
-              {displayTime}
-              <StatusGlyph kind="silent" />
-            </button>
-            <div
+{displayTime}
+<span style={{ width: 16 }} />
+</button>
+<div
 className={
     "dynamic-island" +
     (callInfo.active ? " isl-calling" : "") +
@@ -727,7 +1087,31 @@ onClick={(e) => {
       ⚡
     </i>
   )}
-{level === 46 && !charging && (
+  {level === 18 && !charging && (
+    <i
+      style={{
+        fontSize: 9,
+        fontStyle: "normal",
+        marginLeft: 1,
+        verticalAlign: "1px",
+      }}
+    >
+      🐰
+    </i>
+  )}
+  {level === 22 && !charging && (
+    <i
+      style={{
+        fontSize: 9,
+        fontStyle: "normal",
+        marginLeft: 1,
+        verticalAlign: "1px",
+      }}
+    >
+      🐱
+    </i>
+  )}
+  {level === 46 && !charging && (
     <i
       style={{
         fontSize: 9,
@@ -783,7 +1167,14 @@ onClick={(e) => {
                   ]}
                   creator={creator}
                   state={s}
-                  onRead={(id) => event("read", id)}
+                  onRead={(id) => {
+                    if (id === "ig-chat") {
+                      setBanner("以 Buddies 視角自由對話，觸發彩蛋");
+                      setTimeout(() => setBanner(""), 6000);
+                      return;
+                    }
+                    event("read", id);
+                  }}
                   onEdit={(item) => onEdit?.(app, item)}
                   onAdd={() => onAdd?.(app)}
                   onBack={() => setApp("")}
@@ -824,6 +1215,8 @@ onClick={(e) => {
                 onFolder={setFolder}
                 search={() => setPanel("search")}
                 time={displayTime}
+                battery={level}
+                charging={charging}
                 icon={(a, small) => (
                   <AppIcon
                     key={a.id}
@@ -849,6 +1242,14 @@ onClick={(e) => {
               />
             )}
           </AnimatePresence>
+          {dead && (
+            <DeadScreen
+              level={level}
+              charging={charging}
+              wake={WAKE_LEVEL}
+              onPlug={() => setCharging(true)}
+            />
+          )}
           {folder && (
             <div className="folder-overlay" onClick={() => setFolder("")}>
               <h2>{folder}</h2>
@@ -901,11 +1302,28 @@ onClick={(e) => {
                     <>
                       <div className="nc-group">
                         <span>LINE</span>
-                        <small>{lineNotices.length} 條通知</small>
+                                                <small>{lineNotices.length} 條通知</small>
+                        {confirmClear ? (
+                          <button className="nc-clear on" onClick={clearLine}>
+                            清除全部
+                          </button>
+                        ) : (
+                          <button
+                            className="nc-clear"
+                            aria-label="清除 LINE 通知"
+                            onClick={() => setConfirmClear(true)}
+                          >
+                            <CloseIcon size={14} />
+                          </button>
+                        )}
                       </div>
                       <div className="nc-list">
                         {[...lineNotices].reverse().map((n) => (
-                          <div key={n.id} className="nc-card">
+                          <div
+                            key={n.id}
+                            className="nc-card"
+                            {...swipeProps(() => dismissLineNotice(n.id))}
+                          >
                             <button
                               className="nc-card-main"
                               onClick={() => {
@@ -934,21 +1352,19 @@ onClick={(e) => {
                       </div>
                     </>
                   )}
-                  {work.phone.notifications && s.notifications.length ? (
-                    <SystemNotifications
-                      notices={s.notifications}
-                      apps={work.apps}
-                      onOpen={() => {
-                        setPanel("");
-                        if (locked) beginUnlock();
-                        else if (installedApps.some((a) => a.id === "messages"))
-                          open("messages");
-                      }}
-                      onDismiss={dismissNotice}
-                    />
-                  ) : lineNotices.length === 0 ? (
-                    <p>沒有新通知</p>
-                  ) : null}
+{work.phone.notifications && s.notifications.length > 0 && (
+  <SystemNotifications
+    notices={s.notifications}
+    apps={work.apps}
+    onOpen={() => {
+      setPanel("");
+      if (locked) beginUnlock();
+      else if (installedApps.some((a) => a.id === "messages"))
+        open("messages");
+    }}
+    onDismiss={dismissNotice}
+  />
+)}
                 </>
               ) : panel === "search" ? (
                 <>
@@ -1131,7 +1547,44 @@ onClick={(e) => {
           )}
           {panel === "switcher" && (
             <div className="device-switcher">
-              <div className="switcher-cards">
+              <div
+  className="switcher-cards"
+  onWheel={(e) => {
+    e.currentTarget.scrollLeft += (e.deltaX || e.deltaY) / deviceScale;
+  }}
+  onPointerDown={(e) => {
+    const el = e.currentTarget;
+    const x0 = e.clientX;
+    const left0 = el.scrollLeft;
+    let moved = false;
+    const move = (ev: PointerEvent) => {
+      const d = ev.clientX - x0;
+      if (Math.abs(d) > 6 && !moved) {
+        moved = true;
+        el.style.scrollSnapType = "none";
+      }
+      if (moved) el.scrollLeft = left0 - d / deviceScale;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      el.style.scrollSnapType = "";
+      if (moved) {
+        // 拖完放開時，不要誤觸「打開 App」
+        const stop = (ev: Event) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+        };
+        el.addEventListener("click", stop, true);
+        setTimeout(() => el.removeEventListener("click", stop, true), 50);
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }}
+>
                 {recent
                   .filter(
                     (id) =>
