@@ -1,6 +1,6 @@
 /* ======================================================================
    skins.css 目錄（用編輯器搜尋「NN｜」即可跳到該段）
-   00｜共用基礎元件與通用樣式
+   00｜共用基礎元件與通用樣式（含通知中心）
    01｜iOS 系統 App（電話、聯絡人、照片、相機、Safari、備忘錄、行事曆、
        郵件、時鐘、提醒事項、檔案、音樂、地圖、天氣、錢包、健康、尋找）
    02｜通訊 App（聊天共用、QQ、Telegram、Discord、LINE、Messenger）
@@ -15,6 +15,7 @@
    11｜音樂 App 鎖定畫面
    12｜iOS 天氣 App 補充
    13｜Instagram
+   14｜桌面小工具與多工畫面
    ── 分散在多段的 App（改樣式時這幾段都要看）──
    電話／聯絡人：01段、13段
    Apple Music：01段、08段、09段、10段、11段
@@ -25,6 +26,7 @@
    淘寶：06段、07段
    外送：06段、07段
    注意：後面的段落會覆蓋前面的同名規則，段落順序請勿調換。
+   新加的樣式請放進對應 App 的段落，或放在檔案最後面。
    ====================================================================== */
 
 /* ======================================================================
@@ -231,7 +233,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 /* ===== 通知中心：清除通知 ===== */
 .nc-group:has(.nc-clear) {
   display: flex;
@@ -1479,7 +1480,6 @@
 .phone-screen:has(.native-camera) .home-indicator::after {
   background: #fff !important;
 }
-
 /* ===== 相簿：全螢幕預覽 ===== */
 /* 讓預覽只蓋住手機螢幕，不會蓋到整個瀏覽器視窗 */
 .native-photos {
@@ -2322,7 +2322,6 @@
   font-size: 15px !important;
   padding: 6px 0;
 }
-
 .month-title .today-btn {
   display: inline-flex;
   align-items: center;
@@ -2628,7 +2627,7 @@
 .mail-footer {
   border-color: #ddd;
   color: #999;
-  }
+}
 /* ===== 日曆：週末顏色、左右滑動 ===== */
 .native-calendar .calendar-grid {
   touch-action: pan-y;
@@ -2641,7 +2640,6 @@
 .native-calendar .calendar-grid button.sat:not(.today):not(.selected) {
   color: #0a84ff !important;
 }
-
 /* ===== 純白背景 + 半透明圓角卡片｜時鐘（.ckx） ===== */
 .ckx.clock-ui {
   position: relative;
@@ -7790,11 +7788,9 @@
 .am-np-info strong {
   font-size: 20px;
   font-weight: 600;
-  color: #111;
 }
 .am-np-info span {
   font-size: 17px;
-  color: #8e8e93;
 }
 /* ===== 進度條優化版 ===== */
 .am-np-seek {
@@ -7816,7 +7812,6 @@
 .am-np-seek::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient( to right, #6b6b70 var(--pct, 0%), rgba(120, 120, 128, 0.3) var(--pct, 0%) );
 }
 /* Chrome / Safari 的圓點 */
 .am-np-seek::-webkit-slider-thumb {
@@ -7825,21 +7820,17 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #6b6b70;
   margin-top: -4px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 /* Firefox 的軌道 */
 .am-np-seek::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: rgba(120, 120, 128, 0.3);
 }
 /* Firefox 的已播放進度 (原生支援) */
 .am-np-seek::-moz-range-progress {
   height: 4px;
   border-radius: 2px;
-  background: #6b6b70;
 }
 /* Firefox 的圓點 */
 .am-np-seek::-moz-range-thumb {
@@ -7847,7 +7838,6 @@
   height: 12px;
   border: 0;
   border-radius: 50%;
-  background: #6b6b70;
 }
 .am-np-time {
   width: 100%;
@@ -7855,7 +7845,6 @@
   justify-content: space-between;
   margin-top: 6px;
   font-size: 11px;
-  color: #8e8e93;
 }
 .am-np-ctl {
   width: 100%;
@@ -7899,28 +7888,20 @@
   transform: scale(0.9);
 }
 /* ===== Apple Music 全螢幕播放頁：文字與進度條變黑 ===== */
-
 /* 1. 歌名與歌手強制深灰 */
 .am-np-info strong,
 .am-np-info span {
   color: #333 !important;
 }
-
 /* 2. 進度條軌道：已播放深灰、未播放半透明灰 */
 .am-np-seek::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    to right,
-    #333 var(--pct, 0%),
-    rgba(0, 0, 0, 0.15) var(--pct, 0%)
-  ) !important;
+  background: linear-gradient( to right, #333 var(--pct, 0%), rgba(0, 0, 0, 0.15) var(--pct, 0%) ) !important;
 }
-
 /* 3. Chrome / Safari 的圓點改深灰 */
 .am-np-seek::-webkit-slider-thumb {
   background: #333 !important;
   box-shadow: none !important;
 }
-
 /* 4. Firefox 的軌道與進度改深灰 */
 .am-np-seek::-moz-range-track {
   background: rgba(0, 0, 0, 0.15) !important;
@@ -7931,7 +7912,6 @@
 .am-np-seek::-moz-range-thumb {
   background: #333 !important;
 }
-
 /* 5. 時間文字（0:02 / 3:14）改成中灰 */
 .am-np-time {
   color: rgba(0, 0, 0, 0.45) !important;
@@ -8756,7 +8736,6 @@
   background: #efefef;
   color: #8e8e8e;
 }
-
 .igx-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -9599,7 +9578,10 @@
   color: #8e8e93;
   font-size: 15px;
 }
-
+/* ======================================================================
+   14｜桌面小工具與多工畫面
+   主畫面 Widget、App 切換器
+   ====================================================================== */
 /* ===== 桌面小工具：版面整理（仿 iPhone） ===== */
 .widget-face {
   padding: 14px 16px !important;
@@ -9620,7 +9602,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 /* 日曆 */
 .widget-calendar .widget-red {
   font-size: 13px !important;
@@ -9646,7 +9627,6 @@
 .widget-calendar .widget-empty {
   color: #8e8e93 !important;
 }
-
 /* 天氣：城市和溫度在上，圖示與天氣狀況沉到底部 */
 .widget-weather small:first-child {
   font-size: 15px !important;
@@ -9662,7 +9642,6 @@
   font-size: 12px !important;
   font-weight: 600;
 }
-
 /* 時鐘：置中 */
 .widget-clock {
   align-items: center !important;
