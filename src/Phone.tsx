@@ -19,6 +19,7 @@ import {
   usePendingThread,
 } from "./lineNotify";
 import { useCallInfo, fmtCall } from "./phoneCall";
+import { playWrongBuzz } from "./lockSound";
 import "./ios/details.css";
 import {
   SystemNotifications,
@@ -570,6 +571,11 @@ function PhoneRuntime({
   );
   const gestureConsumed = useRef(false);
   const [pinError, setPinError] = useState("");
+  // 輸錯太多次的懲罰：想改次數或時間，改這兩個數字
+  const MAX_TRIES = 5; // 連續輸錯幾次就停用
+  const LOCK_SECONDS = 46; // 停用多久（秒）
+  const [fails, setFails] = useState(0);
+  const [disabledUntil, setDisabledUntil] = useState(0);
   const [folder, setFolder] = useState("");
     const [panel, setPanel] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -674,7 +680,8 @@ function PhoneRuntime({
     for (const id of appSnapshots.current.keys())
       if (!recent.includes(id) && id !== app) appSnapshots.current.delete(id);
   };
-  const open = (id: string) => {
+    const open = (id: string) => {
+    if (dead) return; // 沒電黑屏時，什麼 App 都打不開
     if (DECOR_APPS.includes(id)) return;
     if (!work.apps.some((a) => a.id === id && a.installed)) return;
     setApp(id);
@@ -699,12 +706,23 @@ function PhoneRuntime({
   };
   const apps = installedApps.filter((a) => a.visible);
   const unlock = (pin = "") => {
+    if (Date.now() < disabledUntil) return; // 停用中，什麼都不處理
     if (!work.phone.passcode || pin === work.phone.passcode) {
+      setFails(0);
       setLocked(false);
       setPinOpen(false);
       event("password", pin);
     } else {
-      setPinError("密碼不正確");
+      playWrongBuzz();
+      const n = fails + 1;
+      if (n >= MAX_TRIES) {
+        setFails(0);
+        setPinError("");
+        setDisabledUntil(Date.now() + LOCK_SECONDS * 1000);
+      } else {
+        setFails(n);
+        setPinError(`密碼不正確，還可以嘗試 ${MAX_TRIES - n} 次`);
+      }
       setPinOpen(true);
     }
   };
@@ -816,9 +834,16 @@ useEffect(() => {
 // 電量到 0：黑屏；充到 WAKE_LEVEL：開機，回到鎖定畫面
 useEffect(() => {
   if (creator) return;
-  if (level <= 0 && !dead) {
+ if (level <= 0 && !dead) {
     setDead(true);
     setCharging(false);
+    // 沒電：App 全部關閉、音樂停止、面板收起
+    setApp("");
+    setFolder("");
+    setPanel("");
+    setKeyboard(false);
+    setRecent([]);
+    stopPlayer();
   } else if (dead && level >= WAKE_LEVEL) {
     setDead(false);
     setLocked(true);
@@ -1142,6 +1167,7 @@ onClick={(e) => {
                 setPinOpen={setPinOpen}
                 error={pinError}
                 onUnlock={unlock}
+                disabledUntil={disabledUntil}
                 onLight={() => setPanel("light")}
                 onCamera={() => {
                   setQuickCamera(true);

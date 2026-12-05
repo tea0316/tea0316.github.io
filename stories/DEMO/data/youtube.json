@@ -16,5 +16,9 @@
   {"id":"yt-15","title":"櫻坂46『I want tomorrow to come』","body":"","sender":"櫻坂46 OFFICIAL YouTube CHANNEL","kind":"image","media":"/yt/15.jpg","meta":{"categories":"音樂","duration":"4:39","views":"719萬","youtubeId":"07JLD3d1-W0","avatar":"/yt/channel2.jpg"}},
   {"id":"yt-16","title":"櫻坂46『僕は僕を好きになれない』","body":"","sender":"櫻坂46 OFFICIAL YouTube CHANNEL","kind":"image","media":"/yt/16.jpg","meta":{"categories":"音樂","duration":"5:19","views":"208萬","youtubeId":"Ktu_LGjGd7A","avatar":"/yt/channel2.jpg"}},
   {"id":"yt-shorts-1","title":"櫻坂46『静寂の暴力』Music Video Short Ver.","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/1.mp4","folder":"Shorts","meta":{}},
-  {"id":"yt-shorts-2","title":"9th Single「#自業自得」Music Video Solo clip〜山下瞳月 Ver..","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/2.mp4","folder":"Shorts","meta":{}}
+  {"id":"yt-shorts-2","title":"9th Single「#自業自得」Music Video Solo clip〜山下瞳月 Ver.","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/2.mp4","folder":"Shorts","meta":{}},
+  {"id":"yt-shorts-3","title":"櫻坂46 ショートクリップ #3“I want tomorrow to come ソロクリップ 3C verse Shizuki Yamashita.”","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/3.mp4","folder":"Shorts","meta":{}},
+  {"id":"yt-shorts-4","title":"櫻坂46 ショートクリップ #3 “Unhappy birthday構文ソロクリップ Yu Murai.”","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/4.mp4","folder":"Shorts","meta":{}},
+  {"id":"yt-shorts-5","title":"#愛MUSTBE_SPOTLIGHT 村井優 Ver.","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/5.mp4","folder":"Shorts","meta":{}},
+  {"id":"yt-shorts-6","title":"#愛MUSTBE_SPOTLIGHT 山下瞳月 Ver.","body":"","sender":"櫻坂チャンネル","kind":"video","media":"/yt/6.mp4","folder":"Shorts","meta":{}}
 ]

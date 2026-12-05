@@ -127,6 +127,15 @@ export function playerSeek(t: number) {
   audio.currentTime = t;
   set({ pos: t });
 }
+export function playerTime() {
+  return audio ? audio.currentTime : 0;
+}
+export function playerSetQueue(list: Item[]) {
+  if (!state.item) return;
+  set({
+    queue: list.filter((q) => q.kind === "audio" && safeMedia(q.media)),
+  });
+}
 export function playerMute() {
   if (audio) audio.muted = !audio.muted;
 }
@@ -144,6 +153,11 @@ function step(d: number) {
     do {
       n = Math.floor(Math.random() * queue.length);
     } while (n === i);
+  }
+  try {
+    localStorage.removeItem(posKey(queue[n].id)); // 換歌一律從頭播
+  } catch {
+    // 忽略
   }
   playTrack(queue[n], queue);
 }

@@ -1,0 +1,1681 @@
+/* Apple Music 播放特效樣式（煙火、雪花）
+   新增特效：在 amEffects.tsx 加元件，樣式寫在這個檔案 */
+
+/* ===== 特效｜煙火動畫 ===== */
+.fireworks-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+/* 升空的光：爆點在元素頂端，尾巴往下拖 */
+.firework {
+  position: absolute;
+  width: 3px;
+  height: 0;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: linear-gradient(to top, transparent, currentColor);
+  filter: drop-shadow(0 0 6px currentColor);
+  mix-blend-mode: screen;
+  animation: fw-rise 2.6s cubic-bezier(0.25, 0.6, 0.35, 1) infinite backwards;
+}
+/* 爆開的兩層粒子，圓心對準元素頂端 */
+.firework::before,
+.firework::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: fw-burst 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  animation-delay: inherit;
+}
+/* 內圈：16 顆，較亮 */
+.firework::before {
+  box-shadow: 58px 0px 2px 1px currentColor, 54px 22px 2px 1px currentColor, 41px 41px 2px 1px currentColor, 22px 54px 2px 1px currentColor, 0px 58px 2px 1px currentColor, -22px 54px 2px 1px currentColor, -41px 41px 2px 1px currentColor, -54px 22px 2px 1px currentColor, -58px 0px 2px 1px currentColor, -54px -22px 2px 1px currentColor, -41px -41px 2px 1px currentColor, -22px -54px 2px 1px currentColor, 0px -58px 2px 1px currentColor, 22px -54px 2px 1px currentColor, 41px -41px 2px 1px currentColor, 54px -22px 2px 1px currentColor;
+}
+/* 外圈：12 顆，較小，晚一點點開 */
+.firework::after {
+  box-shadow: 89px 24px 1px 0 currentColor, 65px 65px 1px 0 currentColor, 24px 89px 1px 0 currentColor, -24px 89px 1px 0 currentColor, -65px 65px 1px 0 currentColor, -89px 24px 1px 0 currentColor, -89px -24px 1px 0 currentColor, -65px -65px 1px 0 currentColor, -24px -89px 1px 0 currentColor, 24px -89px 1px 0 currentColor, 65px -65px 1px 0 currentColor, 89px -24px 1px 0 currentColor;
+  animation-name: fw-burst-outer;
+}
+/* 位置、顏色、時間錯開（已將畫面空間均勻散布） */
+.firework-6 {
+  top: 15%;
+  left: 75%;
+  color: #f19db5;
+  animation-delay: 2.17s;
+}
+/* 粉紅（最右高空） */
+.firework-4 {
+  top: 20%;
+  left: 25%;
+  color: #FFFFFF;
+  animation-delay: 1.55s;
+}
+/* 白色（左側高空） */
+.firework-5 {
+  top: 25%;
+  left: 55%;
+  color: #06B411;
+  animation-delay: 1.73s;
+}
+/* 深綠（中高空） */
+.firework-1 {
+  top: 30%;
+  left: 40%;
+  color: #FEF100;
+  animation-delay: 0.43s;
+}
+/* 黃 （中空） */
+.firework-2 {
+  top: 35%;
+  left: 85%;
+  color: #019E0D;
+  animation-delay: 0.87s;
+}
+/* 綠 （右側中空） */
+.firework-3 {
+  top: 40%;
+  left: 18%;
+  color: #0063AD;
+  animation-delay: 1.3s;
+}
+/* 藍 （左側中低空） */
+.firework-0 {
+  top: 45%;
+  left: 60%;
+  color: #FC9A01;
+  animation-delay: 0s;
+}
+/* 橘 （中低空） */
+/* 升空：從下方飛上來，到頂點消失 */
+@keyframes fw-rise {
+  0%   { transform: translateY(120px); height: 0; }
+  8%   { height: 34px; }
+  30%  { transform: translateY(0); height: 34px; }
+  34%  { transform: translateY(0); height: 0; }
+  100% { transform: translateY(0); height: 0; }
+}
+/* 內圈：瞬間炸開，再下墜淡出 */
+@keyframes fw-burst {
+  0%, 30% { transform: scale(0); opacity: 0; }
+  31%     { transform: scale(0.1); opacity: 1; }
+  42%     { transform: scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100%    { transform: translateY(34px) scale(1.05); opacity: 0; }
+}
+/* 外圈：慢一拍炸開 */
+@keyframes fw-burst-outer {
+  0%, 33% { transform: scale(0); opacity: 0; }
+  34%     { transform: scale(0.1); opacity: 1; }
+  47%     { transform: scale(1); opacity: 0.95; animation-timing-function: ease-in; }
+  100%    { transform: translateY(42px) scale(1.08); opacity: 0; }
+}
+
+/* ===== 特效｜雪花飄落 ===== */
+.snow-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+.snow-container i {
+  position: absolute;
+  top: -3%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(110, 160, 230, 0.9);
+  /* 第一個：往下掉；第二個：左右搖擺 */
+  animation:
+    snow-fall 10s linear infinite,
+    snow-sway 4s ease-in-out infinite alternate;
+}
+@keyframes snow-fall {
+  from { top: -3%; }
+  to { top: 103%; }
+}
+@keyframes snow-sway {
+  from { translate: -14px 0; }
+  to { translate: 14px 0; }
+}
+
+/* ===== 特效｜蝴蝶飛舞（發光剪影） ===== */
+.bf-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+.bf {
+  position: absolute;
+  will-change: transform;
+  /* 發光：用自己的顏色往外暈開 */
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px currentColor);
+}
+.bf-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: bf-flap var(--flap, 0.6s) ease-in-out infinite alternate;
+}
+.bf-wing path {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+}
+/* 拍翅膀：左右翅膀往身體收合 */
+@keyframes bf-flap {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0.5); }
+}
+
+/* ===== 特效｜流れ弾：中彈裂痕 ===== */
+.bc-container,
+.bs-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+.bc {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  overflow: visible;
+  /* --hit：連動版用，等子彈飛到才出現 */
+  animation: bc-life 3.7s ease-out var(--hit, 0s) both;
+}
+.bc path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bc .bc-facet {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: none;
+}
+.bc-dark {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 3.4;
+}
+.bc-dark.thin {
+  stroke-width: 2.2;
+}
+.bc-white {
+  stroke: #fff;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+}
+.bc-white.thin {
+  stroke-width: 0.8;
+}
+.bc-hole {
+  fill: #0b0b0b;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+/* 命中瞬間的衝擊波 */
+.bc-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bc-ring 0.5s ease-out var(--hit, 0s) both;
+}
+/* 瞬間出現 → 停留 → 慢慢淡出 */
+@keyframes bc-life {
+  0%   { opacity: 0; scale: 0.7; }
+  3%   { opacity: 1; scale: 1.06; }
+  7%   { scale: 1; }
+  65%  { opacity: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@keyframes bc-ring {
+  from { transform: scale(0.6); opacity: 1; }
+  to   { transform: scale(7); opacity: 0; }
+}
+
+/* ===== 特效｜流れ弾：流彈 ===== */
+.bs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 4px;
+  border-radius: 4px;
+  /* 尾巴透明、越往前越紅，彈頭最亮 */
+  background: linear-gradient(to right, transparent, rgba(255, 40, 60, 0.95) 70%, #fff 100%);
+  box-shadow: 0 0 9px #ff2a45, 0 0 20px rgba(255, 40, 60, 0.75);
+  animation: bs-fly 0.8s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+}
+@keyframes bs-fly {
+  0%   { translate: var(--sx) var(--sy); opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { translate: var(--ex) var(--ey); opacity: 0; }
+}
+/* 連動版：飛到命中點就消失（動畫結束後回到 opacity: 0） */
+.bs.hit {
+  opacity: 0;
+  animation: bs-hit 0.45s ease-in backwards;
+}
+@keyframes bs-hit {
+  0%   { translate: var(--sx) var(--sy); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { translate: var(--ex) var(--ey); opacity: 1; }
+}
+/* 命中閃光 */
+.bs-flash {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.85) 18%, rgba(255, 40, 60, 0.5) 42%, transparent 70%);
+  opacity: 0;
+  animation: bs-flash 0.45s ease-out both;
+}
+@keyframes bs-flash {
+  0%   { opacity: 0; scale: 0.3; }
+  15%  { opacity: 1; scale: 0.9; }
+  100% { opacity: 0; scale: 1.7; }
+}
+
+/* ===== 特效｜流れ弾：命中時整個播放頁抖一下 ===== */
+.am-np.am-shake > :not(span) {
+  animation: am-shake-k 0.36s linear;
+}
+@keyframes am-shake-k {
+  0%, 100% { translate: 0 0; }
+  15% { translate: -5px 3px; }
+  30% { translate: 4px -3px; }
+  45% { translate: -3px -2px; }
+  60% { translate: 3px 2px; }
+  80% { translate: -1px 1px; }
+}
+
+/* ===== 特效｜紅色暗角（像心跳一樣脈動） ===== */
+/* 暗角鋪在整個手機畫面上（含狀態列、Home 條），所以上中下顏色一致 */
+.phone-screen.am-vg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 79;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    rgba(210, 20, 50, 0.3) 78%,
+    rgba(170, 0, 30, 0.55) 100%
+  );
+  animation: vg-beat 1.6s ease-in-out infinite;
+}
+/* 狀態列、Home 條改成透明，底色跟播放頁同一個顏色 */
+.phone-screen.am-vg:has(.native-music):has(.am-np) .status-bar,
+.phone-screen.am-vg:has(.native-music):has(.am-np) .home-indicator {
+  background: transparent !important;
+}
+.phone-screen.am-vg:has(.native-music):has(.am-np) .app-screen {
+  background: color-mix(in srgb, var(--am-color, #ffffff) 26%, #ffffff) !important;
+}
+@keyframes vg-beat {
+  0%, 100% { opacity: 0.55; }
+  12% { opacity: 1; }
+  22% { opacity: 0.6; }
+  34% { opacity: 0.95; }
+  50% { opacity: 0.55; }
+}
+
+/* ===== 特效｜跟著節拍（bulletbeat） ===== */
+/* 每一拍：暗角亮一下再退回（a、b 兩組內容一樣，輪流使用才會每拍重新播放） */
+.phone-screen.am-vg.beat-a::after {
+  animation: vg-pulse-a 0.43s ease-out both;
+}
+.phone-screen.am-vg.beat-b::after {
+  animation: vg-pulse-b 0.43s ease-out both;
+}
+@keyframes vg-pulse-a {
+  from { opacity: 1; }
+  to   { opacity: 0.5; }
+}
+@keyframes vg-pulse-b {
+  from { opacity: 1; }
+  to   { opacity: 0.5; }
+}
+/* 靜音段落：暗角慢慢淡掉 */
+.phone-screen.am-vg.am-quiet::after {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+/* 音樂重新進來：全畫面閃光 */
+.drop-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0%, rgba(255, 40, 60, 0.6) 55%, transparent 85%);
+  animation: drop-flash 0.9s ease-out both;
+}
+@keyframes drop-flash {
+  0%   { opacity: 0; }
+  8%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 強烈震動 */
+.am-np.am-shake-big > :not(span) {
+  animation: am-shake-big-k 0.6s linear;
+}
+@keyframes am-shake-big-k {
+  0%, 100% { translate: 0 0; }
+  10% { translate: -12px 7px; }
+  22% { translate: 10px -8px; }
+  34% { translate: -8px -5px; }
+  46% { translate: 7px 5px; }
+  60% { translate: -4px 3px; }
+  80% { translate: 2px -1px; }
+}
+
+/* ===== 特效｜桜月：櫻花瓣 ===== */
+.sk-container,
+.moon-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+/* 一直飄落的花瓣：第一個動畫往下掉，第二個動畫左右搖擺 */
+.sk {
+  position: absolute;
+  top: -8%;
+  animation:
+    sk-fall 14s linear infinite,
+    sk-sway 4s ease-in-out infinite alternate;
+}
+@keyframes sk-fall {
+  from { top: -8%; }
+  to { top: 106%; }
+}
+@keyframes sk-sway {
+  from { translate: calc(var(--amp, 30px) * -1) 0; }
+  to   { translate: var(--amp, 30px) 0; }
+}
+/* 花瓣本身：旋轉＋翻面（一下正面、一下側面） */
+.sk-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation:
+    sk-spin var(--spin, 6s) linear infinite,
+    sk-flip var(--flip, 2s) ease-in-out infinite alternate;
+}
+@keyframes sk-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes sk-flip {
+  from { scale: 1 1; }
+  to { scale: 0.6 1; }
+}
+/* 一陣風：花瓣從一側快速飛到另一側 */
+.sk-gust {
+  position: absolute;
+  opacity: 0;
+  animation: sk-gust 3s cubic-bezier(0.35, 0.1, 0.65, 0.9) both;
+}
+@keyframes sk-gust {
+  0%   { translate: 0 0; opacity: 0; }
+  10%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { translate: var(--dx) var(--dy); opacity: 0; }
+}
+
+/* ===== 特效｜桜月：月光 ===== */
+.moon-container {
+  z-index: 97;
+}
+.moon {
+  position: absolute;
+  left: 70%;
+  top: 7%;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fffdf0 0%, #fff1bf 55%, #f6dc94 100%);
+  box-shadow: 0 0 22px 6px rgba(255, 232, 160, 0.75), 0 0 70px 28px rgba(255, 220, 140, 0.4);
+  animation: moon-breathe 5s ease-in-out infinite;
+}
+.moon-halo {
+  position: absolute;
+  left: calc(70% - 70px);
+  top: calc(7% - 70px);
+  width: 202px;
+  height: 202px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.45) 0%, transparent 68%);
+  animation: moon-breathe 5s ease-in-out infinite;
+}
+@keyframes moon-breathe {
+  0%, 100% { opacity: 0.8; scale: 1; }
+  50% { opacity: 1; scale: 1.06; }
+}
+
+/* ===== 特效｜蠟燭（candle） ===== */
+.cd-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+/* 暖色光暈：鋪在整個手機畫面上（含狀態列），用變亮的方式疊上去，看起來像被火光照亮 */
+.cd-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 89;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at var(--cd-x, 50%) var(--cd-y, 38%),
+    rgba(255, 175, 85, calc(0.5 * var(--cd-i, 0))) 0,
+    rgba(255, 125, 40, calc(0.2 * var(--cd-i, 0))) calc(var(--cd-r, 0px) * 0.55),
+    rgba(255, 110, 30, 0) var(--cd-r, 0px)
+  );
+}
+/* 暫停：所有動畫凝住 */
+.cd-paused,
+.cd-paused * {
+  animation-play-state: paused !important;
+}
+
+/* 燈關掉：播放頁換成暗色，文字與按鈕改成燭光般的米色 */
+.phone-screen.am-cd .am-np {
+  background: #0a0705;
+}
+.phone-screen.am-cd .am-np-bg {
+  opacity: 0.16;
+}
+.phone-screen.am-cd:has(.native-music):has(.am-np) .status-bar,
+.phone-screen.am-cd:has(.native-music):has(.am-np) .home-indicator {
+  background: #0a0705 !important;
+  color: #eadcc6;
+}
+.phone-screen.am-cd:has(.native-music):has(.am-np) .app-screen {
+  background: #0a0705 !important;
+}
+.phone-screen.am-cd .am-np-grab,
+.phone-screen.am-cd .am-np-ctl {
+  color: #eadcc6;
+}
+.phone-screen.am-cd .am-np-info strong,
+.phone-screen.am-cd .am-np-info span {
+  color: #eadcc6 !important;
+}
+.phone-screen.am-cd .am-np-time {
+  color: rgba(234, 220, 198, 0.55) !important;
+}
+.phone-screen.am-cd .am-np-seek::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #eadcc6 var(--pct, 0%), rgba(234, 220, 198, 0.22) var(--pct, 0%)) !important;
+}
+.phone-screen.am-cd .am-np-seek::-webkit-slider-thumb {
+  background: #eadcc6 !important;
+}
+.phone-screen.am-cd .am-np-seek::-moz-range-track {
+  background: rgba(234, 220, 198, 0.22) !important;
+}
+.phone-screen.am-cd .am-np-seek::-moz-range-progress,
+.phone-screen.am-cd .am-np-seek::-moz-range-thumb {
+  background: #eadcc6 !important;
+}
+.phone-screen.am-cd .am-np-heart svg[fill="none"] {
+  stroke: #eadcc6;
+}
+/* 黑暗：整個手機畫面蓋一層，只有光源附近是亮的 */
+.phone-screen.am-cd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--cd-x, 50%) var(--cd-y, 38%),
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, calc(var(--cd-a, 0.97) * 0.3)) calc(var(--cd-r, 0px) * 0.45),
+    rgba(0, 0, 0, var(--cd-a, 0.97)) calc(var(--cd-r, 0px) * 1.15)
+  );
+}
+
+/* 掉落的彩帶與紙花：第一個動畫往下掉，第二個左右搖擺 */
+.cd-bit {
+  position: absolute;
+  top: -6%;
+  animation:
+    cd-fall 18s linear infinite,
+    sk-sway 5s ease-in-out infinite alternate;
+}
+.cd-bit i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.85;
+  animation:
+    cd-spin var(--spin, 5s) linear infinite,
+    cd-flip 1.7s ease-in-out infinite alternate;
+}
+@keyframes cd-fall {
+  from { top: -6%; }
+  to { top: 106%; }
+}
+@keyframes cd-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes cd-flip {
+  from { scale: 1 1; }
+  to { scale: 1 0.25; }
+}
+
+/* 浮上來的句子：整句慢慢上飄，字一個個消失 */
+.cd-text {
+  position: absolute;
+  white-space: pre;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #f1dfc2;
+  text-shadow: 0 0 8px rgba(255, 170, 80, 0.45);
+  opacity: 0;
+  animation: cd-rise 7.4s linear forwards;
+}
+.cd-text b {
+  font-weight: inherit;
+  animation: cd-vanish 1.1s ease-in var(--d, 4s) forwards;
+}
+@keyframes cd-rise {
+  0%   { opacity: 0; translate: 0 18px; }
+  18%  { opacity: 0.85; }
+  100% { opacity: 0.85; translate: 0 -34px; }
+}
+@keyframes cd-vanish {
+  to { opacity: 0; filter: blur(3px); translate: 0 -6px; }
+}
+/* 「Un」閃一下才出現（Happy → Unhappy） */
+.cd-text b.cd-un {
+  animation:
+    cd-glitch 1.6s steps(1, end) 1.4s both,
+    cd-vanish 1.1s ease-in var(--d, 4s) forwards;
+}
+@keyframes cd-glitch {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; translate: -2px 0; text-shadow: 2px 0 #ff2d55, -2px 0 #2de2ff; }
+  20%  { opacity: 0; }
+  30%  { opacity: 1; translate: 2px 0; text-shadow: -2px 0 #ff2d55, 2px 0 #2de2ff; }
+  45%  { opacity: 0; }
+  55%  { opacity: 1; translate: -1px 0; }
+  100% { opacity: 1; translate: 0 0; text-shadow: 0 0 6px rgba(255, 60, 80, 0.7); }
+}
+
+/* 吹熄後的白煙：鋪在整個手機畫面上、黑暗的上面，所以全暗時還看得到 */
+.cd-smoke-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 91;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cd-smoke {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.cd-smoke i {
+  position: absolute;
+  left: -9px;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 70%);
+  filter: blur(3px);
+  opacity: 0;
+  animation: cd-puff 3.4s ease-out calc(var(--i, 0) * 0.35s) both;
+}
+.cd-smoke.big i {
+  animation-duration: 5s;
+  animation-delay: calc(var(--i, 0) * 0.45s);
+}
+@keyframes cd-puff {
+  0%   { opacity: 0; translate: 0 0; scale: 0.6; }
+  15%  { opacity: 0.85; }
+  100% { opacity: 0; translate: var(--sw, 10px) -190px; scale: 3.4; }
+}
+
+/* ===== 特效｜明天（tomorrow） ===== */
+.phone-screen.am-tw {
+  --tw-ink: #f2f5ff;
+  --tw-ink-soft: rgba(242, 245, 255, 0.55);
+  --tw-ink-track: rgba(242, 245, 255, 0.25);
+}
+/* 天亮了：文字與按鈕改成深色 */
+.phone-screen.am-tw.am-tw-dark {
+  --tw-ink: #1c2440;
+  --tw-ink-soft: rgba(28, 36, 64, 0.55);
+  --tw-ink-track: rgba(28, 36, 64, 0.22);
+}
+/* 天空：播放頁、狀態列、Home 條都用同一組顏色，所以上中下連在一起 */
+.phone-screen.am-tw .am-np {
+  background: linear-gradient(to bottom, var(--tw-top, #050818), var(--tw-bot, #0a1030));
+}
+.phone-screen.am-tw .am-np-bg {
+  opacity: 0.1;
+}
+.phone-screen.am-tw:has(.native-music):has(.am-np) .status-bar {
+  background: var(--tw-top, #050818) !important;
+  color: var(--tw-ink);
+}
+.phone-screen.am-tw:has(.native-music):has(.am-np) .home-indicator {
+  background: var(--tw-bot, #0a1030) !important;
+}
+.phone-screen.am-tw:has(.native-music):has(.am-np) .app-screen {
+  background: var(--tw-bot, #0a1030) !important;
+}
+.phone-screen.am-tw .am-np-grab,
+.phone-screen.am-tw .am-np-ctl {
+  color: var(--tw-ink);
+  transition: color 0.9s;
+}
+.phone-screen.am-tw .am-np-info strong,
+.phone-screen.am-tw .am-np-info span {
+  color: var(--tw-ink) !important;
+  transition: color 0.9s;
+}
+.phone-screen.am-tw .am-np-time {
+  color: var(--tw-ink-soft) !important;
+}
+.phone-screen.am-tw .am-np-seek::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--tw-ink) var(--pct, 0%), var(--tw-ink-track) var(--pct, 0%)) !important;
+}
+.phone-screen.am-tw .am-np-seek::-webkit-slider-thumb {
+  background: var(--tw-ink) !important;
+}
+.phone-screen.am-tw .am-np-seek::-moz-range-track {
+  background: var(--tw-ink-track) !important;
+}
+.phone-screen.am-tw .am-np-seek::-moz-range-progress,
+.phone-screen.am-tw .am-np-seek::-moz-range-thumb {
+  background: var(--tw-ink) !important;
+}
+.phone-screen.am-tw .am-np-heart svg[fill="none"] {
+  stroke: var(--tw-ink);
+}
+/* 暫停：整個畫面稍微變暗 */
+.phone-screen.am-tw.tw-paused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgba(0, 0, 14, 0.24);
+}
+
+/* 星星：放在封面後面 */
+.tw-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--tw-stars, 1);
+}
+.tw-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(200, 220, 255, 0.9);
+  animation: tw-twinkle 7s ease-in-out infinite;
+}
+@keyframes tw-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.tw-stars.zoom {
+  animation: tw-stars-zoom 1.8s cubic-bezier(0.5, 0, 0.9, 0.5) both;
+}
+@keyframes tw-stars-zoom {
+  from { scale: 1; }
+  to { scale: 3; }
+}
+
+.tw-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+/* 晨光：從底部慢慢升起（放在封面和文字後面，不會把字洗白） */
+.tw-sun {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 50%;
+  margin-left: -320px;
+  bottom: calc(-320px + var(--tw-sun, 0) * 250px);
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  opacity: var(--tw-sun, 0);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    rgba(255, 228, 165, 0.95) 0,
+    rgba(255, 172, 112, 0.55) 35%,
+    rgba(255, 150, 120, 0) 68%
+  );
+}
+/* 時鐘與日期（封面上方） */
+.tw-hud {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font: 600 14px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: var(--tw-ink);
+  transition: color 0.9s;
+}
+.tw-date {
+  opacity: 0.6;
+}
+/* 樂章編號：左上角淡淡浮現 */
+.tw-chap {
+  position: absolute;
+  left: 22px;
+  top: 36px;
+  font: italic 600 24px/1 Georgia, "Times New Roman", serif;
+  color: var(--tw-ink);
+  opacity: 0.5;
+  animation: tw-chap-in 1.6s ease-out both;
+}
+@keyframes tw-chap-in {
+  from { opacity: 0; translate: -8px 0; filter: blur(4px); }
+  to { opacity: 0.5; translate: 0 0; filter: blur(0); }
+}
+/* 換檔：閃光 + 星星變光線往外飛 */
+.tw-warp {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tw-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 38%, #fff 0, rgba(190, 215, 255, 0.85) 40%, rgba(120, 160, 255, 0) 80%);
+  animation: tw-flash 0.9s ease-out both;
+}
+@keyframes tw-flash {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.tw-streak {
+  position: absolute;
+  width: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+  transform-origin: 0 0;
+  transform: rotate(var(--a)) translateY(var(--d0));
+  opacity: 0;
+  animation: tw-fly var(--dur, 1.2s) cubic-bezier(0.5, 0, 0.9, 0.5) var(--delay, 0s) both;
+}
+@keyframes tw-fly {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(var(--d0)) scaleY(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(620px) scaleY(var(--len)); }
+}
+
+/* ===== 特效｜港區夜景（minato） ===== */
+.pk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 城市放在內容後面（z-index:-1），不會擋到按鈕和文字 */
+.pk-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px;
+  z-index: -1;
+  opacity: calc(1 - var(--pk-outro, 0) * 0.55);
+}
+.pk-bld {
+  position: absolute;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(8, 6, 22, 0.92), rgba(18, 12, 44, 0.7));
+  border-radius: 2px 2px 0 0;
+}
+.pk-win {
+  position: absolute;
+  width: 6px;
+  height: 7px;
+  background: #ffd98a;
+  box-shadow: 0 0 6px rgba(255, 200, 110, 0.8);
+  opacity: clamp(0, calc((var(--pk-dens, 0.4) - var(--h)) * 20), 0.9);
+  animation: pk-tw 5s ease-in-out var(--dl) infinite;
+}
+.pk-win.pk-two {
+  opacity: max(clamp(0, calc((var(--pk-dens, 0.4) - var(--h)) * 20), 0.9), calc(var(--pk-two, 0) * 1));
+}
+.pk-win.pk-two::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: radial-gradient(rgba(255, 170, 90, 0.7), transparent 70%);
+  opacity: var(--pk-two, 0);
+}
+@keyframes pk-tw {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(0.6);
+  }
+}
+/* 車燈光帶：只在副歌出現 */
+.pk-car {
+  position: absolute;
+  left: 0;
+  width: 70px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #fff 80%, #fff);
+  border-radius: 2px;
+  opacity: var(--pk-chorus, 0);
+  animation: pk-run var(--sp) linear var(--dl) infinite;
+}
+.pk-car.pk-red {
+  background: linear-gradient(to left, transparent, #ff3b5c 80%, #ff3b5c);
+  animation-direction: reverse;
+}
+@keyframes pk-run {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(480px);
+  }
+}
+/* 霓虹：邊緣粉紫光，跟著拍子閃 */
+.pk-neon {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  box-shadow:
+    inset 0 0 70px rgba(255, 60, 170, calc(var(--pk-pulse, 0) * 0.55)),
+    inset 0 0 160px rgba(120, 60, 255, calc(var(--pk-chorus, 0) * 0.28));
+}
+/* 香檳氣泡 */
+.pk-bubs {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  overflow: hidden;
+  opacity: var(--pk-bub, 0);
+}
+.pk-bubs i {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 235, 255, 0.7);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
+  animation: pk-up var(--d) linear var(--s) infinite;
+}
+@keyframes pk-up {
+  from {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(14px, -720px);
+    opacity: 0;
+  }
+}
+/* 訊息通知：玻璃感，內容是被塗掉的橫條，過一下被劃掉再滑走 */
+.pk-msg {
+  position: absolute;
+  z-index: 99;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 12px 6px 7px;
+  border-radius: 14px;
+  background: rgba(20, 14, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.75);
+  animation: pk-in 0.35s ease-out both, pk-out 0.4s ease-in calc(var(--life) - 0.4s) both;
+}
+.pk-msg small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+  margin-bottom: 3px;
+}
+.pk-msg em {
+  display: block;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.pk-msg div {
+  position: relative;
+}
+.pk-msg div::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 55%;
+  height: 2px;
+  background: #ff4d8d;
+  width: 0;
+  animation: pk-strike 0.25s ease-out var(--strike) both;
+}
+.pk-av {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+}
+@keyframes pk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pk-strike {
+  to {
+    width: calc(100% + 4px);
+  }
+}
+@keyframes pk-out {
+  to {
+    opacity: 0;
+    transform: translateX(46px);
+    filter: blur(3px);
+  }
+}
+/* 全部靜音的空白：整個熄燈 */
+.pk-black {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  background: #000;
+  opacity: calc(var(--pk-black, 0) * 0.9);
+}
+.pk-paused *,
+.pk-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ----- 精緻版：遠景、東京鐵塔、散景 ----- */
+.pk-far {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 220, 150, 0.22) 0 2px, transparent 2px 9px) 0 0 / 100% 100% ,
+    linear-gradient(to top, rgba(70, 50, 130, 0.5), rgba(70, 50, 130, 0));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 26px, transparent 26px 31px);
+  mask: repeating-linear-gradient(90deg, #000 0 26px, transparent 26px 31px);
+  opacity: calc(0.32 * (1 - var(--pk-two, 0)));
+}
+.pk-tower {
+  position: absolute;
+  left: 63%;
+  bottom: 0;
+  width: 58px;
+  height: 196px;
+  overflow: visible;
+  filter: drop-shadow(0 0 calc(5px + var(--pk-pulse, 0) * 9px) rgba(255, 110, 40, calc(0.55 * (1 - var(--pk-two, 0)))));
+}
+.pk-tw-body {
+  fill: rgba(14, 8, 26, 0.96);
+  stroke: rgba(255, 120, 50, calc(0.35 + var(--pk-dens, 0.4) * 0.8));
+  stroke-width: 0.8;
+}
+.pk-tw-lace {
+  fill: none;
+  stroke: rgba(255, 150, 70, calc(0.3 + var(--pk-dens, 0.4) * 0.7));
+  stroke-width: 0.6;
+}
+.pk-tw-beacon {
+  fill: #ff4a3a;
+  animation: pk-beacon 1.6s ease-in-out infinite;
+}
+@keyframes pk-beacon {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pk-bokeh {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  mix-blend-mode: screen;
+  opacity: calc(var(--pk-chorus, 0) * 0.55 * (1 - var(--pk-black, 0)));
+}
+.pk-bokeh i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2.5px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  animation: pk-drift var(--d) ease-in-out var(--s) infinite alternate;
+}
+.pk-b1 { background: radial-gradient(circle, rgba(255, 90, 190, 0.55), rgba(255, 90, 190, 0.1) 70%); }
+.pk-b2 { background: radial-gradient(circle, rgba(255, 210, 120, 0.5), rgba(255, 210, 120, 0.08) 70%); }
+.pk-b3 { background: radial-gradient(circle, rgba(140, 120, 255, 0.5), rgba(140, 120, 255, 0.08) 70%); }
+@keyframes pk-drift {
+  from {
+    transform: translate(-10px, 8px) scale(0.9);
+  }
+  to {
+    transform: translate(14px, -16px) scale(1.12);
+  }
+}
+.pk-msg small span {
+  float: right;
+  margin-left: 18px;
+  opacity: 0.6;
+  letter-spacing: 0;
+}
+.pk-msg {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ----- 訊息改成純文字 ----- */
+.pk-msg {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+.pk-msg span {
+  position: relative;
+}
+.pk-msg span::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 55%;
+  height: 1.5px;
+  width: 0;
+  background: #ff4d8d;
+  animation: pk-strike 0.25s ease-out var(--strike) both;
+}
+.pk-msg div::after {
+  display: none;
+}
+
+/* 時鐘：在熄燈時也看得見 */
+.pk-clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44px;
+  z-index: 100;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  opacity: calc(1 - var(--pk-outro, 0));
+}
+
+/* ===== 特效｜BAN ===== */
+.bn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 硬白光：從上方打下來，放在內容後面 */
+.bn-spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* 光圈在頂端與底端都淡到完全透明，才能和狀態列、Home 條的底色接在一起 */
+  background: radial-gradient(ellipse 78% 30% at 50% 27%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 100%);
+  opacity: calc(1 - var(--bn-outro, 0) * 0.7);
+}
+/* 封鎖膠帶：黃黑斜紋，被扯斷時往兩邊飛走 */
+.bn-tape {
+  position: absolute;
+  z-index: -1;
+  width: 170%;
+  height: 30px;
+  background: repeating-linear-gradient(45deg, #e6c200 0 16px, #151515 16px 32px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  opacity: calc(var(--bn-tapein, 0) * 0.85 * (1 - var(--bn-fly, 0)));
+}
+.bn-tape-a {
+  left: -40%;
+  top: 8px;
+  transform: rotate(-28deg) translateX(calc((1 - var(--bn-tapein, 0)) * -120px - var(--bn-fly, 0) * 420px));
+}
+.bn-tape-b {
+  right: -40%;
+  bottom: 70px;
+  transform: rotate(-28deg) translateX(calc((1 - var(--bn-tapein, 0)) * 120px + var(--bn-fly, 0) * 420px));
+}
+/* 問號：很淡，慢慢浮起、淡掉；高潮時往四面炸開 */
+.bn-qms {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  overflow: hidden;
+  opacity: var(--bn-qm, 0);
+}
+.bn-qms span {
+  position: absolute;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  translate: calc(var(--dx) * var(--bn-scat, 0)) calc(var(--dy) * var(--bn-scat, 0));
+  animation: bn-float var(--d) ease-in-out var(--o) infinite;
+}
+.bn:not(.bn-paused) .bn-qms {
+  mix-blend-mode: normal;
+}
+@keyframes bn-float {
+  0% {
+    transform: translateY(24px) rotate(-8deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-70px) rotate(8deg);
+    opacity: 0;
+  }
+}
+/* 重擊閃白 */
+.bn-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 99;
+  background: #fff;
+  opacity: calc(var(--bn-hit, 0) * 0.42 + var(--bn-bar, 0) * 0.1);
+}
+/* 暫停／結束：禁止符號淡淡蓋在封面上 */
+.bn-mark {
+  position: absolute;
+  left: 50%;
+  top: 59px;
+  z-index: 99;
+  width: 150px;
+  height: 150px;
+  margin: 0 0 0 -75px;
+  color: #e8302f;
+  opacity: max(var(--bn-ended, 0) * 0.85, 0);
+  transition: opacity 0.4s;
+}
+.bn-paused .bn-mark {
+  opacity: 0.6;
+}
+.bn-mark svg,
+.bn-sym {
+  width: 100%;
+  height: 100%;
+}
+/* 警告畫面：左右兩半，按下去往兩邊碎開 */
+.bn-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  pointer-events: auto;
+}
+.bn-half {
+  position: absolute;
+  inset: 0;
+  background: #c9c9ce;
+  transition:
+    transform 0.9s cubic-bezier(0.5, -0.1, 0.9, 0.5),
+    opacity 0.9s ease-in;
+}
+.bn-l {
+  clip-path: polygon(0 0, 52% 0, 46% 16%, 55% 33%, 47% 51%, 56% 69%, 48% 85%, 53% 100%, 0 100%);
+}
+.bn-r {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 53% 100%, 48% 85%, 56% 69%, 47% 51%, 55% 33%, 46% 16%);
+}
+.bn-break .bn-l {
+  transform: translate(-115%, 6%) rotate(-9deg);
+  opacity: 0;
+}
+.bn-break .bn-r {
+  transform: translate(115%, -4%) rotate(9deg);
+  opacity: 0;
+}
+.bn-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #26262b;
+}
+.bn-face .bn-sym {
+  width: 96px;
+  height: 96px;
+  color: #d92b2b;
+}
+.bn-face b {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+.bn-face small {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: #6a6a72;
+  margin-top: -8px;
+}
+.bn-face button {
+  margin-top: 10px;
+  padding: 11px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: #26262b;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.bn-paused *,
+.bn-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ===== 特效｜UDAGAWA GENERATION ===== */
+.ud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --ud-x: 28px;
+  --ud-y: 80px;
+  --ud-w: 300px;
+}
+/* 聚光燈：放在內容後面 */
+.ud-spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 70% 38% at 50% 26%, rgba(255, 240, 200, 0.55), rgba(255, 240, 200, 0) 100%);
+  opacity: calc(var(--ud-spot, 0) * (0.55 + var(--ud-thud, 0) * 0.45));
+}
+/* 貼在封面上的東西，位置跟著封面 */
+.ud-cover {
+  position: absolute;
+  left: var(--ud-x);
+  top: var(--ud-y);
+  width: var(--ud-w);
+  height: var(--ud-w);
+  z-index: 99;
+}
+.ud-ring i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 8px 2px rgba(255, 220, 120, 0.9);
+  opacity: calc(var(--ud-ring, 0));
+  animation: ud-chase 0.84s steps(1, end) var(--dl) infinite;
+}
+@keyframes ud-chase {
+  0% {
+    filter: brightness(1.3);
+    transform: scale(1.25);
+  }
+  50% {
+    filter: brightness(0.35);
+    transform: scale(0.8);
+  }
+}
+.ud-stk {
+  position: absolute;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transform: rotate(var(--r)) scale(var(--k, 0));
+  opacity: min(1, calc(var(--k, 0) * 3));
+}
+/* 暫停：拍貼框 */
+.ud-frame {
+  position: absolute;
+  inset: -6px;
+  border-radius: 16px;
+  border: 7px solid #fff;
+  box-shadow:
+    0 0 0 3px #ff6fa8,
+    inset 0 0 0 3px #ffd1e4;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ud-paused .ud-frame {
+  opacity: 1;
+}
+.ud-cap {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%) rotate(-2deg);
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #fff;
+  color: #ff4f93;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.ud-frame i {
+  position: absolute;
+  font-style: normal;
+  font-size: 22px;
+  color: #ff6fa8;
+  text-shadow: 0 0 0 #fff, 0 2px 0 #fff;
+}
+.ud-c1 { left: -4px; top: -6px; }
+.ud-c2 { right: -4px; top: -6px; color: #ffb703; }
+.ud-c3 { left: -4px; bottom: 6px; color: #3a86ff; }
+.ud-c4 { right: -4px; bottom: 6px; }
+/* 燈泡招牌：用點點排成字 */
+.ud-sign {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 165px;
+  text-align: center;
+  line-height: 0.98;
+  opacity: var(--ud-sign, 0);
+  z-index: 99;
+}
+.ud-sign span {
+  display: block;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: transparent;
+  background: radial-gradient(circle, #fff6cf 1.6px, rgba(255, 216, 120, 0.25) 2.4px, transparent 3px) 0 0 / 5px 5px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px rgba(255, 214, 110, 0.7);
+  filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.9));
+}
+.ud-sign span + span {
+  font-size: 25px;
+  letter-spacing: 0.1em;
+}
+/* 底部跑馬燈 */
+.ud-marq {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 240, 200, 0.85);
+  opacity: calc(var(--ud-marq, 0) * 0.9);
+  z-index: 99;
+}
+.ud-marq div {
+  display: inline-block;
+  animation: ud-marq 22s linear infinite;
+}
+@keyframes ud-marq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* 彩帶禮炮 */
+.ud-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+.ud-burst u {
+  position: absolute;
+  bottom: 130px;
+  border-radius: 1px;
+  animation: ud-fly var(--d) cubic-bezier(0.1, 0.7, 0.4, 1) both;
+}
+@keyframes ud-fly {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(var(--vx), var(--vy)) rotate(calc(var(--r) * 2));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--vx) * 1.1), calc(var(--vy) + 520px)) rotate(calc(var(--r) * 4));
+    opacity: 0;
+  }
+}
+/* れなぁ砲 */
+.ud-cannon {
+  position: absolute;
+  left: 8px;
+  bottom: 118px;
+  width: 80px;
+  height: 60px;
+  z-index: 101;
+  animation: ud-in 3.6s ease both;
+}
+.ud-barrel {
+  position: absolute;
+  left: 8px;
+  bottom: 16px;
+  width: 58px;
+  height: 24px;
+  border-radius: 6px 12px 12px 6px;
+  background: linear-gradient(#5b5b66, #26262c);
+  transform-origin: 20% 70%;
+  transform: rotate(-32deg);
+  animation: ud-recoil 0.5s ease-out 0.4s both;
+}
+.ud-wheel {
+  position: absolute;
+  left: 12px;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 4px solid #b8860b;
+  background: #3a2a10;
+}
+.ud-smoke {
+  position: absolute;
+  left: 60px;
+  bottom: 44px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: ud-puff 1.4s ease-out 0.4s both;
+}
+.ud-cannon em {
+  position: absolute;
+  left: 50px;
+  bottom: 40px;
+  font-style: normal;
+  font-size: 24px;
+  color: #ff5c9e;
+  text-shadow: 0 0 8px rgba(255, 120, 180, 0.9);
+  animation: ud-heart 1.9s cubic-bezier(0.2, 0.8, 0.4, 1) calc(0.4s + var(--hd)) both;
+}
+@keyframes ud-in {
+  0% {
+    transform: translateX(-100px);
+  }
+  12% {
+    transform: none;
+  }
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-100px);
+    opacity: 0;
+  }
+}
+@keyframes ud-recoil {
+  0% {
+    transform: rotate(-32deg) translateX(0);
+  }
+  30% {
+    transform: rotate(-32deg) translateX(-9px);
+  }
+  100% {
+    transform: rotate(-32deg) translateX(0);
+  }
+}
+@keyframes ud-puff {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(26px, -26px) scale(3);
+    opacity: 0;
+  }
+}
+@keyframes ud-heart {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(var(--hx), var(--hy)) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--hx) * 1.2), calc(var(--hy) + 40px)) scale(1);
+    opacity: 0;
+  }
+}
+/* 布幕：紅白條紋，從中間往兩側拉開 */
+.ud-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  z-index: 110;
+  background: repeating-linear-gradient(90deg, #b3202a 0 26px, #f4eadb 26px 52px);
+  box-shadow: inset 0 -26px 0 -10px rgba(0, 0, 0, 0.12);
+}
+.ud-curtain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.3));
+}
+.ud-cl {
+  left: 0;
+  transform: translateX(calc(-100% * (1 - var(--ud-curtain, 1))));
+  border-right: 4px solid #e0b040;
+}
+.ud-cr {
+  right: 0;
+  transform: translateX(calc(100% * (1 - var(--ud-curtain, 1))));
+  border-left: 4px solid #e0b040;
+}
+/* 暫停的快門：白光一閃 */
+.ud-snap {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  background: #fff;
+  animation: ud-snap 0.5s ease-out both;
+}
+@keyframes ud-snap {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.ud-paused .ud-ring i,
+.ud-paused .ud-marq div {
+  animation-play-state: paused;
+}
+/* 暫停：只留拍貼框，貼紙、跑燈、跑馬燈都收起來 */
+.ud-stk,
+.ud-ring,
+.ud-marq {
+  transition: opacity 0.25s;
+}
+.ud-paused .ud-stk,
+.ud-paused .ud-ring,
+.ud-paused .ud-marq {
+  opacity: 0 !important;
+}

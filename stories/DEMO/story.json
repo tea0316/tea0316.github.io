@@ -3,14 +3,15 @@
   "id": "foundphone-demo",
   "title": "山下瞳月的手機",
   "description": "僅用於介面測試，不含劇情",
-  "revision": 112,
+  "revision": 144,
   "phone": {
     "owner": "山下瞳月",
     "date": "2026-10-25",
     "time": "09:41",
-    "battery": 5,
+    "battery": 50,
     "network": "5G",
-    "wallpaper": "custom"
+    "wallpaper": "custom",
+    "passcode": "0122"
   },
   "installedApps": [
     {
@@ -97,15 +98,6 @@
     {
       "id": "twitter",
       "name": "X",
-      "installed": true,
-      "visible": true,
-      "dock": false,
-      "folder": "社交",
-      "icon": ""
-    },
-    {
-      "id": "threads",
-      "name": "Threads",
       "installed": true,
       "visible": true,
       "dock": false,

@@ -1366,7 +1366,7 @@ const myPosts = posts.filter((i) => i.sender === handle);
               handle
             ) : (
               <img
-                src={import.meta.env.BASE_URL + "ig.header.png"}
+                src={import.meta.env.BASE_URL + "logo/ig.header.png"}
                 alt="Instagram"
                 style={{ height: "38px", objectFit: "contain" }}
               />

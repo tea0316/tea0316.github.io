@@ -226,8 +226,8 @@ export function NowPlaying({ p, close }: { p: Props; close: () => void }) {
                 }, 2000);
               }}
               style={{
-                width: "38px",
-                height: "38px",
+                width: `${SONG_EGG_SIZE[item?.id ?? ""] ?? 38}px`,
+                height: `${SONG_EGG_SIZE[item?.id ?? ""] ?? 38}px`,
                 objectFit: "contain",
                 transform: isPopped ? "scale(1.5)" : "scale(1)",
                 transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -347,8 +347,23 @@ function SpCover({ name, src }: { name: string; src?: string }) {
 // 彩蛋圖示對照表：左邊是歌曲 id，右邊是 public 資料夾裡的圖片路徑
 // 沒列在這裡的歌，就顯示普通愛心
 const SONG_EGGS: Record<string, string> = {
-  "spotify-rec-7": "/giraffe.png",
+  "spotify-rec-7": "/button icon/giraffe.png",
+  "spotify-8": "/button icon/yushi.png",
+  "spotify-xmas-4": "/button icon/yu.png",
+  "spotify-xmas-5": "/button icon/yu.png",
+  "spotify-xmas-6": "/button icon/yu.png",
+  "spotify-xmas-1": "/button icon/shi.png",
+  "spotify-xmas-2": "/button icon/shi.png",
+  "spotify-xmas-3": "/button icon/shi.png",
 };
+// 彩蛋圖示大小（像素）：沒列在這裡的歌用預設 38
+const SONG_EGG_SIZE: Record<string, number> = {
+  "spotify-8": 54,
+  "spotify-xmas-1": 48,
+  "spotify-xmas-2": 48,
+  "spotify-xmas-3": 48,
+};
+
 // Spotify 單曲列元件
 function SpSong({
   p,
@@ -408,11 +423,11 @@ useEffect(() => {
 
 
   // 依資料夾分類內容
-  const RECO = "為你推薦";
+  const RECO = "聖誕節";
   const PODCAST = "Podcast";
   const recommended = items.filter((i) => i.folder === RECO);
   const podcasts = items.filter((i) => i.folder === PODCAST);
-  const library = items.filter((i) => i.folder !== RECO && i.folder !== PODCAST);
+    const library = items.filter((i) => i.folder !== PODCAST);
 
   // 音樂庫歌單分組與封面查找
   const groups = groupItems(library, "我的音樂");
@@ -507,9 +522,9 @@ useEffect(() => {
               </section>
             )}
 
-            {/* 為你推薦區塊 */}
+            {/* 聖誕節區塊 */}
             <section>
-              <h3 className="sp-section">為你推薦</h3>
+              <h3 className="sp-section">聖誕節</h3>
               {recommended.length > 0 ? (
                 recommended.map((i) => (
                   <SpSong
@@ -521,7 +536,7 @@ useEffect(() => {
                   />
                 ))
               ) : (
-                <div className="sp-empty-reco">目前沒有推薦歌曲</div>
+                <div className="sp-empty-reco">目前沒有聖誕節歌曲</div>
               )}
             </section>
 
@@ -863,7 +878,7 @@ export function YouTubeSkin(p: Props) {
   const soon = (what: string) => () => setTip(`${what}尚未開放`);
 
   // 依分頁（首頁 / Shorts）、搜尋關鍵字與分類篩選影片
-  const list = items.filter((i) => {
+  const matched = items.filter((i) => {
     const keyword = q.trim().toLowerCase();
     const matchQuery =
       !keyword ||
@@ -890,6 +905,15 @@ export function YouTubeSkin(p: Props) {
     return i.folder === category || extraCategories.includes(category);
   });
 
+  // Shorts 每次打開 YouTube 都隨機排序；首頁影片維持原本順序
+  const rank = useRef(new Map<string, number>());
+  const rankOf = (id: string) => {
+    if (!rank.current.has(id)) rank.current.set(id, Math.random());
+    return rank.current.get(id)!;
+  };
+  const list = isShorts
+    ? [...matched].sort((a, b) => rankOf(String(a.id)) - rankOf(String(b.id)))
+    : matched;
   const chips = ["全部", "UsagiNeko", "Vlog", "音樂", "紀錄片"];
 
   // 開啟影片：若有 youtubeId 則開新分頁前往 YouTube，否則走內部 onItem
@@ -1036,7 +1060,7 @@ export function YouTubeSkin(p: Props) {
           ) : (
             <>
               <img
-                src={withBase("/youtube-logo.png")}
+                src={withBase("/logo/youtube-logo.png")}
                 alt="YouTube"
                 style={{ height: "30px", width: "auto", display: "block" }}
               />
@@ -1567,14 +1591,17 @@ function TikVideo({ p, item }: { p: Props; item: Item }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [vol] = useVolume();
   const [paused, setPaused] = useState(false);
-    // 資料裡 meta.liked 寫 true 的影片，一開始就是已按讚
-  const baseLiked = String(item.meta?.liked) === "true";
+  // 預設每支影片都已按讚；只有資料裡 meta.liked 寫 "false" 的才是沒按
+  const baseLiked = String(item.meta?.liked) !== "false";
   const [liked, setLiked] = useSkinState<boolean>(
     p,
     `liked-${item.id}`,
     baseLiked,
   );
   const [saved, setSaved] = useSkinState<boolean>(p, `saved-${item.id}`, false);
+  // 資料裡 meta.saved 寫 "true" 的影片：一直是已收藏，玩家點不掉
+  const savedLocked = String(item.meta?.saved) === "true";
+  const isSaved = savedLocked || saved;
   const src = safeMedia(item.media);
   const isVideo = item.kind === "video" && !!src;
 
@@ -1658,9 +1685,14 @@ function TikVideo({ p, item }: { p: Props; item: Item }) {
           <MessageCircle size={31} fill="white" stroke="none" />
           <small>{fmtCount(Number(item.meta.comments) || item.comments.length)}</small>
         </button>
-        <button aria-label="收藏" onClick={() => setSaved(!saved)}>
-          <Bookmark size={30} fill={saved ? "#ffc933" : "white"} stroke="none" />
-          <small>{saved ? "已收藏" : "收藏"}</small>
+           <button
+          aria-label="收藏"
+          onClick={() => {
+            if (!savedLocked) setSaved(!saved);
+          }}
+        >
+          <Bookmark size={30} fill={isSaved ? "#ffc933" : "white"} stroke="none" />
+          <small>{isSaved ? "已收藏" : "收藏"}</small>
         </button>
         <button aria-label="分享">
           <Forward size={30} fill="white" stroke="none" />
@@ -1670,10 +1702,6 @@ function TikVideo({ p, item }: { p: Props; item: Item }) {
       <div className="tt-caption">
         <strong>@{item.sender}</strong>
         <p>{item.body}</p>
-        <small>
-          <Music size={12} />
-          {item.title}
-        </small>
       </div>
     </article>
   );
@@ -1688,7 +1716,7 @@ export function TikTokSkin(p: Props) {
     }
   }, []);
   const { items } = useContent(p, "為你推薦");
-  const [tab, setTab] = useState("追蹤中");
+  const [tab, setTab] = useState("Usagineko");
 
   // 還沒做的功能：點了跳出小提示
   const [tip, setTip] = useState("");
@@ -1700,11 +1728,18 @@ export function TikTokSkin(p: Props) {
   const soon = (name: string) => () => setTip(`${name}尚未開放`);
 
   const isFollowing = (i: Item) =>
-    i.folder === "關注" || i.folder === "Following";
-  const list =
+    i.folder === "Usagineko" || i.folder === "關注" || i.folder === "Following";
+  // 每次打開 TikTok 都隨機排序；兩個分頁各排各的，影片不會跑到另一邊
+  const rank = useRef(new Map<string, number>());
+  const rankOf = (id: string) => {
+    if (!rank.current.has(id)) rank.current.set(id, Math.random());
+    return rank.current.get(id)!;
+  };
+  const tabItems =
     tab === "為你推薦"
       ? items.filter((i) => !isFollowing(i))
       : items.filter(isFollowing);
+  const list = [...tabItems].sort((a, b) => rankOf(a.id) - rankOf(b.id));
 
   // 播完（或快播完）自動滑到下一支影片
   const feedRef = useRef<HTMLDivElement>(null);
@@ -1721,10 +1756,14 @@ export function TikTokSkin(p: Props) {
       )
         return;
       const item = v.closest<HTMLElement>(".tt-item");
-      const next = item?.nextElementSibling as HTMLElement | null;
-      if (!item || !next || item.dataset.advanced === "1") return;
+      // 最後一支播完，就回到第一支繼續播
+      const wrap = !item?.nextElementSibling;
+      const next = (item?.nextElementSibling ??
+        item?.parentElement?.firstElementChild) as HTMLElement | null;
+      if (!item || !next || next === item || item.dataset.advanced === "1")
+        return;
       item.dataset.advanced = "1"; // 避免同一支影片重複觸發
-      next.scrollIntoView({ behavior: "smooth", block: "start" });
+      next.scrollIntoView({ behavior: wrap ? "auto" : "smooth", block: "start" });
       setTimeout(() => delete item.dataset.advanced, 2000);
     };
     feed.addEventListener("ended", goNext, true);
@@ -1738,7 +1777,7 @@ export function TikTokSkin(p: Props) {
   return (
     <div className="catalog-skin tiktok-ui tt">
       <div className="tt-top">
-        {["追蹤中", "為你推薦"].map((t) => (
+        {["Usagineko", "為你推薦"].map((t) => (
           <button
             key={t}
             className={tab === t ? "selected" : ""}
@@ -1755,7 +1794,7 @@ export function TikTokSkin(p: Props) {
       </div>
       {list.length === 0 && (
         <div className="tt-empty">
-          {tab === "追蹤中" ? "還沒有任何的內容" : "目前沒有影片"}
+          {tab === "Usagineko" ? "還沒有任何的內容" : "目前沒有影片"}
         </div>
       )}
       <div className="tt-nav" style={{ pointerEvents: "auto" }}>
@@ -1871,7 +1910,7 @@ export function NetflixSkin(p: Props) {
         
         {/* 中間的 Logo 圖片 */}
         <img 
-          src={withBase("/netflix-logo.png")}
+          src={withBase("/logo/netflix-logo.png")}
           alt="Netflix" 
           style={{ 
             height: "48px", 

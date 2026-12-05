@@ -7,6 +7,7 @@ import {
   playerSeek,
   playerToggle,
   usePlayer,
+  playerSetQueue,
 } from "../player";
 import { useSkinState } from "../skinState";
 import { useCoverColor } from "./MediaSkins";
@@ -15,6 +16,8 @@ import { usePhoneItems } from "../phoneData";
 import { takeDial, endCallReturn } from "../phoneDial";
 import { useVolume } from "../volume";
 import { safeMedia, withBase } from "../schema";
+import { renderEffect, fxStaysOnPause } from "./amEffects";
+import { calendarColor, DEFAULT_COLOR } from "../calendarColors";
 import {
     Calendar,
     Camera,
@@ -30,7 +33,6 @@ import {
     Paperclip,
     SquarePen,
     Voicemail,
-    Sparkles,
     Type,
     Info,
     MicOff,
@@ -94,8 +96,11 @@ import {
 type CallLine =
   | { kind: "say"; text: string; me: boolean }
   | { kind: "wait"; sec: number }
-  | { kind: "slow" };
+  | { kind: "slow" }
+  | { kind: "note"; text: string };
 
+// 通話台詞的整體速度：1 = 原本；1.5 = 慢一半；2 = 慢一倍
+const CALL_PACE = 1.5;
 // 一行一句；「我：」開頭＝手機主人說的；（停5秒）＝停頓；（以下放慢）＝之後放慢
 const parseLines = (body: string): CallLine[] =>
   body
@@ -106,6 +111,8 @@ const parseLines = (body: string): CallLine[] =>
       let m = s.match(/^[（(]停\s*(\d+(?:\.\d+)?)\s*秒[）)]$/);
       if (m) return { kind: "wait", sec: Number(m[1]) };
       if (/^[（(]以下放慢[）)]$/.test(s)) return { kind: "slow" };
+            const nm = s.match(/^[（(]\s*([^）)]+?)\s*[）)]$/);
+      if (nm) return { kind: "note", text: nm[1] };
       m = s.match(/^(?:我|me)\s*[：:]\s*(.*)$/i);
       return m
         ? { kind: "say", text: m[1], me: true }
@@ -278,7 +285,7 @@ const records = items
   );
     const isContactTab = tab === "聯絡人";
   const [phase, setPhase] = useState<"dial" | "in" | "none">("dial");
-  const [shown, setShown] = useState<{ t: string; me: boolean }[]>([]);
+    const [shown, setShown] = useState<{ t: string; me: boolean; note?: boolean }[]>([]);
   const [secs, setSecs] = useState(0);
   const [opts, setOpts] = useState<string[]>([]);
     const [localCalls, setLocalCalls] = useState<
@@ -377,6 +384,8 @@ const records = items
     const lines = parseLines(callItem?.body ?? "");
     const ans = Number(callItem?.meta.answer);
     const answerMs = (callItem?.meta.answer && Number.isFinite(ans) ? ans : 1.8) * 1000;
+    const audioUrl = String(callItem?.meta.audio ?? "");
+    const voice: { a: HTMLAudioElement | null } = { a: null };
     setPhase("dial");
     setShown([]);
     setSecs(0);
@@ -388,12 +397,13 @@ const records = items
     };
     const play = (i: number, slow: boolean) => {
             if (i >= lines.length) {
+                      if (audioUrl) return; // 有音檔：等音檔播完再掛斷
         // 台詞說完：停一陣子就自動掛斷，並記進最近通話
         at(() => {
           playTone([480, 620], 0.2, 0.1 * Number(vol)); record(call);
           endCallReturn();
           setCall("");
-        }, 46000);
+        }, 200);
         return;
       }
       const L = lines[i];
@@ -405,12 +415,17 @@ const records = items
         play(i + 1, true);
         return;
       }
+            if (L.kind === "note") {
+        setShown((s) => [...s, { t: L.text, me: false, note: true }]);
+                at(() => play(i + 1, slow), (slow ? 3200 : 2200) * CALL_PACE);
+        return;
+      }
       setShown((s) => [...s, { t: L.text, me: L.me }]);
-      const base = Math.max(1800, Math.min(4200, L.text.length * 160));
+            const base = Math.max(1800, Math.min(4200, L.text.length * 160)) * CALL_PACE;
       at(() => play(i + 1, slow), slow ? Math.round(base * 1.7) + 600 : base);
     };
     at(() => {
-      if (!lines.length) {
+if (!lines.length && !audioUrl) {
         setPhase("none");
                 at(() => {
           playTone([480, 620], 0.2, 0.1 * Number(vol)); record(call);
@@ -420,11 +435,25 @@ const records = items
         return;
       }
       setPhase("in");
+      if (audioUrl) {
+        const a = new Audio(audioUrl);
+        a.volume = Math.min(1, Number(vol) || 1);
+        voice.a = a;
+        a.onended = () =>
+          at(() => {
+            playTone([480, 620], 0.2, 0.1 * Number(vol));
+            record(call);
+            endCallReturn();
+            setCall("");
+          }, 1200);
+        void a.play().catch(() => {});
+      }
       at(() => play(0, false), 900);
     }, answerMs);
     return () => {
       alive = false;
       ids.forEach((id) => window.clearTimeout(id));
+      voice.a?.pause();
     };
   }, [call]);
 
@@ -636,7 +665,7 @@ const records = items
     <h2>{call}</h2>
     <div className="call-cap" ref={capRef}>
       {shown.map((l, n) => (
-        <div key={n} className={"co-line" + (l.me ? " me" : "")}>
+                <div key={n} className={"co-line" + (l.me ? " me" : "") + (l.note ? " note" : "")}>
           {l.t}
         </div>
       ))}
@@ -711,6 +740,12 @@ export function ContactsSkin(p: Props) {
 // 預覽用：判斷是不是影片
 const isVideoItem = (i: Item) =>
   i.kind === "video" || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(i.media || "");
+// 每次重新整理網頁，照片順序都會重新洗牌（同一次開啟期間順序固定）
+const shuffleKeys = new Map<string, number>();
+const shuffleKey = (id: string) => {
+  if (!shuffleKeys.has(id)) shuffleKeys.set(id, Math.random());
+  return shuffleKeys.get(id)!;
+};
 
 export function PhotosSkin(p: Props) {
   const { tab, setTab, q, setQ, items } = useContent(p, "圖庫");
@@ -728,7 +763,9 @@ export function PhotosSkin(p: Props) {
 
   // 依時間由舊到新（跟 iPhone 一樣，最新在最下面）
   const HID = "已上鎖";
-  const all = [...items].sort((a, b) => a.time.localeCompare(b.time));
+    const all = [...items].sort(
+    (a, b) => a.time.localeCompare(b.time) || shuffleKey(a.id) - shuffleKey(b.id),
+  );
   const sorted = all.filter((i) => i.folder !== HID);
   const secret = all.filter((i) => i.folder === HID);
   const PW = String(secret[0]?.meta?.password || "0122");
@@ -800,7 +837,6 @@ export function PhotosSkin(p: Props) {
     </button>
   );
 
-  const featured = favs.length ? favs : sorted.slice(0, 5);
 
   return (
     <div className="catalog-skin native-photos">
@@ -810,43 +846,6 @@ export function PhotosSkin(p: Props) {
             <h3 className="pf-sec">我的照片</h3>
             <div className="photo-mosaic">{sorted.map((i) => thumb(i, sorted))}</div>
             <p className="media-count">{sorted.length} 張照片</p>
-          </>
-        )}
-
-        {tab === "為你推薦" && (
-          <>
-            <h3 className="pf-sec">精選照片</h3>
-            <div className="pf-row">
-              {featured.map((i) => (
-                <button
-                  className="pf-feat"
-                  key={i.id}
-                  aria-label={`查看${i.title}`}
-                  onClick={() => openPreview(featured, i)}
-                >
-                  <Media item={i} />
-                </button>
-              ))}
-            </div>
-            <h3 className="pf-sec">回憶</h3>
-            <div className="pf-mem">
-              {folders.map((g) => (
-                <button
-                  key={g}
-                  className="pf-card"
-                  onClick={() => {
-                    setTab("相簿");
-                    setAlbum(g);
-                  }}
-                >
-                  <Media item={inAlbum(g)[0]} />
-                  <span>
-                    <strong>{g}</strong>
-                    <small>{inAlbum(g).length} 張照片</small>
-                  </span>
-                </button>
-              ))}
-            </div>
           </>
         )}
 
@@ -947,7 +946,7 @@ export function PhotosSkin(p: Props) {
         <Empty items={items} />
       </div>
       <Tabs
-        tabs={["圖庫", "為你推薦", "相簿", "搜尋"]}
+        tabs={["圖庫", "相簿", "搜尋"]}
         value={tab}
         set={(t) => {
           setTab(t);
@@ -956,7 +955,7 @@ export function PhotosSkin(p: Props) {
           setPin("");
           setBad(false);
         }}
-        icons={[<Image />, <Sparkles />, <Folder />, <Search />]}
+        icons={[<Image />, <Folder />, <Search />]}
       />
 
       {/* 全螢幕預覽 */}
@@ -1060,7 +1059,7 @@ export function CameraSkin(p: Props) {
   const currentFrame = picks[`${facing}-${mode}`];
 
   const handleShutter = () => {
-    const audio = new Audio(withBase("/shutter.mp3"));
+    const audio = new Audio(withBase("/sfx/shutter.mp3"));
     audio.play().catch(() => {});
     if (flashOn) {
       setFlashAnim(true);
@@ -1717,13 +1716,19 @@ export function CalendarSkin(p: Props) {
     year === todayYear && month === todayMonth && day === todayDay;
 
   const datesWithEvents = useMemo(() => {
-    const set = new Set<string>();
+    const map = new Map<string, string>();
     for (const item of p.items) {
       if (item.time.length >= 10) {
-        set.add(item.time.slice(0, 10));
+        const key = item.time.slice(0, 10);
+        const color = calendarColor(item);
+        const old = map.get(key);
+        // 同一天有多個行程時，優先顯示特別顏色（不是預設紅）
+        if (!old || (old === DEFAULT_COLOR && color !== DEFAULT_COLOR)) {
+          map.set(key, color);
+        }
       }
     }
-    return set;
+    return map;
   }, [p.items]);
 
   const list = useMemo(() => {
@@ -1923,7 +1928,7 @@ export function CalendarSkin(p: Props) {
             const isToday =
               year === todayYear && month === todayMonth && d === todayDay;
             const isSelected = !showAll && day === d;
-            const hasEvent = datesWithEvents.has(key);
+            const dotColor = datesWithEvents.get(key);
 
             const classNames = [
               isToday ? "today" : "",
@@ -1945,7 +1950,7 @@ export function CalendarSkin(p: Props) {
                 }}
               >
                 {d}
-                {hasEvent && <i />}
+                {dotColor && <i style={{ background: dotColor }} />}
               </button>
             );
           })}
@@ -1980,7 +1985,10 @@ export function CalendarSkin(p: Props) {
                 <span className="event-day">{itemDay}</span>
                 <span className="event-weekday">{itemWeekday}</span>
               </div>
-              <div className="event-body">
+                            <div
+                className="event-body"
+                style={{ borderLeftColor: calendarColor(item) }}
+              >
                 <strong>{item.title}</strong>
                 <p>{meta(item, "location", item.body)}</p>
               </div>
@@ -2377,25 +2385,26 @@ export function FilesSkin(p: Props) {
     );
 }
 
-// Apple Music 彩蛋圖示對照表：左邊是歌曲 id，右邊是 public 裡的圖片路徑
-// 沒列在這裡的歌，就顯示普通愛心
-const AM_EGGS: Record<string, string> = {
-  "test-item-music-3": "/saxophone.png",
-};
 
 function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
   const { item, playing, pos, dur } = usePlayer();
-  const isEnding = playing && dur > 0 && dur - pos <= 42 && dur - pos > 0;
   const [likedIds, setLikedIds] = useSkinState<string[]>(p, "am-likes", []); // 按過愛心的歌曲 id
   const [isPopped, setIsPopped] = useState(false);
-  
+
   if (!item) return null;
-    const liked = likedIds.includes(item.id);
+  const liked = likedIds.includes(item.id);
   const toggleLike = () =>
     setLikedIds(
       liked ? likedIds.filter((id) => id !== item.id) : [...likedIds, item.id],
     );
-  const egg = AM_EGGS[item.id]; // 這首歌有沒有彩蛋圖
+  // 特效與彩蛋圖都從 music.json 的 meta 讀
+  const egg = String(item.meta?.egg || "");
+  const fxName = String(item.meta?.effect || "");
+  const fxLast = Number(item.meta?.effectLast || 0);
+  const showFx =
+    !!fxName &&
+    (playing || fxStaysOnPause(fxName)) &&
+    (!fxLast || (dur > 0 && dur - pos <= fxLast && dur - pos > 0));
   const u = coverUrl(item.avatar || "");
   const fmt = (s: number) =>
     `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -2403,13 +2412,7 @@ function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
 
   return (
     <div className="am-np">
-      {isEnding && item.id === "test-item-music-3" && (
-        <div className="fireworks-container">
-          {[...Array(7)].map((_, i) => (
-            <div key={i} className={`firework firework-${i}`} />
-          ))}
-        </div>
-      )}  
+            {showFx && renderEffect(fxName, String(item.meta?.cue || ""))}
       {u && <div className="am-np-bg" style={{ backgroundImage: `url("${u}")` }} />}
       <button className="am-np-grab" aria-label="收起" onClick={close}>
         <ChevronDown size={26} />
@@ -2426,37 +2429,36 @@ function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
           <strong>{item.title}</strong>
           <span>{item.sender}</span>
         </div>
-                <button 
-          className="am-np-heart" 
+        <button
+          className="am-np-heart"
           onClick={toggleLike}
           aria-label="喜歡"
         >
-         {egg ? ( 
-            <img 
+          {egg ? (
+            <img
               src={withBase(egg)}
               alt="彩蛋"
               onClick={(e) => {
                 e.stopPropagation(); // 防止觸發外層的點擊事件
-                setIsPopped(true);   // 點擊時放大
+                setIsPopped(true); // 點擊時放大
                 setTimeout(() => {
-                  setIsPopped(false); // 1 秒鐘後縮小
+                  setIsPopped(false); // 2 秒鐘後縮小
                 }, 2000);
               }}
-              style={{ 
-                width: "32px", 
-                height: "32px", 
+              style={{
+                width: "32px",
+                height: "32px",
                 objectFit: "contain",
-                // 👇 這裡改用我們剛剛加的 isPopped 狀態，並加上過渡動畫
                 transform: isPopped ? "scale(1.4)" : "scale(1)",
                 transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
                 cursor: "pointer",
-              }} 
+              }}
             />
           ) : (
-            <Heart 
-              size={22} 
-              fill={liked ? "#fa2d48" : "none"} 
-              color={liked ? "#fa2d48" : "#111"} 
+            <Heart
+              size={22}
+              fill={liked ? "#fa2d48" : "none"}
+              color={liked ? "#fa2d48" : "#111"}
             />
           )}
         </button>
@@ -2562,6 +2564,11 @@ export function MusicSkin(p: Props) {
   });
   // 已解鎖或沒上鎖的歌，才可以進播放清單
   const freeItems = currentTabItems.filter(isFree);
+  // 解鎖新歌後，播放清單同步更新（只在正在播的歌屬於目前分頁時）
+  useEffect(() => {
+    if (song && freeItems.some((x) => x.id === song.id))
+      playerSetQueue(freeItems);
+  }, [opened, tab, song?.id]);
 
   const play = (i: Item) => {
     if (!isFree(i)) {
@@ -2626,12 +2633,12 @@ export function MusicSkin(p: Props) {
       ref={amRef}
       style={{ height: "100%", display: "flex", flexDirection: "column" }}
     >
-      <Header p={p} />
+      <Header p={tab === "瀏覽" ? { ...p, name: "精選" } : p} />
 
-      <div style={{ flex: 1, position: "relative" }}>
+      <div style={{ flex: 1, position: "relative", minHeight: 0 }}>
         <div className="catalog-scroll am-scroll" style={{ height: "100%" }}>
           {tab === "收藏庫" && <>{currentTabItems.map(row)}</>}
-
+          {tab === "瀏覽" && <>{currentTabItems.map(row)}</>}
           {tab === "立即聆聽" && (
             <>
               <div className="am-actions">
@@ -2692,16 +2699,16 @@ export function MusicSkin(p: Props) {
       )}
 
       <Tabs
-        tabs={["立即聆聽", "瀏覽", "廣播", "收藏庫", "搜尋"]}
+        tabs={["立即聆聽", "廣播", "收藏庫", "搜尋", "瀏覽"]}
         value={tab}
         set={(t) => {
-          if (t === "立即聆聽" || t === "收藏庫") {
+          if (t === "立即聆聽" || t === "收藏庫" || t === "瀏覽") {
             setTab(t);
           } else {
             setTip(`${t}尚未開放`);
           }
         }}
-        icons={[<Play />, <Grid />, <Radio />, <Music />, <Search />]}
+        icons={[<Play />, <Radio />, <Music />, <Search />, <Grid />]}
       />
       {tip && (
         <div

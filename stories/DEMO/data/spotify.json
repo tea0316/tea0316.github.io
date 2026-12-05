@@ -1,10 +1,24 @@
 [
-  {"id":"spotify-1","title":"この空がトリガー","avatar":"/MUSIC/CD-1.jpg","body":"","sender":"=LOVE","folder":"我的音樂","kind":"audio","media":"/MUSIC/=LOVE(この空がトリガー).mp3","meta":{}},
-  {"id":"spotify-rec-4","title":"Love Options","avatar":"/MUSIC/REC-4.jpg","body":"","sender":"BESTie","folder":"為你推薦","kind":"audio","media":"/MUSIC/BESTie(Love Options).mp3","meta":{}},
-  {"id":"spotify-rec-3","title":"If you love me let me know","avatar":"/MUSIC/REC-3.jpg","body":"","sender":"NCT WISH","folder":"為你推薦","kind":"audio","media":"/MUSIC/NCTWISH (If you love me let me know).mp3","meta":{}},
-  {"id":"spotify-rec-5","title":"五月雨","avatar":"/MUSIC/REC-5.jpg","body":"","sender":"&TEAM","folder":"為你推薦","kind":"audio","media":"/MUSIC/&TEAM(五月雨).mp3","meta":{}},
-  {"id":"spotify-rec-6","title":"Turbulence","avatar":"/MUSIC/REC-6.jpg","body":"","sender":"ATEEZ","folder":"為你推薦","kind":"audio","media":"/MUSIC/ATEEZ( Turbulence).mp3","meta":{}},
-  {"id":"spotify-rec-1","title":"病","avatar":"/MUSIC/REC-1.jpg","body":"","sender":"TREASURE","folder":"為你推薦","kind":"audio","media":"/MUSIC/TREASURE(病).mp3","meta":{}},
-  {"id":"spotify-rec-2","title":"Say Yes","avatar":"/MUSIC/REC-2.jpg","body":"","sender":"宇宙少女","folder":"為你推薦","kind":"audio","media":"/MUSIC/宇宙少女(SayYes).mp3","meta":{}},
-  {"id":"spotify-rec-7","title":"井上梨名のおしゃべりな時間","avatar":"/MUSIC/REC-7.jpg","body":"","sender":"井上梨名","folder":"Podcast","kind":"audio","media":"/MUSIC/井上梨名(からのお知らせ).mp3","meta":{}}
+  {"id":"spotify-1","title":"花火","avatar":"/music/CD-1.jpg","body":"","sender":"aiko","folder":"我的音樂","kind":"audio","media":"/music/aiko(花火).mp3","meta":{}},
+  {"id":"spotify-2","title":"この空がトリガー","avatar":"/music/CD-2.jpg","body":"","sender":"=LOVE","folder":"我的音樂","kind":"audio","media":"/music/=LOVE(この空がトリガー).mp3","meta":{}},
+  {"id":"spotify-3","title":"なめこのうた","avatar":"/music/CD-3.jpg","body":"","sender":"福原遥","folder":"我的音樂","kind":"audio","media":"/music/福原遥(なめこのうた).mp3","meta":{}},
+  {"id":"spotify-4","title":"制服の人魚","avatar":"/music/CD-4.jpg","body":"","sender":"櫻坂46","folder":"我的音樂","kind":"audio","media":"/music/制服の人魚.mp3","meta":{}},
+  {"id":"spotify-5","title":"最終の地下鉄に乗って","avatar":"/music/CD-5.jpg","body":"","sender":"櫻坂46","folder":"我的音樂","kind":"audio","media":"/music/最終の地下鉄に乗って.mp3","meta":{}},
+  {"id":"spotify-6","title":"ずっと春だったらなあ","avatar":"/music/CD-6.jpg","body":"","sender":"櫻坂46","folder":"我的音樂","kind":"audio","media":"/music/ずっと春だったらなあ.mp3","meta":{}},
+  {"id":"spotify-7","title":"チューニング","avatar":"/music/CD-7.jpg","body":"","sender":"欅坂46","folder":"我的音樂","kind":"audio","media":"/music/チューニング.mp3","meta":{}} ,
+  {"id":"spotify-8","title":"手を繋いで帰ろうか","avatar":"/music/CD-8.jpg","body":"","sender":"欅坂46","folder":"我的音樂","kind":"audio","media":"/music/手を繋いで帰ろうか.mp3","meta":{}} ,
+  {"id":"spotify-9","title":"少女には戻れない","avatar":"/music/CD-9.jpg","body":"","sender":"欅坂46","folder":"我的音樂","kind":"audio","media":"/music/少女には戻れない.mp3","meta":{}} ,
+  {"id":"spotify-10","title":"もうこんなに好きになれない","avatar":"/music/CD-10.jpg","body":"","sender":"日向坂46","folder":"我的音樂","kind":"audio","media":"/music/もうこんなに好きになれない.mp3","meta":{}} ,
+  {"id":"spotify-11","title":"ママのドレス","avatar":"/music/CD-11.jpg","body":"","sender":"日向坂46","folder":"我的音樂","kind":"audio","media":"/music/ママのドレス.mp3","meta":{}} ,
+  {"id":"spotify-12","title":"僕のこと、知ってる？","avatar":"/music/CD-12.jpg","body":"","sender":"乃木坂46","folder":"我的音樂","kind":"audio","media":"/music/僕のこと、知ってる？.mp3","meta":{}} ,
+  {"id":"spotify-13","title":"あらかじめ語られるロマンス","avatar":"/music/CD-13.jpg","body":"","sender":"乃木坂46","folder":"我的音樂","kind":"audio","media":"/music/あらかじめ語られるロマンス.mp3","meta":{}} ,
+  
+  {"id":"spotify-rec-7","title":"井上梨名のおしゃべりな時間","avatar":"/music/REC-7.jpg","body":"","sender":"井上梨名","folder":"Podcast","kind":"audio","media":"/music/井上梨名(からのお知らせ).mp3","meta":{}},
+
+  {"id":"spotify-xmas-1","title":"Merry & Happy","avatar":"/music/Xmas1.jpg","body":"","sender":"TWICE","folder":"聖誕節","kind":"audio","media":"/music/TWICE(merry & happy).mp3","meta":{}},
+  {"id":"spotify-xmas-2","title":"Last Christmas","avatar":"/music/Xmas2.jpg","body":"","sender":"Wham!","folder":"聖誕節","kind":"audio","media":"/music/Wham!(last christmas).mp3","meta":{}},
+  {"id":"spotify-xmas-3","title":"Santa Tell Me","avatar":"/music/Xmas3.jpg","body":"","sender":"Ariana Grande","folder":"聖誕節","kind":"audio","media":"/music/Ariana Grande(Santa Tell Me).mp3","meta":{}},
+  {"id":"spotify-xmas-4","title":"Jingle Bell Rock","avatar":"/music/Xmas4.jpg","body":"","sender":"aespa","folder":"聖誕節","kind":"audio","media":"/music/aespa(jingle bell rock).mp3","meta":{}},
+  {"id":"spotify-xmas-5","title":"Last Christmas","avatar":"/music/Xmas5.jpg","body":"","sender":"Ariana Grande","folder":"聖誕節","kind":"audio","media":"/music/Ariana Grande(last christmas).mp3","meta":{}},
+  {"id":"spotify-xmas-6","title":"ヒロイン","avatar":"/music/Xmas6.jpg","body":"","sender":"Back number","folder":"聖誕節","kind":"audio","media":"/music/Back number(ヒロイン).mp3","meta":{}}
 ]

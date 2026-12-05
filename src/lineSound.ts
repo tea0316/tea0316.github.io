@@ -1,8 +1,8 @@
 const base = import.meta.env.BASE_URL;
 
 // 音效檔（放在 public/sounds/ 底下）。留空字串 "" 就改用內建的合成音
-const NOTIFY_FILE = `${base}line.mp3`; 
-const SEND_FILE = `${base}line-send.mp3`; // 傳送訊息
+const NOTIFY_FILE = `${base}sfx/line.mp3`;
+const SEND_FILE = `${base}sfx/line-send.mp3`; // 傳送訊息
 
 let ctx: AudioContext | null = null;
 let nextFree = 0; // 下一個合成音最早可以開始的時間（排隊用）

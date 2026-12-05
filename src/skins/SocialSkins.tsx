@@ -231,7 +231,7 @@ export function ThreadsSkin(p: Props) {
 
         {/* 中間的 Logo，請確保 public 資料夾有這張圖 */}
         <img
-          src={withBase("/threads-logo.png")}
+          src={withBase("/logo/threads-logo.png")}
           alt="Threads"
           style={{ height: "50px", objectFit: "contain", marginLeft: "34px" }}
         />

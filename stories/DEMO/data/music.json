@@ -1,3 +1,143 @@
 [
-  {"id":"test-item-music-3","title":"I'm very proud of you","body":"天之歌","sender":"天之歌","avatar":"/MUSIC/TEN.jpg","kind":"audio","media":"/MUSIC/I'm very proud of you.mp3","meta":{"folder":"收藏庫","password":"1116","hint":"三代目キャプテン"}}
+  {
+    "id": "test-item-apple-music-3",
+    "title": "I'm very proud of you",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/TEN.jpg",
+    "kind": "audio",
+    "media": "/applemusic/I'm very proud of you.mp3",
+    "meta": {
+      "folder": "瀏覽",
+      "password": "1116",
+      "hint": "三代目キャプテン就任",
+      "egg": "/saxophone.png",
+      "effect": "fireworks",
+      "effectLast": "42"
+    }
+  },
+  {
+    "id": "test-item-apple-music-4",
+    "title": "TOKYO SNOW",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/tokyosnow.jpg",
+    "kind": "audio",
+    "media": "/applemusic/TOKYO SNOW.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "snow"
+    }
+  },
+  {
+    "id": "test-item-apple-music-5",
+    "title": "紋白蝶が確か飛んでた",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/butterfly.jpg",
+    "kind": "audio",
+    "media": "/applemusic/紋白蝶が確か飛んでた.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "butterfly"
+    }
+  },
+  {
+    "id": "test-item-apple-music-6",
+    "title": "流れ弾",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/NagareDama.jpg",
+    "kind": "audio",
+    "media": "/applemusic/流れ弾.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "bulletbeat",
+      "cue": "/applemusic/nagaredama.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-7",
+    "title": "桜月",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/Sakurazuki.jpg",
+    "kind": "audio",
+    "media": "/applemusic/桜月.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "sakura",
+      "cue": "/applemusic/nagaredama.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-8",
+    "title": "Unhappy birthday構文",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/Unhappybirthday.jpg",
+    "kind": "audio",
+    "media": "/applemusic/Unhappy birthday構文.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "candle",
+      "cue": "/applemusic/unhappy.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-9",
+    "title": "I want tomorrow to come",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/Iwanttomorrowtocome.jpg",
+    "kind": "audio",
+    "media": "/applemusic/I want tomorrow to come.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "tomorrow",
+      "cue": "/applemusic/tomorrow.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-10",
+    "title": "港区パセリ",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/MinatokuParsley.jpg",
+    "kind": "audio",
+    "media": "/applemusic/港区パセリ.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "minato", 
+      "cue": "/applemusic/minato.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-11",
+    "title": "BAN",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/BAN.jpg",
+    "kind": "audio",
+    "media": "/applemusic/BAN.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "ban", 
+      "cue": "/applemusic/ban.cue.json"
+    }
+  },
+  {
+    "id": "test-item-apple-music-12",
+    "title": "UDAGAWA GENERATION",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/UDAGAWAGENERATION.jpg",
+    "kind": "audio",
+    "media": "/applemusic/UDAGAWA GENERATION.mp3",
+    "meta": {
+      "folder": "收藏庫",
+      "effect": "udagawa", 
+      "cue": "/applemusic/udagawa.cue.json"
+    }
+  }
 ]

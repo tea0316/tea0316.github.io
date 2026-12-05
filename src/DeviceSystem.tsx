@@ -7,6 +7,7 @@ import {
 import { UnlockHandle } from "./vendor/ios-web/UnlockHandle";
 import { useState, useEffect, createContext, useContext } from "react";
 import { useVolume } from "./volume";
+import { playKeyTick } from "./lockSound";
 import { coverUrl as _coverUrl, playerNext, playerPrev, playerToggle, usePlayer } from "./player";
 import {
   composerTap,
@@ -89,6 +90,7 @@ export function DeviceLock({
   onUnlock,
   onCamera,
   onLight,
+  disabledUntil = 0,
 }: {
   work: Work;
   time: string;
@@ -100,8 +102,22 @@ export function DeviceLock({
   onUnlock: (v: string) => void;
   onCamera: () => void;
   onLight: () => void;
+  disabledUntil?: number; // 輸錯太多次：到這個時間點之前，手機停用
 }) {
   const [code, setCode] = useState("");
+  // 停用倒數：每秒更新一次，倒數到 0 才讓玩家再輸入
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (disabledUntil <= Date.now()) return undefined;
+    setNow(Date.now());
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= disabledUntil) clearInterval(timer); // 倒數結束就停止
+    }, 500);
+    return () => clearInterval(timer);
+  }, [disabledUntil]);
+  const left = Math.max(0, Math.ceil((disabledUntil - now) / 1000));
+  const leftText = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   useEffect(() => {
     if (error) setCode("");
   }, [error]);
@@ -109,6 +125,8 @@ export function DeviceLock({
     if (!pinOpen) setCode("");
   }, [pinOpen]);
   const digit = (key: string) => {
+    if (left > 0) return;
+    playKeyTick();
     const value = key === "⌫" ? code.slice(0, -1) : (code + key).slice(0, 12);
     setCode(value);
     if (
@@ -172,11 +190,24 @@ export function DeviceLock({
             </button>
           </div>
         </>
+      ) : left > 0 ? (
+        <div className="device-passcode device-disabled">
+          <LockKeyhole size={22} />
+          <h2>iPhone 已停用</h2>
+          <p style={{ margin: "14px 0 0", fontSize: 17, opacity: 0.85 }}>
+            請於 {leftText} 後再試一次
+          </p>
+          <div className="pin-footer">
+            <button onClick={() => setPinOpen(false)}>取消</button>
+            <span />
+          </div>
+        </div>
       ) : (
         <div className="device-passcode">
           <LockKeyhole size={22} />
           <h2>輸入密碼</h2>
           <div
+            key={error}
             className={"passcode-dots " + (error ? "pin-shake" : "")}
             aria-label={"已輸入" + code.length + "位密碼"}
           >
@@ -525,4 +556,3 @@ export function DeviceKeyboard({ close }: { close: () => void }) {
   );
 }
 export { NativeSettings } from "./ios/Settings";
-
