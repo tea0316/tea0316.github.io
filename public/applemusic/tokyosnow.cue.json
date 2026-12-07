@@ -1,0 +1,23 @@
+{
+  "start": 10,
+  "pile": [
+    14,
+    262
+  ],
+  "blow": 265.8,
+  "end": 271,
+  "fog": [
+    [
+      104,
+      113.8
+    ],
+    [
+      186,
+      202
+    ]
+  ],
+  "energy": {
+    "step": 0.5,
+    "data": "ACGJLMNONNLJKORUWVVURQOaochmZTbbiVShnmXpjcowuz00wpw43sty3yotxwuwywtyxwtwwtzuyywswwxtsyxvwyxwtrwswtwvsnrv79+9+/97///94/7//+98//////80y1477654567557655656577575666576456776567775476576869757776556854686548+8955uwvupheeeedcbccZWcen368959/7+5896+5891998839/466//6939/278451+99+9/97////4+8//9+7///+8+9y0239765565446564455447436686579975687666776648779988++9+9+95797979+976863tvvvrqqibcaWXcaXPNYXWNPVMKJIksmZWgspechwsjcqqqlbj5787069722898878+3677+8+++1vvw54wy2476654677657755666577565765688456776667775476676878857776557955687557+8964vxvsmYZmqnrqoliYTUQMXTR"
+  }
+}

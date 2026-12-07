@@ -3042,10 +3042,10 @@
 }
 /* ===== iOS 系統 App｜音樂 ===== */
 .native-music {
-  --app-accent: #f19db5;
+  --app-accent: #ffc7d6;
 }
 .native-music h1 {
-  color: #f19db5;
+  color: #ffc7d6;
 }
 .music-albums {
   display: grid;
@@ -8627,6 +8627,7 @@
 }
 .igx-caption > p {
   margin-top: 2px;
+  white-space: pre-line;
 }
 .igx-caption > button {
   display: block;

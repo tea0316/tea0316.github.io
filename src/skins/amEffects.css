@@ -147,35 +147,6 @@
 }
 
 /* ===== 特效｜蝴蝶飛舞（發光剪影） ===== */
-.bf-container {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99;
-  overflow: hidden;
-}
-.bf {
-  position: absolute;
-  will-change: transform;
-  /* 發光：用自己的顏色往外暈開 */
-  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px currentColor);
-}
-.bf-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  animation: bf-flap var(--flap, 0.6s) ease-in-out infinite alternate;
-}
-.bf-wing path {
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 1.5;
-}
-/* 拍翅膀：左右翅膀往身體收合 */
-@keyframes bf-flap {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0.5); }
-}
 
 /* ===== 特效｜流れ弾：中彈裂痕 ===== */
 .bc-container,
@@ -853,329 +824,6 @@
   100% { opacity: 0; transform: rotate(var(--a)) translateY(620px) scaleY(var(--len)); }
 }
 
-/* ===== 特效｜港區夜景（minato） ===== */
-.pk {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-/* 城市放在內容後面（z-index:-1），不會擋到按鈕和文字 */
-.pk-city {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200px;
-  z-index: -1;
-  opacity: calc(1 - var(--pk-outro, 0) * 0.55);
-}
-.pk-bld {
-  position: absolute;
-  bottom: 0;
-  background: linear-gradient(to top, rgba(8, 6, 22, 0.92), rgba(18, 12, 44, 0.7));
-  border-radius: 2px 2px 0 0;
-}
-.pk-win {
-  position: absolute;
-  width: 6px;
-  height: 7px;
-  background: #ffd98a;
-  box-shadow: 0 0 6px rgba(255, 200, 110, 0.8);
-  opacity: clamp(0, calc((var(--pk-dens, 0.4) - var(--h)) * 20), 0.9);
-  animation: pk-tw 5s ease-in-out var(--dl) infinite;
-}
-.pk-win.pk-two {
-  opacity: max(clamp(0, calc((var(--pk-dens, 0.4) - var(--h)) * 20), 0.9), calc(var(--pk-two, 0) * 1));
-}
-.pk-win.pk-two::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  background: radial-gradient(rgba(255, 170, 90, 0.7), transparent 70%);
-  opacity: var(--pk-two, 0);
-}
-@keyframes pk-tw {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(0.6);
-  }
-}
-/* 車燈光帶：只在副歌出現 */
-.pk-car {
-  position: absolute;
-  left: 0;
-  width: 70px;
-  height: 2px;
-  background: linear-gradient(to right, transparent, #fff 80%, #fff);
-  border-radius: 2px;
-  opacity: var(--pk-chorus, 0);
-  animation: pk-run var(--sp) linear var(--dl) infinite;
-}
-.pk-car.pk-red {
-  background: linear-gradient(to left, transparent, #ff3b5c 80%, #ff3b5c);
-  animation-direction: reverse;
-}
-@keyframes pk-run {
-  from {
-    transform: translateX(-80px);
-  }
-  to {
-    transform: translateX(480px);
-  }
-}
-/* 霓虹：邊緣粉紫光，跟著拍子閃 */
-.pk-neon {
-  position: absolute;
-  inset: 0;
-  z-index: 99;
-  box-shadow:
-    inset 0 0 70px rgba(255, 60, 170, calc(var(--pk-pulse, 0) * 0.55)),
-    inset 0 0 160px rgba(120, 60, 255, calc(var(--pk-chorus, 0) * 0.28));
-}
-/* 香檳氣泡 */
-.pk-bubs {
-  position: absolute;
-  inset: 0;
-  z-index: 99;
-  overflow: hidden;
-  opacity: var(--pk-bub, 0);
-}
-.pk-bubs i {
-  position: absolute;
-  bottom: -10px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 235, 255, 0.7);
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
-  animation: pk-up var(--d) linear var(--s) infinite;
-}
-@keyframes pk-up {
-  from {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  to {
-    transform: translate(14px, -720px);
-    opacity: 0;
-  }
-}
-/* 訊息通知：玻璃感，內容是被塗掉的橫條，過一下被劃掉再滑走 */
-.pk-msg {
-  position: absolute;
-  z-index: 99;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  padding: 6px 12px 6px 7px;
-  border-radius: 14px;
-  background: rgba(20, 14, 40, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.75);
-  animation: pk-in 0.35s ease-out both, pk-out 0.4s ease-in calc(var(--life) - 0.4s) both;
-}
-.pk-msg small {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  opacity: 0.7;
-  margin-bottom: 3px;
-}
-.pk-msg em {
-  display: block;
-  height: 5px;
-  margin-top: 3px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.55);
-}
-.pk-msg div {
-  position: relative;
-}
-.pk-msg div::after {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 55%;
-  height: 2px;
-  background: #ff4d8d;
-  width: 0;
-  animation: pk-strike 0.25s ease-out var(--strike) both;
-}
-.pk-av {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #8b5cf6, #ec4899);
-}
-@keyframes pk-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes pk-strike {
-  to {
-    width: calc(100% + 4px);
-  }
-}
-@keyframes pk-out {
-  to {
-    opacity: 0;
-    transform: translateX(46px);
-    filter: blur(3px);
-  }
-}
-/* 全部靜音的空白：整個熄燈 */
-.pk-black {
-  position: absolute;
-  inset: 0;
-  z-index: 99;
-  background: #000;
-  opacity: calc(var(--pk-black, 0) * 0.9);
-}
-.pk-paused *,
-.pk-paused *::after {
-  animation-play-state: paused !important;
-}
-
-/* ----- 精緻版：遠景、東京鐵塔、散景 ----- */
-.pk-far {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 150px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 220, 150, 0.22) 0 2px, transparent 2px 9px) 0 0 / 100% 100% ,
-    linear-gradient(to top, rgba(70, 50, 130, 0.5), rgba(70, 50, 130, 0));
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 26px, transparent 26px 31px);
-  mask: repeating-linear-gradient(90deg, #000 0 26px, transparent 26px 31px);
-  opacity: calc(0.32 * (1 - var(--pk-two, 0)));
-}
-.pk-tower {
-  position: absolute;
-  left: 63%;
-  bottom: 0;
-  width: 58px;
-  height: 196px;
-  overflow: visible;
-  filter: drop-shadow(0 0 calc(5px + var(--pk-pulse, 0) * 9px) rgba(255, 110, 40, calc(0.55 * (1 - var(--pk-two, 0)))));
-}
-.pk-tw-body {
-  fill: rgba(14, 8, 26, 0.96);
-  stroke: rgba(255, 120, 50, calc(0.35 + var(--pk-dens, 0.4) * 0.8));
-  stroke-width: 0.8;
-}
-.pk-tw-lace {
-  fill: none;
-  stroke: rgba(255, 150, 70, calc(0.3 + var(--pk-dens, 0.4) * 0.7));
-  stroke-width: 0.6;
-}
-.pk-tw-beacon {
-  fill: #ff4a3a;
-  animation: pk-beacon 1.6s ease-in-out infinite;
-}
-@keyframes pk-beacon {
-  0%,
-  100% {
-    opacity: 0.2;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.pk-bokeh {
-  position: absolute;
-  inset: 0;
-  z-index: 99;
-  mix-blend-mode: screen;
-  opacity: calc(var(--pk-chorus, 0) * 0.55 * (1 - var(--pk-black, 0)));
-}
-.pk-bokeh i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(2.5px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  animation: pk-drift var(--d) ease-in-out var(--s) infinite alternate;
-}
-.pk-b1 { background: radial-gradient(circle, rgba(255, 90, 190, 0.55), rgba(255, 90, 190, 0.1) 70%); }
-.pk-b2 { background: radial-gradient(circle, rgba(255, 210, 120, 0.5), rgba(255, 210, 120, 0.08) 70%); }
-.pk-b3 { background: radial-gradient(circle, rgba(140, 120, 255, 0.5), rgba(140, 120, 255, 0.08) 70%); }
-@keyframes pk-drift {
-  from {
-    transform: translate(-10px, 8px) scale(0.9);
-  }
-  to {
-    transform: translate(14px, -16px) scale(1.12);
-  }
-}
-.pk-msg small span {
-  float: right;
-  margin-left: 18px;
-  opacity: 0.6;
-  letter-spacing: 0;
-}
-.pk-msg {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* ----- 訊息改成純文字 ----- */
-.pk-msg {
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.82);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
-}
-.pk-msg span {
-  position: relative;
-}
-.pk-msg span::after {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 55%;
-  height: 1.5px;
-  width: 0;
-  background: #ff4d8d;
-  animation: pk-strike 0.25s ease-out var(--strike) both;
-}
-.pk-msg div::after {
-  display: none;
-}
-
-/* 時鐘：在熄燈時也看得見 */
-.pk-clock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 44px;
-  z-index: 100;
-  text-align: center;
-  font-size: 15px;
-  letter-spacing: 0.3em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.72);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-  opacity: calc(1 - var(--pk-outro, 0));
-}
-
 /* ===== 特效｜BAN ===== */
 .bn {
   position: absolute;
@@ -1336,9 +984,205 @@
   letter-spacing: 0.1em;
   cursor: pointer;
 }
+
+/* ===== BAN 升級：審查黑條／音量條／印章／X 膠帶 ===== */
+.bn-cb,
+.bn-tb,
+.bn-ab {
+  position: absolute;
+  z-index: 98;
+  display: none;
+  background: #050506;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+/* 印章 */
+.bn-st {
+  position: absolute;
+  z-index: 98;
+  color: #e8302f;
+  mix-blend-mode: normal;
+}
+.bn-st svg {
+  width: 100%;
+  height: 100%;
+}
+/* X 膠帶 */
+.bn-xa,
+.bn-xb {
+  position: absolute;
+  z-index: 98;
+  display: none;
+  background: repeating-linear-gradient(45deg, #e6c200 0 14px, #151515 14px 28px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
 .bn-paused *,
 .bn-paused *::after {
   animation-play-state: paused !important;
+}
+
+/* ===== 特效｜流れ弾 升級版（bulletfx）：彈孔、瞄準鏡、彈殼、玻璃碎裂 ===== */
+.bf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+}
+.bf canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== 特效｜港区パセリ 新版（minato2） ===== */
+.mn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mn-back,
+.mn-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mn-back {
+  z-index: -1;
+}
+.mn-front {
+  z-index: 97;
+}
+/* 全部靜音：整個播放頁（含封面、歌名、按鈕）蓋上一層黑 */
+.mn-black {
+  position: absolute;
+  inset: 0;
+  z-index: 98;
+  background: #000;
+  opacity: 0;
+}
+
+/* ===== 特效｜明天 升級版（tomorrowfx）：城市剪影、流星、日曆翻頁 ===== */
+.tf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tf-back,
+.tf-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tf-back {
+  z-index: -1;
+}
+.tf-front {
+  z-index: 97;
+}
+/* 右上角的日曆：午夜翻到明天 */
+.tf-cal {
+  position: absolute;
+  z-index: 97;
+  right: 22px;
+  top: 32px;
+  width: 44px;
+  height: 52px;
+  /* 整個日曆縮小：想再小或再大，改這個數字（1 = 原大小） */
+  transform: scale(0.7);
+  transform-origin: top right;
+  font: 700 26px/52px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-align: center;
+  color: var(--tw-ink, #f2f5ff);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+/* 上半比下半亮一點，用顏色分出翻頁的兩半（不畫線，才不會壓到數字） */
+.cf-top,
+.cf-f {
+  background: rgba(255, 255, 255, 0.17);
+}
+.cf-bot,
+.cf-b {
+  background: rgba(255, 255, 255, 0.1);
+}
+.cf-half,
+.cf-face {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.13);
+}
+.cf-top {
+  top: 0;
+  border-radius: 6px 6px 0 0;
+}
+.cf-bot {
+  bottom: 0;
+  border-radius: 0 0 6px 6px;
+}
+.cf-half svg,
+.cf-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.cf-f {
+  top: 0;
+  border-radius: 6px 6px 0 0;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--tf-a, 1));
+}
+.cf-b {
+  bottom: 0;
+  border-radius: 0 0 6px 6px;
+  transform-origin: 50% 0;
+  transform: scaleY(var(--tf-b, 0));
+}
+.tf-cal em {
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  font: 700 8px/1 ui-monospace, Menlo, Consolas, monospace;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+
+/* ===== 特效｜TOKYO SNOW ===== */
+.tk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --sn-fog: 0.3;
+}
+.tk-back,
+.tk-front,
+.tk-fog {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tk-back {
+  z-index: -1;
+}
+/* 結霜的玻璃：邊緣一直是霧的，霧濃的時候整個畫面都糊起來 */
+.tk-fog {
+  z-index: 96;
+  background: radial-gradient(ellipse at center, rgba(205, 225, 250, calc(var(--sn-fog) * 0.05)), rgba(205, 225, 250, calc(var(--sn-fog) * 0.22)));
+  -webkit-backdrop-filter: blur(calc(var(--sn-fog) * 9px));
+  backdrop-filter: blur(calc(var(--sn-fog) * 9px));
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, calc(var(--sn-fog) * var(--sn-fog) * 0.85)) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, calc(var(--sn-fog) * var(--sn-fog) * 0.85)) 0%, #000 100%);
+  box-shadow: inset 0 0 60px rgba(220, 235, 255, calc(var(--sn-fog) * 0.3));
+}
+.tk-front {
+  z-index: 97;
 }
 
 /* ===== 特效｜UDAGAWA GENERATION ===== */
@@ -1447,7 +1291,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 165px;
+  bottom: 176px;
   text-align: center;
   line-height: 0.98;
   opacity: var(--ud-sign, 0);
@@ -1678,4 +1522,308 @@
 .ud-paused .ud-ring,
 .ud-paused .ud-marq {
   opacity: 0 !important;
+}
+
+/* ===== 特效｜紋白蝶 升級版 ===== */
+.b2 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 這一層自己不設 z-index，遠景蝴蝶和光斑的 z-index:-1 才能躲到封面後面 */
+}
+.b2-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.b2-bf {
+  position: absolute;
+  will-change: transform, left, top;
+}
+.b2-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ===== 蠟燭（candle）追加：小火焰、拉炮、最後一句 ===== */
+/* 畫在黑暗的上面（z-index 91），所以全暗時小火焰、最後一句都看得到 */
+.cd-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 91;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cd-paused .cd-rf i,
+.cd-paused .cd-pb,
+.cd-paused .cd-pb i {
+  animation-play-state: paused !important;
+}
+
+/* 封面四周的小火焰（位置、大小、亮度由程式每個畫面寫進去） */
+.cd-ring .cd-rf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.cd-rf i {
+  position: absolute;
+  left: -5px;
+  top: -17px;
+  width: 10px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(
+    ellipse at 50% 78%,
+    #fff7de 0,
+    #ffc65e 34%,
+    #ff7d1e 72%,
+    rgba(255, 90, 20, 0) 100%
+  );
+  box-shadow: 0 0 12px 4px rgba(255, 150, 50, 0.5);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+/* 拉炮的彩帶：外層往中間飛（慢下來），內層先衝上去再垂下來，同時褪成灰色 */
+.cd-pb {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: cd-pb-x var(--dur, 4s) cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+.cd-pb i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  background: currentColor;
+  opacity: 0;
+  animation:
+    cd-pb-y var(--dur, 4s) linear forwards,
+    cd-pb-spin var(--dur, 4s) ease-out forwards,
+    cd-pb-gray 0.7s ease-out forwards;
+}
+@keyframes cd-pb-x {
+  from { translate: 0 0; }
+  to { translate: var(--dx, 0px) 0; }
+}
+@keyframes cd-pb-y {
+  0%   { translate: 0 0; opacity: 0; animation-timing-function: ease-out; }
+  4%   { opacity: 0.95; }
+  16%  { translate: 0 var(--up, -260px); opacity: 0.95; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  82%  { translate: 0 var(--dn, 160px); opacity: 0.75; }
+  100% { translate: 0 var(--dn, 160px); opacity: 0; }
+}
+@keyframes cd-pb-spin {
+  from { rotate: 0deg; }
+  to { rotate: var(--rot, 300deg); }
+}
+@keyframes cd-pb-gray {
+  from { filter: saturate(1) brightness(1); }
+  to { filter: saturate(0) brightness(0.8); }
+}
+
+/* 最後一句：蓋在封面中央。Unhappy → Un 碎掉、h 變 H、字變暖色發光 */
+.cd-final {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 25px;
+  letter-spacing: 0.04em;
+  color: #cdbfa6;
+  text-shadow: 0 0 10px rgba(255, 150, 70, 0.35);
+  opacity: 0;
+  transition:
+    color 0.5s ease-out,
+    text-shadow 0.5s ease-out;
+}
+.cd-final .cd-fu {
+  display: inline-block;
+  width: 1.12em;
+  color: #ff4a60;
+  text-shadow: 0 0 8px rgba(255, 60, 80, 0.7);
+  transition:
+    opacity 0.45s ease-in,
+    transform 0.6s ease-in,
+    filter 0.5s ease-in,
+    width 0.7s ease-in-out 0.25s;
+}
+.cd-final .cd-fh {
+  position: relative;
+  display: inline-block;
+  width: 0.55em;
+  transition: width 0.5s ease-out;
+}
+.cd-final .cd-fh b {
+  font-weight: inherit;
+  transition: opacity 0.4s;
+}
+.cd-final .cd-fh .up {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.cd-final.flipped {
+  color: #fff0d2;
+  text-shadow:
+    0 0 12px rgba(255, 190, 100, 0.95),
+    0 0 30px rgba(255, 140, 50, 0.6);
+}
+.cd-final.flipped .cd-fu {
+  width: 0;
+  opacity: 0;
+  transform: translate(-6px, 26px) rotate(-14deg);
+  filter: blur(4px);
+}
+.cd-final.flipped .cd-fh {
+  width: 0.78em;
+}
+.cd-final.flipped .cd-fh .lo {
+  opacity: 0;
+}
+.cd-final.flipped .cd-fh .up {
+  opacity: 1;
+}
+/* 背景的櫻花樹：模糊、輕輕搖晃（canvas 放在光斑下面） */
+.b2-tree {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  filter: blur(5px);
+  opacity: 1;
+  scale: 1.08;
+  transform-origin: 50% 100%;
+  animation: b2-sway 11s ease-in-out infinite alternate;
+}
+@keyframes b2-sway {
+  from { rotate: -0.8deg; }
+  to { rotate: 0.8deg; }
+}
+
+/* 蠟燭：愛心按鈕換臉時彈一下 */
+.am-np-heart img.cd-heart-pop {
+  animation: cd-heart-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cd-heart-pop {
+  0%   { scale: 1; rotate: 0deg; }
+  35%  { scale: 1.5; rotate: -9deg; }
+  70%  { scale: 0.92; rotate: 4deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+
+/* 愛心按鈕：Un 碎掉那一刻的暖色光暈 */
+.cd-halo {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cd-halo::before,
+.cd-halo::after {
+  content: "";
+  position: absolute;
+  left: -42px;
+  top: -42px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.cd-halo::before {
+  background: radial-gradient(circle, rgba(255, 224, 160, 0.9) 0, rgba(255, 160, 70, 0.45) 34%, rgba(255, 140, 50, 0) 68%);
+}
+.cd-halo::after {
+  border: 1.5px solid rgba(255, 220, 150, 0.85);
+}
+.cd-halo.go::before {
+  animation: cd-halo 1.5s ease-out both;
+}
+.cd-halo.go::after {
+  animation: cd-halo-ring 1.5s ease-out both;
+}
+@keyframes cd-halo {
+  0%   { opacity: 0; scale: 0.15; }
+  14%  { opacity: 1; }
+  100% { opacity: 0; scale: 1.5; }
+}
+@keyframes cd-halo-ring {
+  0%   { opacity: 0.9; scale: 0.1; }
+  100% { opacity: 0; scale: 1.1; }
+}
+.cd-paused .cd-halo::before,
+.cd-paused .cd-halo::after {
+  animation-play-state: paused !important;
+}
+
+/* 笑臉碎掉（進副歌）：六片碎片往外飛、掉下去；哭臉稍後浮出來 */
+.cd-shatter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cd-shatter i {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  background-size: 100% 100%;
+  animation: cd-shard 0.95s cubic-bezier(0.3, 0, 0.7, 1) both;
+}
+@keyframes cd-shard {
+  0%   { translate: 0 0; rotate: 0deg; opacity: 1; }
+  70%  { opacity: 1; }
+  100% { translate: var(--dx) var(--dy); rotate: var(--rot); opacity: 0; }
+}
+.cd-paused .cd-shatter i {
+  animation-play-state: paused !important;
+}
+.am-np-heart img.cd-heart-in {
+  animation: cd-heart-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+@keyframes cd-heart-in {
+  from { opacity: 0; scale: 0.5; }
+  to   { opacity: 1; scale: 1; }
+}
+
+/* 蝴蝶的翅膀、翅脈、身體、觸角（夜晚版：線條和身體用淡色） */
+.b2-w {
+  fill-opacity: 0.88;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 0.45;
+  stroke-linejoin: round;
+}
+.b2-vein {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 0.35;
+  stroke-linecap: round;
+}
+.b2-body {
+  fill: #efe6ee;
+}
+.b2-ant {
+  fill: none;
+  stroke: #efe6ee;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+}
+.b2-wings {
+  transform-origin: 50px 40px;
 }

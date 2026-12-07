@@ -1,0 +1,44 @@
+{
+  "end": 203,
+  "lands": [
+    [
+      29,
+      10,
+      5,
+      0.2,
+      0
+    ],
+    [
+      33,
+      8,
+      7,
+      0.82,
+      0.02
+    ],
+    [
+      161,
+      12,
+      8,
+      0.5,
+      0
+    ],
+    [
+      165,
+      9,
+      2,
+      0.88,
+      0.04
+    ],
+    [
+      202.5,
+      8.5,
+      12,
+      0.5,
+      0
+    ]
+  ],
+  "energy": {
+    "step": 0.5,
+    "data": "AAAAAAABAAABFMSYdgkqstuuqomnmnomnpsuutsrsrrsttsttsrqomkifdbbZYaaaccaaaYWUWUTVUTVXXWYabehjikmmjlkjhjkllpooqttttutvvxwxvuuuuuttsstuuuuuux235679///++854421000034569+///+8998887799976665556666320yxvsqpnlkifceffghjkmmkiijiikkkmnnmnmlnpoqqsstsppqrrrrrqtvwvvvvx2456899///++76453111z00447+98+987877777888756766589+/91xurnmgeflnpqqqtvusssolfXQJGDAAAAELQUXahqx1278///////98886655687768678889995431ywusqrssstssstrpqponlieYNAAAAAAAAAA"
+  }
+}

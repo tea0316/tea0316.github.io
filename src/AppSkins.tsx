@@ -731,6 +731,13 @@ export function WhatsAppSkin(p: SkinProps) {
     </div>
   );
 }
+// Reels 每次重新整理都隨機排序（同一次開啟期間順序固定）
+const reelKeys = new Map<string, number>();
+const reelKey = (id: string) => {
+  if (!reelKeys.has(id)) reelKeys.set(id, Math.random());
+  return reelKeys.get(id)!;
+};
+
 const IG_OTHER = [
   "限時動態", "Story", "私訊", "私信", "Reels", "個人主頁", "个人主页", "珍藏",
 ];
@@ -822,7 +829,11 @@ function IgCarousel({ item }: { item: Item }) {
   );
 }
 const igCount = (n: number) =>
-  n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "萬" : String(n);
+  n >= 1000000
+    ? (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M"
+    : n >= 1000
+      ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k"
+      : String(n);
 
 function IgReel({
   item,
@@ -870,9 +881,9 @@ useEffect(() => {
     return () => io.disconnect();
   }, []);
 
-  const likes = Math.max(
+    const likes = Math.max(
   0,
-  item.likes + (liked ? 1 : 0) - (item.meta?.liked === "1" ? 1 : 0),
+  item.likes + (liked ? 1 : 0) - (item.meta?.liked !== "0" ? 1 : 0),
 );
    return (
     <div className="igr" ref={box}>
@@ -922,10 +933,6 @@ useEffect(() => {
           <strong>{item.sender}</strong>
         </div>
         {item.body && <p>{item.body}</p>}
-        <div className="igr-audio">
-          <Music size={16} />
-          <span>{item.meta?.audio || item.sender + " · 原創音訊"}</span>
-        </div>
       </div>
     </div>
   );
@@ -1154,7 +1161,7 @@ export function InstagramSkin(p: SkinProps) {
 const [unliked, setUnliked] = useSkinState<string[]>(p, "unliked", []);
 const isLiked = (id: string) => !unliked.includes(id);
 const [flipped, setFlipped] = useSkinState<string[]>(p, "reelFlip", []);
-const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id);
+const reelLiked = (i: Item) => (i.meta.liked !== "0") !== flipped.includes(i.id);
   const [followList, setFollowList] = useState<"followers" | "following" | null>(null);
   const [chatLog, setChatLog] = useSkinState<string[]>(p, "chats", []);
   const { playing: musicOn } = usePlayer();
@@ -1226,7 +1233,9 @@ const reelLiked = (i: Item) => (i.meta.liked === "1") !== flipped.includes(i.id)
 
   const inFolder = (i: Item, names: string[]) => names.includes(i.folder);
   const dms = p.items.filter((i) => inFolder(i, ["私訊", "私信"]));
-  const reels = p.items.filter((i) => inFolder(i, ["Reels"]));
+    const reels = p.items
+    .filter((i) => inFolder(i, ["Reels"]))
+    .sort((a, b) => reelKey(a.id) - reelKey(b.id));
   const savedPosts = p.items.filter((i) => inFolder(i, ["珍藏"]));
   const profile = p.items.find((i) => inFolder(i, ["個人主頁", "个人主页"]));
   const posts = p.items.filter(
@@ -1311,9 +1320,6 @@ const myPosts = posts.filter((i) => i.sender === handle);
         </button>
       </div>
       <div className="igx-caption">
-        <strong>
-          {Math.max(0, i.likes - (isLiked(i.id) ? 0 : 1))} 個讚
-        </strong>
         <p>
           <b>{i.sender}</b> {i.body}
         </p>

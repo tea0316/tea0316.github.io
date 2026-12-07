@@ -2,6 +2,7 @@ import {
   Fragment,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -10,10 +11,23 @@ import {
 import { createPortal } from "react-dom";
 import "./amEffects.css";
 import { CUE_OFFSET, crossed, useAudioClock, useCue } from "./amCue";
-import { flameAt, type CandleCue } from "./amCandle";
+import {
+  RING_N,
+  activeTexts,
+  finalAt,
+  flameAt,
+  planTexts,
+  ringAt,
+  type CTextEv,
+  type CandleCue,
+} from "./amCandle";
 import { chapterAt, clockText, skyAt, type DawnCue } from "./amDawn";
-import { DEFAULT_NIGHT_CUE, NIGHT_WORDS, clockAt, msgGap, nightAt, wordSet, type NightCue } from "./amNight";
-import { DEFAULT_BAN_CUE, banAt, type BanCue } from "./amBan";
+import { DEFAULT_BAN_CUE, banAt, bnUpdate, stampCount, type BanCue } from "./amBan";
+import { BF_COUNT, DEFAULT_BUTTERFLY_CUE, bfUpdate, type ButterflyCue } from "./amButterfly";
+import { DEFAULT_TFX_CUE, tfxAt, tfxDraw } from "./amTomorrow";
+import { DEFAULT_MINATO_CUE, minatoAt, mnDraw, type MinatoCue } from "./amMinato";
+import { bfDraw, type BulletCue } from "./amBullet";
+import { DEFAULT_SNOW_CUE, snowAt, tkDraw, type SnowCue } from "./amTokyo";
 import { DEFAULT_UD_CUE, udAt, type UdCue } from "./amUd";
 import { playerTime, playerToggle, usePlayer } from "../player";
 
@@ -54,114 +68,31 @@ function Snow() {
   );
 }
 
-// 蝴蝶：13 隻，每隻不同顏色（發光剪影）
-// 飛行方式：每隻都是「隨機亂飛」——一邊前進、一邊隨機轉彎，飛出畫面邊緣會自己轉回來，
-// 沒有固定路線，不會重複折返。
-const BUTTERFLY_COLORS = [
-  "#f19db5", "#7ec8ff", "#b58bff", "#ffd166", "#7be0b0", "#ff9f6b", "#6ea8ff",
-  "#ff7eb6", "#9be564", "#c7a6ff", "#5fd4e8", "#ffb3c7", "#f6c453",
+// 蝴蝶（butterfly2）：13 隻，每隻不同顏色（發光剪影），飛行與數量由 amButterfly.ts 計算
+// 每隻蝴蝶的顏色：[翅膀根部, 翅尖]，翅膀由前者漸層到後者；身體每隻都是同一個固定色（amEffects.css 的 .b2-body）
+const BUTTERFLY_COLORS: [string, string][] = [
+  ["#0570c2", "#0570c2"], // 1：15/15
+  ["#a63688", "#a63688"], // 2：7/7
+  ["#8a51b3", "#8a51b3"], // 3：11/11
+  ["#fff005", "#99d1fe"], // 4：4/6
+  ["#ffc7d6", "#93ea75"], // 5：2/12
+  ["#fb3ee0", "#0570c2"], // 6：13/15
+  ["#99d1fe", "#99d1fe"], // 7：6/6
+  ["#FEFFFD", "#8a51b3"], // 8：1/11
+  ["#fc9b04", "#fc9b04"], // 9：14/14
+  ["#00b710", "#fff005"], // 10：3/4
+  ["#e12531", "#0570c2"], // 11：5/15
+  ["#fff005", "#ff94e1"], // 12：4/8
+  ["#FEFFFD", "#00b710"], // 13：1/3
 ];
-const SIZES = BUTTERFLY_COLORS.map((_, i) => 30 + ((i * 7) % 7) * 6); // 30~66px，大小不一
 
 // 一隻蝴蝶的翅膀（右半邊，左半邊用鏡像）
-const WING_UPPER = "M50 38 C56 20 70 6 90 3 C99 3 96 18 88 30 C82 38 66 42 50 42 Z";
-const WING_LOWER = "M50 42 C64 44 80 48 84 58 C86 69 72 75 64 66 C58 60 54 52 50 46 Z";
-
-function Butterflies() {
-  const box = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const nodes = Array.from(el.children) as HTMLElement[];
-    // 位置用「畫面的百分比」(0~1) 記錄，不管手機被縮放成多大都一樣；
-    // 速度以手機原始尺寸 393×852 計算。
-    const PW = 393;
-    const PH = 852;
-    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-
-    // 每隻的狀態：位置 x,y（0~1）、飛行方向 a（弧度）、速度、目前轉彎的快慢
-    const s = nodes.map(() => ({
-      x: rnd(0, 1),
-      y: rnd(0, 1),
-      a: rnd(0, Math.PI * 2),
-      speed: rnd(28, 60), // 每秒飛幾個 px
-      turn: 0,
-      turnLeft: 0,
-      phase: rnd(0, 10),
-    }));
-
-    const place = (i: number, t: number) => {
-      const o = s[i];
-      // 身體朝向 = 飛行方向，再加一點左右晃動
-      const face = o.a + Math.PI / 2 + Math.sin(t * 3 + o.phase) * 0.25;
-      nodes[i].style.left = `${o.x * 100}%`;
-      nodes[i].style.top = `${o.y * 100}%`;
-      nodes[i].style.transform = `translate(-50%, -50%) rotate(${face}rad)`;
-    };
-    s.forEach((_, i) => place(i, 0));
-
-    let raf = 0;
-    let last = performance.now();
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      s.forEach((o, i) => {
-        // 每隔一小段時間，隨機決定往左或往右轉多少
-        o.turnLeft -= dt;
-        if (o.turnLeft <= 0) {
-          o.turn = rnd(-2.2, 2.2); // 轉彎速度（弧度/秒）
-          o.turnLeft = rnd(0.4, 1.6);
-          o.speed = rnd(28, 60);
-        }
-        o.a += o.turn * dt;
-        // 飛太靠近或超出邊緣時，慢慢轉回畫面中央
-        const mx = 30 / PW;
-        const my = 30 / PH;
-        if (o.x < -mx || o.x > 1 + mx || o.y < -my || o.y > 1 + my) {
-          const want = Math.atan2((0.5 - o.y) * PH, (0.5 - o.x) * PW);
-          let d = want - o.a;
-          d = Math.atan2(Math.sin(d), Math.cos(d));
-          o.a += Math.max(-3 * dt, Math.min(3 * dt, d));
-        }
-        o.x += (Math.cos(o.a) * o.speed * dt) / PW;
-        o.y += (Math.sin(o.a) * o.speed * dt) / PH;
-        place(i, now / 1000);
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  return (
-    <div className="bf-container" ref={box}>
-      {BUTTERFLY_COLORS.map((color, i) => {
-        const size = SIZES[i];
-        const style = {
-          width: size,
-          height: size * 0.8,
-          color,
-          "--flap": `${0.5 + ((i * 3) % 5) * 0.08}s`,
-        } as CSSProperties;
-        return (
-          <div key={i} className="bf" style={style}>
-            <svg className="bf-svg" viewBox="0 0 100 80" fill="currentColor">
-              <g className="bf-wing">
-                <path d={WING_UPPER} />
-                <path d={WING_LOWER} />
-              </g>
-              <g className="bf-wing" transform="translate(100 0) scale(-1 1)">
-                <path d={WING_UPPER} />
-                <path d={WING_LOWER} />
-              </g>
-            </svg>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+const WING_UPPER = "M50 41 C50 31 57 15 72 7 C83 1 94 2 97 6 C99 11 95 21 89 29 C82 36 69 40 56 42.5 Z";
+const WING_LOWER = "M50 43 C60 42 73 45 80 53 C84 58 85 66 79 69.5 C76 66 74 71 70 69 C66 71 62 65 58 58 C54 52 51 48 50 46 Z";
+// 翅脈：從翅膀根部呈放射狀散開的細線（讓翅膀看起來有質感，不像塗色的圖案）
+const VEINS_UPPER = "M50 41 C62 30 78 14 93 6 M50 41.500 C66 31 82 20 96 11 M50 42 C68 34 84 28 94 20 M50 42.500 C66 38 80 36 90 30 M50 43 C62 41 72 40 80 37";
+const VEINS_LOWER = "M50 44 C62 46 74 49 83 56 M50 44.500 C60 49 72 57 80 66 M50 45 C56 52 63 61 70 68.500 M50 45.500 C54 51 57 57 61 63";
+const pale = (hex: string) => hex; // 顏色照你指定的，不調淡
 
 // ======================================================================
 // 流れ弾：中彈裂痕、流彈、紅色暗角
@@ -455,7 +386,7 @@ function BulletShot() {
 
 // ---- 跟著節拍版：讀「節拍資料檔」，每一拍暗角脈動、每 4 拍打一發，
 //      靜音段落安靜下來，音樂重新進來時大爆發 ----
-function BulletBeat({ cueUrl }: { cueUrl: string }) {
+function BulletBeat({ cueUrl, noShots = false }: { cueUrl: string; noShots?: boolean }) {
   const cue = useCue(cueUrl);
   const box = useRef<HTMLDivElement>(null);
   const [shots, setShots] = useState<Shot[]>([]);
@@ -474,6 +405,11 @@ function BulletBeat({ cueUrl }: { cueUrl: string }) {
   }, []);
 
   const addShot = (dur: number, big = false) => {
+    if (noShots) {
+      // 升級版（bulletfx）：不畫隨機裂痕，只保留命中時的震動
+      window.setTimeout(() => shake(box.current, big), dur * 1000);
+      return;
+    }
     const s = makeShot(++idRef.current, dur);
     setShots((prev) => [...prev.slice(-5), s]);
     window.setTimeout(() => shake(box.current, big), dur * 1000);
@@ -658,38 +594,32 @@ function Moon() {
 // 蠟燭（candle）：Unhappy birthday 構文
 // 用法：music.json 的 meta 寫
 //   "effect": "candle", "cue": "/applemusic/unhappy.cue.json"
-// 畫面：燈「啪」一聲關掉 → 封面周圍亮起搖晃的燭光 → 灰色彩帶慢慢掉、
-//       「Happy birthday」一句句浮上來再一個字一個字消失（偶爾閃成 Unhappy）
-//       → 指定的時間火被吹歪 → 最後一個時間點吹熄，一縷白煙，再慢慢重新點亮
-//       → 暫停時火焰凝住不動
-// 吹歪、吹熄的時間寫在 cue 檔（flare / bend / out）
+// 畫面：燈「啪」一聲關掉 → 封面中央亮起搖晃的燭光，灰色彩帶慢慢掉
+//   主歌：淡淡的「Happy birthday」一句句浮上來、一個字一個字消失
+//   副歌：封面四周亮起一圈小火焰、火光像不安的呼吸，浮上來的句子變成「Unhappy…」
+//         （開頭的 Un 會閃一下）；副歌結束被一口氣吹滅，中間的火被吹歪
+//   拉炮那一句：兩邊「啪」地噴出彩帶，馬上褪成灰色、軟軟垂下來
+//   最後一段副歌：小火焰一根根熄掉，只剩一根；
+//   最後一句：封面上「Unhappy birthday to me」的 Un 碎掉、變成「Happy birthday to me」，火猛然亮起
+//   音樂停止：火被吹熄、一縷白煙，再慢慢重新點亮；暫停時火焰與動畫都凝住
+// 所有時間（吹歪、吹熄、副歌、拉炮、最後一句）都寫在 cue 檔，見 amCandle.ts 開頭的說明
 // ======================================================================
 
 // 掉落的彩帶、紙花的顏色（灰、黑灰、暗紅）
 const DEBRIS_COLORS = ["#A4378A", "#0073C6", "#d63030", "#9a9aa0"];
-// 浮上來的句子，想加就加
-const CANDLE_TEXTS = ["Happy birthday", "Happy birthday to you", "Happy birthday…"];
-const GLITCH_TEXT = "Unhappy birthday";
+// 拉炮彩帶一開始的顏色（會很快褪成灰色）
+const POP_COLORS = ["#c9a14a", "#b4527a", "#4c8fb8", "#a8a8ad"];
 
-type CText = { id: number; text: string; glitch: boolean; x: number; y: number; size: number };
-const makeCText = (id: number): CText => ({
-  id,
-  text: CANDLE_TEXTS[(id - 1) % CANDLE_TEXTS.length],
-  glitch: id % 3 === 0, // 每第 3 句會閃成 Unhappy
-  x: rr(6, 46),
-  y: rr(14, 76),
-  size: rr(15, 21),
-});
-
-function CandleText({ c }: { c: CText }) {
-  const chars = Array.from(c.glitch ? GLITCH_TEXT : c.text);
+function CandleText({ ev }: { ev: CTextEv }) {
+  const chars = Array.from(ev.text);
   const step = 2.6 / chars.length; // 字與字消失的間隔
+  const un = ev.kind === "un";
   return (
-    <div className="cd-text" style={{ left: `${f1(c.x)}%`, top: `${f1(c.y)}%`, fontSize: c.size }}>
+    <div className="cd-text" style={{ left: `${f1(ev.x)}%`, top: `${f1(ev.y)}%`, fontSize: ev.size }}>
       {chars.map((ch, i) => (
         <b
           key={i}
-          className={c.glitch && i < 2 ? "cd-un" : undefined}
+          className={un && i < 2 ? "cd-un" : undefined}
           style={{ "--d": `${f1(3.4 + i * step)}s` } as CSSProperties}
         >
           {ch}
@@ -741,7 +671,66 @@ function CandleDebris() {
   );
 }
 
+// 拉炮：左右兩邊各噴一把彩帶，往中間飛一下就軟掉、褪成灰色垂下來
+const POP_BITS = Array.from({ length: 44 }, (_, i) => {
+  const r = (k: number) => {
+    const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const side = i % 2 ? 1 : -1; // -1 = 左邊的拉炮，1 = 右邊的
+  return {
+    side,
+    dx: -side * (50 + r(1) * 170), // 往中間噴
+    up: 200 + r(2) * 190, // 衝多高
+    down: 90 + r(3) * 170, // 最後垂到起點下面多少
+    w: 4 + r(4) * 4,
+    h: 10 + r(5) * 12,
+    rot: (r(6) - 0.5) * 900,
+    color: POP_COLORS[i % POP_COLORS.length],
+    dur: 3.4 + r(7) * 1.6,
+  };
+});
+
+function CandlePop() {
+  return (
+    <>
+      {POP_BITS.map((b, i) => (
+        <span
+          key={i}
+          className="cd-pb"
+          style={
+            {
+              left: b.side < 0 ? "7%" : "93%",
+              top: "84%",
+              "--dx": `${f1(b.dx)}px`,
+              "--up": `${f1(-b.up)}px`,
+              "--dn": `${f1(b.down)}px`,
+              "--rot": `${f1(b.rot)}deg`,
+              "--dur": `${f1(b.dur)}s`,
+            } as CSSProperties
+          }
+        >
+          <i style={{ width: b.w, height: b.h, color: b.color }} />
+        </span>
+      ))}
+    </>
+  );
+}
+
 type Smoke = { id: number; x: number; y: number; big: boolean };
+
+// 封面四周的小火焰座標：沿著封面外面一圈的長方形等距排開（從正上方開始，順時針）
+function perimPoint(d: number, W: number, H: number): [number, number] {
+  const per = 2 * (W + H);
+  let s = (((d + W / 2) % per) + per) % per;
+  if (s < W) return [s, 0];
+  s -= W;
+  if (s < H) return [W, s];
+  s -= H;
+  if (s < W) return [W - s, H];
+  s -= W;
+  return [0, H - s];
+}
 
 function Candle({ cueUrl }: { cueUrl: string }) {
   const cue = useCue<CandleCue>(cueUrl);
@@ -750,11 +739,19 @@ function Candle({ cueUrl }: { cueUrl: string }) {
   playingRef.current = playing;
   const cueRef = useRef(cue);
   cueRef.current = cue;
+  const plan = useMemo(() => planTexts(cue), [cue]);
+  const planRef = useRef(plan);
+  planRef.current = plan;
   const box = useRef<HTMLDivElement>(null);
   const idRef = useRef(0);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const finalRef = useRef<HTMLDivElement>(null);
   const [smokes, setSmokes] = useState<Smoke[]>([]);
+  const [pops, setPops] = useState<number[]>([]);
+  const [shards, setShards] = useState<{ id: number; x: number; y: number; src: string }[]>([]);
+  const haloRef = useRef<HTMLDivElement>(null);
+  const [texts, setTexts] = useState<CTextEv[]>([]);
   const [screenEl, setScreenEl] = useState<HTMLElement | null>(null);
-  const texts = useSpawn(makeCText, 3500, 6500, 7600, 3, undefined, 1500);
 
   useEffect(() => {
     const el = box.current;
@@ -784,10 +781,25 @@ function Candle({ cueUrl }: { cueUrl: string }) {
       );
     };
 
+    // 拉炮：噴一把彩帶，6 秒後收掉
+    const pop = () => {
+      const id = ++idRef.current;
+      setPops((prev) => [...prev.slice(-1), id]);
+      window.setTimeout(() => setPops((prev) => prev.filter((v) => v !== id)), 6000);
+    };
+
+    // 愛心按鈕的位置（相對於整個手機畫面）
+    const heartPos = (h: HTMLElement) => {
+      const er = screen.getBoundingClientRect();
+      const sx = er.width / (screen.offsetWidth || 1);
+      const r = h.getBoundingClientRect();
+      return { x: (r.left + r.width / 2 - er.left) / sx, y: (r.top + r.height / 2 - er.top) / sx };
+    };
     const born = performance.now();
     let last = born;
     let nt = 0; // 火焰搖晃用的時鐘，暫停時不走，火就凝住
     let prevT = playerTime() + CUE_OFFSET;
+    let textKey = "";
     let raf = 0;
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
@@ -796,38 +808,143 @@ function Candle({ cueUrl }: { cueUrl: string }) {
       const t = playerTime() + CUE_OFFSET;
       const c = cueRef.current;
 
-      // 吹歪開始、吹熄的瞬間：冒煙
+      // 吹歪開始、吹熄的瞬間：冒煙；拉炮的瞬間：噴彩帶
       if (c) {
         if (c.out && crossed(c.out, prevT, t).length) puff(true);
         if (c.bend && crossed(c.bend.map((b) => b[0]), prevT, t).length) puff(false);
+        if (c.pops && crossed(c.pops, prevT, t).length) pop();
       }
       prevT = t;
 
+      // 浮上來的句子：照時間表，現在該出現哪幾句（拖動進度條也會對）
+      const act = activeTexts(planRef.current, t);
+      const key = act.map((e) => e.id).join(",");
+      if (key !== textKey) {
+        textKey = key;
+        setTexts(act);
+      }
+
       const flame = flameAt(t, (now - born) / 1000, nt, c);
 
-      // 光源放在封面中央
+      // 光源放在封面中央；順便量出封面位置（小火焰、最後一句都跟著封面）
       let cx = 50;
       let cy = 38;
       const cover = screen.querySelector<HTMLElement>(".am-np-cover");
       const sr = screen.getBoundingClientRect();
+      const sx = sr.width / (screen.offsetWidth || 1);
+      let cl = 0;
+      let ct = 0;
+      let cw = 0;
+      let ch = 0;
       if (cover && sr.width) {
         const r = cover.getBoundingClientRect();
         cx = ((r.left + r.width / 2 - sr.left) / sr.width) * 100;
         cy = ((r.top + r.height / 2 - sr.top) / sr.height) * 100;
+        cl = (r.left - sr.left) / sx;
+        ct = (r.top - sr.top) / sx;
+        cw = r.width / sx;
+        ch = r.height / sx;
       }
       const L = flame.level;
       const st = screen.style;
       st.setProperty("--cd-x", f1(cx + flame.lean) + "%");
       st.setProperty("--cd-y", f1(cy) + "%");
-      st.setProperty("--cd-r", f1(420 * Math.pow(L, 0.75)) + "px"); // 光照範圍
+      st.setProperty("--cd-r", f1(420 * Math.pow(L, 0.75)) + "px"); // 光照範圍（副歌時跟著呼吸）
       st.setProperty("--cd-a", (0.95 - 0.31 * Math.min(1, L)).toFixed(3)); // 暗處有多暗
       st.setProperty("--cd-i", L.toFixed(3)); // 暖色光暈的強度
+
+      // 封面四周的小火焰
+      const ringEl = ringRef.current;
+      if (ringEl && cw) {
+        const ring = ringAt(t, nt, c);
+        const pad = 24;
+        const W = cw + pad * 2;
+        const H = ch + pad * 2;
+        const per = 2 * (W + H);
+        for (let i = 0; i < ring.length; i++) {
+          const node = ringEl.children[i] as HTMLElement | undefined;
+          if (!node) continue;
+          const [px, py] = perimPoint((i / ring.length) * per, W, H);
+          node.style.transform = `translate(${f1(cl - pad + px)}px, ${f1(ct - pad + py)}px)`;
+          const fl = node.firstElementChild as HTMLElement | null;
+          if (fl) {
+            fl.style.opacity = ring[i].o.toFixed(3);
+            fl.style.transform = `rotate(${f1(ring[i].lean)}deg) scale(${ring[i].s.toFixed(3)})`;
+          }
+        }
+      }
+
+      // 最後一句
+      const fin = finalRef.current;
+      if (fin) {
+        const f = finalAt(t, c);
+        fin.style.opacity = f.op.toFixed(3);
+        fin.style.left = `${f1(cl + cw / 2)}px`;
+        fin.style.top = `${f1(ct + ch / 2)}px`;
+        fin.classList.toggle("flipped", f.flipped);
+      }
+
+      // 愛心按鈕：music.json 的 egg 設成 /ubh2.png（笑臉），這裡讓它跟著歌詞換臉：
+      // 副歌＝哭臉（ubh1），其他＝笑臉（ubh2）；每次換臉彈一下。最後一句 Un 碎掉那一刻變回笑臉
+      const heart = screen.querySelector<HTMLImageElement>(".am-np-heart img");
+      if (heart) {
+        if (!heart.dataset.ubh) {
+          heart.dataset.ubh = heart.src;
+          heart.style.width = "40px";
+          heart.style.height = "40px";
+          for (const n of [1, 2]) new Image().src = heart.src.replace(/ubh[12]/, `ubh${n}`); // 先載入，換臉不會閃
+        }
+        const face = (c?.chorus ?? []).some(([x, y]) => t >= x && t < y) ? 1 : 2;
+        if (heart.dataset.face !== String(face)) {
+          const first = heart.dataset.face === undefined;
+          heart.dataset.face = String(face);
+          const oldSrc = heart.src;
+          heart.src = (heart.dataset.ubh as string).replace(/ubh[12]/, `ubh${face}`);
+          if (!first) {
+            heart.classList.remove("cd-heart-pop", "cd-heart-in");
+            void heart.offsetWidth; // 讓動畫可以重新播放
+            if (face === 1) {
+              // 笑臉碎掉：碎片往四周飛、掉下去，哭臉稍後浮出來
+              const p = heartPos(heart);
+              const id = ++idRef.current;
+              setShards((prev) => [...prev.slice(-1), { id, x: p.x, y: p.y, src: oldSrc }]);
+              window.setTimeout(() => setShards((prev) => prev.filter((v) => v.id !== id)), 1200);
+              heart.classList.add("cd-heart-in");
+            } else {
+              heart.classList.add("cd-heart-pop");
+            }
+            // 最後一句 Un 碎掉、哭臉變回笑臉的那一刻：暖色光暈從愛心擴散出去
+            const halo = haloRef.current;
+            if (halo && face === 2 && c?.flip != null && Math.abs(t - c.flip) < 2) {
+              const p = heartPos(heart);
+              halo.style.left = `${f1(p.x)}px`;
+              halo.style.top = `${f1(p.y)}px`;
+              halo.classList.remove("go");
+              void halo.offsetWidth;
+              halo.classList.add("go");
+            }
+          }
+        }
+        // 燈被吹熄時，臉跟著暗下去；火慢慢重新點亮時再亮回來
+        const dim = 0.28 + 0.72 * Math.min(1, L);
+        heart.style.filter = dim < 0.995 ? `brightness(${dim.toFixed(3)})` : "";
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);
+      const heart = screen.querySelector<HTMLImageElement>(".am-np-heart img");
+      if (heart && heart.dataset.ubh) {
+        heart.style.filter = "";
+        heart.src = heart.dataset.ubh;
+        heart.style.width = "32px";
+        heart.style.height = "32px";
+        heart.classList.remove("cd-heart-pop", "cd-heart-in");
+        delete heart.dataset.ubh;
+        delete heart.dataset.face;
+      }
       screen.classList.remove("am-cd");
       ["--cd-x", "--cd-y", "--cd-r", "--cd-a", "--cd-i"].forEach((k) =>
         screen.style.removeProperty(k),
@@ -835,31 +952,77 @@ function Candle({ cueUrl }: { cueUrl: string }) {
     };
   }, []);
 
+  const paused = playing ? "" : " cd-paused";
   return (
-    <div className={"cd-container" + (playing ? "" : " cd-paused")} ref={box}>
+    <div className={"cd-container" + paused} ref={box}>
       <CandleDebris />
-      {texts.map((c) => (
-        <CandleText key={c.id} c={c} />
+      {texts.map((e) => (
+        <CandleText key={e.id} ev={e} />
       ))}
       {screenEl &&
         createPortal(
           <>
             <div className="cd-glow" />
-            <div className={"cd-smoke-layer" + (playing ? "" : " cd-paused")}>
-            {smokes.map((s) => (
-              <div
-                key={s.id}
-                className={"cd-smoke" + (s.big ? " big" : "")}
-                style={{ left: s.x, top: s.y }}
-              >
-                {Array.from({ length: s.big ? 7 : 3 }, (_, i) => (
-                  <i
-                    key={i}
-                    style={{ "--i": i, "--sw": `${(i % 2 ? -1 : 1) * (8 + i * 5)}px` } as CSSProperties}
-                  />
+            <div className={"cd-fx-layer" + paused}>
+              <div className="cd-ring" ref={ringRef}>
+                {Array.from({ length: RING_N }, (_, i) => (
+                  <div key={i} className="cd-rf">
+                    <i />
+                  </div>
                 ))}
               </div>
-            ))}
+              {pops.map((id) => (
+                <CandlePop key={id} />
+              ))}
+              <div ref={haloRef} className="cd-halo" />
+              {shards.map((sh) => (
+                <div key={sh.id} className="cd-shatter" style={{ left: sh.x, top: sh.y }}>
+                  {Array.from({ length: 6 }, (_, i) => {
+                    const a0 = (i / 6) * Math.PI * 2;
+                    const a1 = ((i + 1) / 6) * Math.PI * 2;
+                    const mid = (a0 + a1) / 2;
+                    const pt = (a: number) => `${Math.round(50 + Math.cos(a) * 90)}% ${Math.round(50 + Math.sin(a) * 90)}%`;
+                    return (
+                      <i
+                        key={i}
+                        style={
+                          {
+                            backgroundImage: `url("${sh.src}")`,
+                            clipPath: `polygon(50% 50%, ${pt(a0)}, ${pt(a1)})`,
+                            "--dx": `${Math.round(Math.cos(mid) * (14 + (i % 3) * 5))}px`,
+                            "--dy": `${Math.round(Math.sin(mid) * (14 + (i % 3) * 5)) + 34}px`,
+                            "--rot": `${(i % 2 ? 1 : -1) * (40 + i * 22)}deg`,
+                          } as CSSProperties
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+              <div className="cd-final" ref={finalRef}>
+                <span className="cd-fu">Un</span>
+                <span className="cd-fh">
+                  <b className="lo">h</b>
+                  <b className="up">H</b>
+                </span>
+                <span>appy birthday to me</span>
+              </div>
+            </div>
+            <div className={"cd-smoke-layer" + paused}>
+              {smokes.map((s) => (
+                <div
+                  key={s.id}
+                  className={"cd-smoke" + (s.big ? " big" : "")}
+                  style={{ left: s.x, top: s.y }}
+                >
+                  {Array.from({ length: s.big ? 7 : 3 }, (_, i) => (
+                    <i
+                      key={i}
+                      style={{ "--i": i, "--sw": `${(i % 2 ? -1 : 1) * (8 + i * 5)}px` } as CSSProperties}
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </>,
           screenEl,
@@ -1073,223 +1236,6 @@ function Tomorrow({ cueUrl }: { cueUrl: string }) {
 }
 
 // ======================================================================
-// 港區夜景：夜景高樓＋手機訊息被刪除＋香檳氣泡／霓虹（港区パセリ）
-//   "effect": "minato", "cue": "/applemusic/minato.cue.json"
-// ======================================================================
-type NightMsg = { id: number; word: string; x: number; y: number; life: number; strike: number; w: number[] };
-
-const CITY = (() => {
-  const out: { x: number; w: number; h: number; wins: { c: number; r: number; v: number; two: number }[] }[] = [];
-  let x = -2;
-  let i = 0;
-  while (x < 100) {
-    const w = 7 + ((i * 5) % 6);
-    const h = 70 + ((i * 53) % 120);
-    const rows = Math.floor(h / 15);
-    const wins: { c: number; r: number; v: number; two: number }[] = [];
-    for (let r = 0; r < rows; r++)
-      for (let c = 0; c < 2; c++) {
-        const v = ((i * 131 + r * 37 + c * 71) % 100) / 100;
-        wins.push({ c, r, v, two: 0 });
-      }
-    out.push({ x, w, h, wins });
-    x += w + 0.6;
-    i++;
-  }
-  // 間奏時只剩兩扇窗還亮著
-  const pick = (b: number, k: number) => {
-    const w = out[b % out.length].wins;
-    w[k % w.length].two = 1;
-  };
-  pick(3, 4);
-  pick(8, 7);
-  return out;
-})();
-
-function MinatoNight({ cueUrl }: { cueUrl: string }) {
-  const cueData = useCue<NightCue>(cueUrl);
-  const { playing } = usePlayer();
-  const cueRef = useRef<NightCue>(DEFAULT_NIGHT_CUE);
-  cueRef.current = cueData ?? DEFAULT_NIGHT_CUE;
-  const playingRef = useRef(playing);
-  playingRef.current = playing;
-  const box = useRef<HTMLDivElement>(null);
-  const clockRef = useRef<HTMLDivElement>(null);
-  const [msgs, setMsgs] = useState<NightMsg[]>([]);
-
-  useEffect(() => {
-    const el = box.current;
-    const screen = el?.closest<HTMLElement>(".phone-screen") ?? null;
-    const np = el?.closest<HTMLElement>(".am-np") ?? null;
-    if (!el || !screen || !np) return;
-    screen.classList.add("am-tw"); // 沿用「明天」的深色版面
-    const cover = np.querySelector<HTMLElement>(".am-np-cover");
-    let prevT = playerTime() + CUE_OFFSET;
-    let nextMsg = 0;
-    let n = 0;
-    const wordIdx = [0, 2, 1];
-    let lastClock = "";
-    let raf = 0;
-    const timers = new Set<number>();
-    let lastDens = -1;
-    const loop = () => {
-      const t = playerTime() + CUE_OFFSET;
-      const c = cueRef.current;
-      const s = nightAt(t, c);
-      const st = screen.style;
-      st.setProperty("--tw-top", s.top);
-      st.setProperty("--tw-bot", s.bottom);
-      const es = el.style;
-      const dd = Math.round(s.dens * 50) / 50;
-      if (dd !== lastDens) {
-        lastDens = dd;
-        es.setProperty("--pk-dens", String(dd));
-      }
-      es.setProperty("--pk-two", s.bridge.toFixed(3));
-      es.setProperty("--pk-chorus", s.chorus.toFixed(3));
-      es.setProperty("--pk-bub", s.bubbles.toFixed(3));
-      es.setProperty("--pk-pulse", s.pulse.toFixed(3));
-      es.setProperty("--pk-black", s.black.toFixed(3));
-      es.setProperty("--pk-outro", s.outro.toFixed(3));
-      if (cover) {
-        cover.style.boxShadow =
-          s.chorus > 0.01
-            ? `0 0 ${(24 + s.pulse * 46).toFixed(0)}px rgba(255,70,180,${(0.3 + 0.45 * s.pulse).toFixed(2)})`
-            : "";
-      }
-
-      const ck = clockAt(t, c);
-      if (ck !== lastClock && clockRef.current) {
-        lastClock = ck;
-        clockRef.current.textContent = ck;
-      }
-
-      // 訊息通知：時間往前跳（拖進度條）就重新計時
-      if (Math.abs(t - prevT) > 0.5) nextMsg = t + 0.4;
-      const gap = msgGap(t, c);
-      if (gap > 0 && playingRef.current && t >= nextMsg) {
-        const fast = gap < 4;
-        const id = ++n;
-        const left = id % 2 === 0;
-        const set = wordSet(t, c);
-        wordIdx[set] = (wordIdx[set] + 1) % NIGHT_WORDS[set].length;
-        const m: NightMsg = {
-          id,
-          word: NIGHT_WORDS[set][wordIdx[set]],
-          x: left ? 8 + ((id * 13) % 22) : 52 + ((id * 17) % 10),
-          y: 92 + ((id * 61) % 230),
-          life: fast ? 1.8 : 3.6,
-          strike: fast ? 0.75 : 2.0,
-          w: [34 + ((id * 7) % 40), 22 + ((id * 11) % 50), 40 + ((id * 3) % 30)],
-        };
-        setMsgs((a) => [...a.slice(-5), m]);
-        const tm = window.setTimeout(() => {
-          timers.delete(tm);
-          setMsgs((a) => a.filter((x) => x.id !== id));
-        }, m.life * 1000 + 100);
-        timers.add(tm);
-        nextMsg = t + gap * (0.8 + ((id * 7) % 5) * 0.1);
-      } else if (gap === 0) nextMsg = t + 0.4;
-      prevT = t;
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(raf);
-      timers.forEach((x) => window.clearTimeout(x));
-      screen.classList.remove("am-tw");
-      ["--tw-top", "--tw-bot"].forEach((k) => screen.style.removeProperty(k));
-      if (cover) cover.style.boxShadow = "";
-    };
-  }, []);
-
-  return (
-    <div ref={box} className={`pk${playing ? "" : " pk-paused"}`}>
-      <div className="pk-city">
-        <div className="pk-far" />
-        <svg className="pk-tower" viewBox="0 0 60 200" aria-hidden="true">
-          <path
-            d="M30 0 L31 40 L34 40 L34 46 L32 46 L36 90 L40 90 L40 96 L35 96 L48 200 L40 200 L30 140 L20 200 L12 200 L25 96 L20 96 L20 90 L24 90 L28 46 L26 46 L26 40 L29 40 Z"
-            className="pk-tw-body"
-          />
-          <path d="M26 46 L32 46 M24 90 L36 90 M25 96 L35 96 M28 60 L32 74 M32 60 L28 74 M27 110 L34 130 M33 110 L26 130" className="pk-tw-lace" />
-          <circle cx="30" cy="1.5" r="1.6" className="pk-tw-beacon" />
-        </svg>
-        {CITY.map((b, i) => (
-          <div key={i} className="pk-bld" style={{ left: `${b.x}%`, width: `${b.w}%`, height: b.h }}>
-            {b.wins.map((w, k) => (
-              <span
-                key={k}
-                className={w.two ? "pk-win pk-two" : "pk-win"}
-                style={{ left: `${14 + w.c * 46}%`, bottom: 8 + w.r * 15, "--h": w.v, "--dl": `${(k * 0.7) % 5}s` } as CSSProperties}
-              />
-            ))}
-          </div>
-        ))}
-        {[0, 1, 2, 3, 4].map((i) => (
-          <i
-            key={i}
-            className={`pk-car${i % 2 ? " pk-red" : ""}`}
-            style={{ bottom: 4 + i * 9, "--sp": `${2.4 + i * 0.5}s`, "--dl": `${-i * 0.9}s` } as CSSProperties}
-          />
-        ))}
-      </div>
-      <div className="pk-neon" />
-      <div className="pk-bokeh">
-        {Array.from({ length: 9 }, (_, i) => (
-          <i
-            key={i}
-            className={i % 3 === 0 ? "pk-b1" : i % 3 === 1 ? "pk-b2" : "pk-b3"}
-            style={
-              {
-                left: `${(i * 41 + 6) % 92}%`,
-                top: `${30 + ((i * 23) % 55)}%`,
-                width: 26 + (i % 4) * 11,
-                height: 26 + (i % 4) * 11,
-                "--d": `${7 + (i % 4)}s`,
-                "--s": `${-i * 1.3}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-      <div className="pk-bubs">
-        {Array.from({ length: 16 }, (_, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${(i * 37 + 8) % 96}%`,
-                width: 3 + (i % 4) * 1.5,
-                height: 3 + (i % 4) * 1.5,
-                "--d": `${5 + (i % 5) * 1.1}s`,
-                "--s": `${-i * 0.8}s`,
-                "--vis": i < 6 ? 0.45 : i < 11 ? 0.75 : 1,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-      {msgs.map((m) => (
-        <div
-          key={m.id}
-          className="pk-msg"
-          style={
-            { left: `${m.x}%`, top: m.y, "--life": `${m.life}s`, "--strike": `${m.strike}s` } as CSSProperties
-          }
-        >
-          <span>{m.word}</span>
-        </div>
-      ))}
-      <div className="pk-black" />
-      <div ref={clockRef} className="pk-clock">
-        23:40
-      </div>
-    </div>
-  );
-}
-
-// ======================================================================
 // BAN：「この曲は制限されています」
 //   "effect": "ban", "cue": "/applemusic/ban.cue.json"
 // 開場：警告畫面擋住播放頁，按「それでも再生」才會碎開並開始播放
@@ -1375,9 +1321,10 @@ function Ban({ cueUrl }: { cueUrl: string }) {
       es.setProperty("--bn-ended", s.ended.toFixed(3));
       es.setProperty("--bn-red", s.red.toFixed(3));
       if (cover) {
-        const k = 1 + 0.075 * s.hit + 0.025 * s.bar;
+        const k = 1 + 0.075 * s.hit + 0.025 * s.bar + 0.1 * s.boom;
         cover.style.scale = k > 1.001 ? k.toFixed(4) : "";
       }
+      bnUpdate(el, np, t, cueRef.current, s);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -1415,6 +1362,18 @@ function Ban({ cueUrl }: { cueUrl: string }) {
           </span>
         ))}
       </div>
+      {Array.from({ length: stampCount(cueRef.current) }, (_, i) => (
+        <div key={i} className="bn-st" style={{ opacity: 0 }}>
+          <BanSymbol />
+        </div>
+      ))}
+      <div className="bn-xa" />
+      <div className="bn-xb" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="bn-cb" />
+      ))}
+      <div className="bn-tb" />
+      <div className="bn-ab" />
       <div className="bn-flash" />
       <div className="bn-mark">
         <BanSymbol />
@@ -1635,10 +1594,321 @@ function Udagawa({ cueUrl }: { cueUrl: string }) {
   );
 }
 
+// ======================================================================
+// TOKYO SNOW：結霜的窗外下著雪，封面上緣慢慢積雪，最後被風吹散
+//   "effect": "tokyosnow", "cue": "/applemusic/tokyosnow.cue.json"
+// ======================================================================
+function TokyoSnow({ cueUrl }: { cueUrl: string }) {
+  const cueData = useCue<SnowCue>(cueUrl);
+  const cueRef = useRef<SnowCue>(DEFAULT_SNOW_CUE);
+  cueRef.current = cueData ?? DEFAULT_SNOW_CUE;
+  const box = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    const screen = el?.closest<HTMLElement>(".phone-screen") ?? null;
+    const np = el?.closest<HTMLElement>(".am-np") ?? null;
+    const cb = back.current;
+    const cf = front.current;
+    if (!el || !screen || !np || !cb || !cf) return;
+    screen.classList.add("am-tw");
+    let raf = 0;
+    const loop = () => {
+      const t = playerTime() + CUE_OFFSET;
+      const s = snowAt(t, cueRef.current);
+      screen.style.setProperty("--tw-top", s.top);
+      screen.style.setProperty("--tw-bot", s.bottom);
+      el.style.setProperty("--sn-fog", s.fog.toFixed(3));
+      tkDraw(el, np, cb, cf, t, s);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      screen.classList.remove("am-tw");
+      ["--tw-top", "--tw-bot"].forEach((k) => screen.style.removeProperty(k));
+    };
+  }, []);
+
+  return (
+    <div ref={box} className="tk">
+      <canvas ref={back} className="tk-back" />
+      <div className="tk-fog" />
+      <canvas ref={front} className="tk-front" />
+    </div>
+  );
+}
+
+// ======================================================================
+// 流れ弾 升級版：在節拍暗角上加彈孔累積、子彈軌跡、瞄準鏡、彈殼、玻璃碎裂
+//   "effect": "bulletfx", "cue": "/applemusic/nagaredama.cue.json"
+// ======================================================================
+function BulletFx({ cueUrl }: { cueUrl: string }) {
+  const cueData = useCue<BulletCue>(cueUrl);
+  const cueRef = useRef<BulletCue | null>(null);
+  cueRef.current = cueData ?? null;
+  const box = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    const np = el?.closest<HTMLElement>(".am-np") ?? null;
+    const canvas = cv.current;
+    if (!el || !np || !canvas) return;
+    let raf = 0;
+    const loop = () => {
+      const c = cueRef.current;
+      if (c) bfDraw(el, np, canvas, playerTime() + CUE_OFFSET, c);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <>
+      <BulletBeat cueUrl={cueUrl} noShots />
+      <div ref={box} className="bf">
+        <canvas ref={cv} />
+      </div>
+    </>
+  );
+}
+
+// ======================================================================
+// 港区パセリ 新版（寫實夜景）：城市光點、東京鐵塔、霓虹倒影、唇印、窗上人影、門縫的光
+//   "effect": "minato2", "cue": "/applemusic/minato2.cue.json"
+// ======================================================================
+function Minato2({ cueUrl }: { cueUrl: string }) {
+  const cueData = useCue<MinatoCue>(cueUrl);
+  const cueRef = useRef<MinatoCue>(DEFAULT_MINATO_CUE);
+  cueRef.current = cueData ?? DEFAULT_MINATO_CUE;
+  const box = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    const screen = el?.closest<HTMLElement>(".phone-screen") ?? null;
+    const np = el?.closest<HTMLElement>(".am-np") ?? null;
+    const cb = back.current;
+    const cf = front.current;
+    if (!el || !screen || !np || !cb || !cf) return;
+    screen.classList.add("am-tw");
+    const black = el.querySelector<HTMLElement>(".mn-black");
+    let raf = 0;
+    const loop = () => {
+      const t = playerTime() + CUE_OFFSET;
+      const s = minatoAt(t, cueRef.current);
+      screen.style.setProperty("--tw-top", s.top);
+      screen.style.setProperty("--tw-bot", s.bottom);
+      mnDraw(el, np, cb, cf, t, cueRef.current, s);
+      // 全部靜音：封面、歌名、按鈕全部一起黑掉
+      if (black) black.style.opacity = s.dark.toFixed(3);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      screen.classList.remove("am-tw");
+      ["--tw-top", "--tw-bot"].forEach((k) => screen.style.removeProperty(k));
+    };
+  }, []);
+
+  return (
+    <div ref={box} className="mn">
+      <canvas ref={back} className="mn-back" />
+      <canvas ref={front} className="mn-front" />
+      <div className="mn-black" />
+    </div>
+  );
+}
+
+// ======================================================================
+// 「明天」升級版：流星、城市剪影、地平線的光、日曆翻頁（要和 tomorrow 一起用）
+//   "effect": "tomorrow,tomorrowfx", "cue": "/applemusic/tomorrow.cue.json"
+// ======================================================================
+// ===== 紋白蝶 升級版（butterfly2）：用 music.json 的
+//   "effect": "butterfly2", "cue": "/applemusic/butterfly.cue.json"
+function Butterflies2({ cueUrl }: { cueUrl: string }) {
+  const cueData = useCue<ButterflyCue>(cueUrl);
+  const cueRef = useRef<ButterflyCue>(DEFAULT_BUTTERFLY_CUE);
+  cueRef.current = cueData ?? DEFAULT_BUTTERFLY_CUE;
+  const box = useRef<HTMLDivElement>(null);
+  const light = useRef<HTMLCanvasElement>(null);
+  const tree = useRef<HTMLCanvasElement>(null);
+  const nodes = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const el = box.current;
+    const lc = light.current;
+    if (!el || !lc) return;
+    const np = (el.closest(".am-np") as HTMLElement | null) ?? el;
+    // 夜晚的草地：深藍綠色背景（沿用「明天」的暗色主題），光斑和光束才看得到
+    const screen = el.closest<HTMLElement>(".phone-screen");
+    screen?.classList.add("am-tw");
+    screen?.style.setProperty("--tw-top", "#0c2a2e");
+    screen?.style.setProperty("--tw-bot", "#06151c");
+    const colors = BUTTERFLY_COLORS.map(([c1]) => c1);
+    let raf = 0;
+    const loop = () => {
+      const t = playerTime() + CUE_OFFSET;
+      bfUpdate(el, np, nodes.current, colors, lc, tree.current, t, cueRef.current);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      screen?.classList.remove("am-tw");
+      screen?.style.removeProperty("--tw-top");
+      screen?.style.removeProperty("--tw-bot");
+    };
+  }, []);
+
+  return (
+    <div ref={box} className="b2">
+      <canvas ref={tree} className="b2-tree" />
+      <canvas ref={light} className="b2-light" />
+      {BUTTERFLY_COLORS.slice(0, BF_COUNT).map(([c1, c2], i) => {
+        const far = false; // 不分遠近層次
+        return (
+          <div
+            key={i}
+            ref={(n) => {
+              nodes.current[i] = n;
+            }}
+            className="b2-bf"
+            style={{ zIndex: far ? -1 : 99, display: "none", color: c1 }}
+          >
+            <svg className="b2-svg" viewBox="0 0 100 80">
+              <defs>
+                <linearGradient id={`b2g-${i}`} gradientUnits="userSpaceOnUse" x1="50" y1="0" x2="97" y2="0">
+                  <stop offset="0" stopColor={pale(c1)} />
+                  <stop offset="0.35" stopColor={pale(c1)} />
+                  <stop offset="0.85" stopColor={pale(c2)} />
+                  <stop offset="1" stopColor={pale(c2)} />
+                </linearGradient>
+                {/* 翅膀邊緣偏透明、根部偏深：像真的翅膀 */}
+                <radialGradient id={`b2r-${i}`} gradientUnits="userSpaceOnUse" cx="50" cy="43" r="52">
+                  <stop offset="0" stopColor="#2a1820" stopOpacity="0.38" />
+                  <stop offset="0.35" stopColor="#2a1820" stopOpacity="0.06" />
+                  <stop offset="0.8" stopColor="#fff" stopOpacity="0" />
+                  <stop offset="1" stopColor="#fff" stopOpacity="0.3" />
+                </radialGradient>
+              </defs>
+              <g className="b2-wings">
+                {[false, true].map((mirror) => (
+                  <g key={String(mirror)} transform={mirror ? "translate(100 0) scale(-1 1)" : undefined}>
+                    <path className="b2-w" d={WING_UPPER} fill={`url(#b2g-${i})`} />
+                    <path className="b2-w" d={WING_LOWER} fill={`url(#b2g-${i})`} />
+                    <path d={WING_UPPER} fill={`url(#b2r-${i})`} />
+                    <path d={WING_LOWER} fill={`url(#b2r-${i})`} />
+                    <path className="b2-vein" d={VEINS_UPPER} />
+                    <path className="b2-vein" d={VEINS_LOWER} />
+                  </g>
+                ))}
+              </g>
+              <path className="b2-body" d="M50 30 C51.800 32 52 38 51.400 46 C51 52 50.500 56 50 58 C49.500 56 49 52 48.600 46 C48 38 48.200 32 50 30 Z" />
+              <ellipse cx="50" cy="29" rx="1.900" ry="2.200" className="b2-body" />
+              <path className="b2-ant" d="M49.300 27.500 C48 22 45 19 41.500 17.500 M50.700 27.500 C52 22 55 19 58.500 17.500" />
+            </svg>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TomorrowFx({ cueUrl }: { cueUrl: string }) {
+  const cueData = useCue<DawnCue>(cueUrl);
+  const cueRef = useRef<DawnCue>(DEFAULT_TFX_CUE);
+  cueRef.current = cueData ?? DEFAULT_TFX_CUE;
+  const box = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const flapA = useRef<HTMLDivElement>(null);
+  const flapB = useRef<HTMLDivElement>(null);
+  const topNew = useRef<HTMLDivElement>(null);
+  const botOld = useRef<HTMLDivElement>(null);
+  const [days] = useState(() => {
+    const today = new Date();
+    const next = new Date(today.getTime() + 86400000);
+    const f = (d: Date) => ({
+      m: d.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
+      d: String(d.getDate()),
+    });
+    return { a: f(today), b: f(next) };
+  });
+
+  useEffect(() => {
+    const el = box.current;
+    const cb = back.current;
+    const cf = front.current;
+    if (!el || !cb || !cf) return;
+    let raf = 0;
+    const loop = () => {
+      const t = playerTime() + CUE_OFFSET;
+      const s = tfxAt(t, cueRef.current);
+      // 翻頁：舊日期的上半先收起來，再展開新日期的下半
+      if (flapA.current) flapA.current.style.transform = `scaleY(${Math.max(0, 1 - 2 * s.flip).toFixed(3)})`;
+      // 半透明的兩層不能疊在一起（會看到兩個數字重疊），所以被蓋住的那一半先藏起來
+      if (topNew.current) topNew.current.style.opacity = s.flip >= 0.5 ? "1" : "0";
+      if (botOld.current) botOld.current.style.opacity = s.flip >= 0.5 ? "0" : "1";
+      if (flapB.current) flapB.current.style.transform = `scaleY(${Math.max(0, 2 * s.flip - 1).toFixed(3)})`;
+      tfxDraw(el, cb, cf, t, cueRef.current, s);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // 數字用 SVG 畫：上半和下半是同一個座標系，所以一定對得齊（不受字型、行高影響）
+  const face = (v: { m: string; d: string }, top: boolean) => (
+    <>
+      {top && <em>{v.m}</em>}
+      <svg viewBox={top ? "0 0 44 26" : "0 26 44 26"} preserveAspectRatio="none" aria-hidden="true">
+        <text x="22" y="35" textAnchor="middle" fontSize="26" fontWeight="700" fill="currentColor">
+          {v.d}
+        </text>
+      </svg>
+    </>
+  );
+  return (
+    <div ref={box} className="tf">
+      <canvas ref={back} className="tf-back" />
+      <canvas ref={front} className="tf-front" />
+      <div className="tf-cal">
+        <div ref={topNew} className="cf-half cf-top" style={{ opacity: 0 }}>
+          {face(days.b, true)}
+        </div>
+        <div ref={botOld} className="cf-half cf-bot">
+          {face(days.a, false)}
+        </div>
+        <div
+          ref={flapA}
+          className="cf-face cf-f"
+          style={{ top: 0, bottom: "auto", transformOrigin: "50% 100%", transform: "scaleY(1)" }}
+        >
+          {face(days.a, true)}
+        </div>
+        <div
+          ref={flapB}
+          className="cf-face cf-b"
+          style={{ bottom: 0, top: "auto", transformOrigin: "50% 0", transform: "scaleY(0)" }}
+        >
+          {face(days.b, false)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
   fireworks: () => <Fireworks />,
   snow: () => <Snow />,
-  butterfly: () => <Butterflies />,
+  butterfly2: (cueUrl) => <Butterflies2 cueUrl={cueUrl} />,
   bulletcrack: () => <BulletCrack />,
   bulletstreak: () => <BulletStreak />,
   bullet: () => <BulletShot />,
@@ -1646,15 +1916,18 @@ const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
   sakura: () => <Sakura />,
   moon: () => <Moon />,
   bulletbeat: (cueUrl) => <BulletBeat cueUrl={cueUrl} />,
+  bulletfx: (cueUrl) => <BulletFx cueUrl={cueUrl} />,
   candle: (cueUrl) => <Candle cueUrl={cueUrl} />,
   tomorrow: (cueUrl) => <Tomorrow cueUrl={cueUrl} />,
-  minato: (cueUrl) => <MinatoNight cueUrl={cueUrl} />,
+  tomorrowfx: (cueUrl) => <TomorrowFx cueUrl={cueUrl} />,
+  minato2: (cueUrl) => <Minato2 cueUrl={cueUrl} />,
   ban: (cueUrl) => <Ban cueUrl={cueUrl} />,
+  tokyosnow: (cueUrl) => <TokyoSnow cueUrl={cueUrl} />,
   udagawa: (cueUrl) => <Udagawa cueUrl={cueUrl} />,
 };
 
 // 暫停時也要留著（自己處理暫停）的特效。其他特效暫停就會消失
-const KEEP_ON_PAUSE = new Set(["candle", "tomorrow", "minato", "ban", "udagawa"]);
+const KEEP_ON_PAUSE = new Set(["butterfly2", "candle", "tomorrow", "tomorrowfx", "minato2", "ban", "bulletfx", "tokyosnow", "udagawa"]);
 export function fxStaysOnPause(names: string): boolean {
   return names.split(",").some((n) => KEEP_ON_PAUSE.has(n.trim()));
 }

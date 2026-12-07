@@ -1,5 +1,102 @@
 [
   {
+    "id": "apple-music-1",
+    "title": "カタオモイ",
+    "body": "",
+    "sender": "Aimer",
+    "avatar": "/applemusic/reco/1.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/1.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-2",
+    "title": "君中心に揺れる世界は",
+    "body": "",
+    "sender": "マルシィ",
+    "avatar": "/applemusic/reco/2.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/2.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-3",
+    "title": "Soup",
+    "body": "",
+    "sender": "藤原さくら",
+    "avatar": "/applemusic/reco/3.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/3.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-4",
+    "title": "隣で",
+    "body": "",
+    "sender": "マルシィ",
+    "avatar": "/applemusic/reco/4.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/4.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-5",
+    "title": "オールドファッション",
+    "body": "",
+    "sender": "back number",
+    "avatar": "/applemusic/reco/5.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/5.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-6",
+    "title": "願いごと",
+    "body": "",
+    "sender": "マルシィ",
+    "avatar": "/applemusic/reco/4.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/6.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-7",
+    "title": "June",
+    "body": "",
+    "sender": "Chris James",
+    "avatar": "/applemusic/reco/7.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/7.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+  {
+    "id": "apple-music-8",
+    "title": "愛言葉",
+    "body": "",
+    "sender": "Tani Yuuki",
+    "avatar": "/applemusic/reco/8.jpg",
+    "kind": "audio",
+    "media": "/applemusic/reco/8.mp3",
+    "meta": {
+      "folder": "立即聆聽"
+    }
+  },
+
+  {
     "id": "test-item-apple-music-3",
     "title": "I'm very proud of you",
     "body": "",
@@ -11,7 +108,7 @@
       "folder": "瀏覽",
       "password": "1116",
       "hint": "三代目キャプテン就任",
-      "egg": "/saxophone.png",
+      "egg": "/button icon/saxophone.png",
       "effect": "fireworks",
       "effectLast": "42"
     }
@@ -26,7 +123,8 @@
     "media": "/applemusic/TOKYO SNOW.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "snow"
+      "effect": "tokyosnow",
+      "cue": "/applemusic/tokyosnow.cue.json"
     }
   },
   {
@@ -39,7 +137,8 @@
     "media": "/applemusic/紋白蝶が確か飛んでた.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "butterfly"
+      "effect": "butterfly2", 
+      "cue": "/applemusic/butterfly.cue.json"
     }
   },
   {
@@ -52,7 +151,7 @@
     "media": "/applemusic/流れ弾.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "bulletbeat",
+      "effect": "bulletfx",
       "cue": "/applemusic/nagaredama.cue.json"
     }
   },
@@ -66,8 +165,7 @@
     "media": "/applemusic/桜月.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "sakura",
-      "cue": "/applemusic/nagaredama.cue.json"
+      "effect": "sakura"
     }
   },
   {
@@ -81,7 +179,8 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "candle",
-      "cue": "/applemusic/unhappy.cue.json"
+      "cue": "/applemusic/unhappy.cue.json",
+      "egg": "/button icon/ubh2.png"
     }
   },
   {
@@ -94,7 +193,7 @@
     "media": "/applemusic/I want tomorrow to come.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "tomorrow",
+      "effect": "tomorrow,tomorrowfx",
       "cue": "/applemusic/tomorrow.cue.json"
     }
   },
@@ -108,8 +207,8 @@
     "media": "/applemusic/港区パセリ.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "minato", 
-      "cue": "/applemusic/minato.cue.json"
+      "effect": "minato2",
+      "cue": "/applemusic/minato2.cue.json"
     }
   },
   {
