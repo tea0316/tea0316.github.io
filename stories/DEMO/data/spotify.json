@@ -1,6 +1,6 @@
 [
   {"id":"spotify-1","title":"花火","avatar":"/music/1.jpg","body":"","sender":"aiko","folder":"我的音樂","kind":"audio","media":"/music/aiko(花火).mp3","meta":{}},
-  {"id":"spotify-2","title":"この空がトリガー","avatar":"/music/love.jpg","body":"","sender":"=LOVE","folder":"我的音樂","kind":"audio","media":"/music/=LOVE(この空がトリガー).mp3","meta":{}},
+  {"id":"spotify-2","title":"この空がトリガー","avatar":"/music/love.jpg","body":"","sender":"=LOVE","folder":"我的音樂","kind":"audio","media":"/music/LOVE.mp3","meta":{}},
   {"id":"spotify-3","title":"なめこのうた","avatar":"/music/CD-3.jpg","body":"","sender":"福原遥","folder":"我的音樂","kind":"audio","media":"/music/福原遥(なめこのうた).mp3","meta":{}},
   {"id":"spotify-4","title":"制服の人魚","avatar":"/music/CD-4.jpg","body":"","sender":"櫻坂46","folder":"我的音樂","kind":"audio","media":"/music/制服の人魚.mp3","meta":{}},
   {"id":"spotify-5","title":"最終の地下鉄に乗って","avatar":"/music/CD-5.jpg","body":"","sender":"櫻坂46","folder":"我的音樂","kind":"audio","media":"/music/最終の地下鉄に乗って.mp3","meta":{}},
