@@ -124,7 +124,9 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "tokyosnow",
-      "cue": "/applemusic/tokyosnow.cue.json"
+      "cue": "/applemusic/tokyosnow.cue.json",
+      "egg": "/button icon/snow.png",
+      "eggSize":"44"
     }
   },
   {
@@ -138,7 +140,9 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "butterfly2", 
-      "cue": "/applemusic/butterfly.cue.json"
+      "cue": "/applemusic/butterfly.cue.json",
+      "egg": "/button icon/butterfly.png",
+      "eggSize": "42"
     }
   },
   {
@@ -152,7 +156,9 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "bulletfx",
-      "cue": "/applemusic/nagaredama.cue.json"
+      "cue": "/applemusic/nagaredama.cue.json",
+      "egg": "/button icon/gun.png",
+      "eggSize": "44"
     }
   },
   {
@@ -195,6 +201,7 @@
       "folder": "收藏庫",
       "effect": "tomorrow,tomorrowfx",
       "cue": "/applemusic/tomorrow.cue.json"
+
     }
   },
   {
@@ -222,7 +229,7 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "ban", 
-      "cue": "/applemusic/ban.cue.json"
+      "cue": "/applemusic/ban.cue.json" 
     }
   },
   {
@@ -236,7 +243,23 @@
     "meta": {
       "folder": "收藏庫",
       "effect": "udagawa", 
-      "cue": "/applemusic/udagawa.cue.json"
+      "cue": "/applemusic/udagawa.cue.json",
+      "egg": "/button icon/UG.png",
+      "eggSize": "38"
+    }
+  },
+  {
+    "id": "test-item-apple-music-13",
+    "title": "UDAGAWA GENERATION",
+    "body": "",
+    "sender": "櫻坂46",
+    "avatar": "/applemusic/bokuwo.jpg",
+    "kind": "audio",
+    "media": "/applemusic/bokuwo.mp3",
+    "meta": {
+      "folder": "收藏庫",
+"effect": "bokuwo",
+"cue": "/applemusic/bokuwo.cue.json"
     }
   }
 ]

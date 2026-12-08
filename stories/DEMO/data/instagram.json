@@ -47,5 +47,10 @@
   {"id":"ig-saved-9","title":"珍藏9","sender":"","avatar":"","body":"","kind":"image","media":"/ig/post/save9.jpg","folder":"珍藏","meta":{},"likes":0,"comments":[],"read":true},
   {"id":"ig-saved-10","title":"珍藏10","sender":"","avatar":"","body":"","kind":"image","media":"/ig/post/save10.jpg","folder":"珍藏","meta":{},"likes":0,"comments":[],"read":true},
   {"id":"ig-saved-11","title":"珍藏11","sender":"","avatar":"","body":"","kind":"image","media":"/ig/post/save11.jpg","folder":"珍藏","meta":{},"likes":0,"comments":[],"read":true},
-  {"id":"ig-saved-12","title":"珍藏12","sender":"","avatar":"","body":"","kind":"image","media":"/ig/post/save12.jpg","folder":"珍藏","meta":{},"likes":0,"comments":[],"read":true}
+  {"id":"ig-saved-12","title":"珍藏12","sender":"","avatar":"","body":"","kind":"image","media":"/ig/post/save12.jpg","folder":"珍藏","meta":{},"likes":0,"comments":[],"read":true},
+
+
+   {"id":"ig-story-1","title":"","sender":"yu.murai_official","avatar":"","body":"","kind":"video","media":"/ig/1 (1).mp4","folder":"限時動態"},
+   {"id":"ig-story-2","title":"","sender":"yu.murai_official","avatar":"","body":"","kind":"video","media":"/ig/1 (2).mp4","folder":"限時動態"}
+
 ]

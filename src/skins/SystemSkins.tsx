@@ -2445,9 +2445,9 @@ function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
                   setIsPopped(false); // 2 秒鐘後縮小
                 }, 2000);
               }}
-              style={{
-                width: "32px",
-                height: "32px",
+style={{
+                width: (Number(item.meta?.eggSize) || 32) + "px",
+                height: (Number(item.meta?.eggSize) || 32) + "px",
                 objectFit: "contain",
                 transform: isPopped ? "scale(1.4)" : "scale(1)",
                 transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -2496,6 +2496,12 @@ function AMNowPlaying({ p, close }: { p: Props; close: () => void }) {
     </div>
   );
 }
+// Apple Music「立即聆聽」：每次重新整理網頁，歌曲順序重新洗牌
+const amRand = new Map<string, number>();
+const amRank = (id: string) => {
+  if (!amRand.has(id)) amRand.set(id, Math.random());
+  return amRand.get(id)!;
+};
 export function MusicSkin(p: Props) {
   const { items, q, setQ } = useContent(p, "收藏庫");
   const [tab, setTab] = useState("立即聆聽");
@@ -2556,12 +2562,16 @@ export function MusicSkin(p: Props) {
   // 這首歌屬於哪個分頁：先看 meta.folder，再看外層 folder，都沒寫就放「收藏庫」
   const folderOf = (i: Item) =>
     String(i.meta?.folder || i.folder || "收藏庫");
-  const currentTabItems = items.filter((i) => {
-    if (tab === "搜尋") {
-      return (i.title + i.sender).toLowerCase().includes(q.toLowerCase());
-    }
-    return folderOf(i) === tab;
-  });
+   const currentTabItems = items
+    .filter((i) => {
+      if (tab === "搜尋") {
+        return (i.title + i.sender).toLowerCase().includes(q.toLowerCase());
+      }
+      return folderOf(i) === tab;
+    })
+    .sort((a, b) =>
+      tab === "立即聆聽" ? amRank(a.id) - amRank(b.id) : 0,
+    );
   // 已解鎖或沒上鎖的歌，才可以進播放清單
   const freeItems = currentTabItems.filter(isFree);
   // 解鎖新歌後，播放清單同步更新（只在正在播的歌屬於目前分頁時）
@@ -2577,7 +2587,8 @@ export function MusicSkin(p: Props) {
       setPwError("");
       return;
     }
-    chooseTrack(p, i, freeItems);
+  chooseTrack(p, i, freeItems);
+    if (tab === "收藏庫") setFull(true); // 音樂庫：點下去直接進播放頁
   };
 
   const shuffle = () => {
@@ -2594,12 +2605,13 @@ export function MusicSkin(p: Props) {
     if (!ask || !pw) return;
     if (pw === pwOf(ask)) {
       const next = [...opened, ask.id];
-      setOpened(next);
+ setOpened(next);
       chooseTrack(
         p,
         ask,
         currentTabItems.filter((x) => !pwOf(x) || next.includes(x.id)),
       );
+      if (tab === "收藏庫") setFull(true); // 解鎖後也直接進播放頁
       setAsk(null);
       setPw("");
       setPwError("");

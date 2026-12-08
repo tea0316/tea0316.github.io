@@ -1,0 +1,19 @@
+/* ===== 特效｜僕は僕を好きになれない（bokuwo）、明天的蝴蝶彩蛋 ===== */
+.bk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bk-back,
+.bk-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bk-back {
+  z-index: -1;
+}
+.bk-front {
+  z-index: 97;
+}

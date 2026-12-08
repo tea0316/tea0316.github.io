@@ -29,6 +29,7 @@ import { DEFAULT_MINATO_CUE, minatoAt, mnDraw, type MinatoCue } from "./amMinato
 import { bfDraw, type BulletCue } from "./amBullet";
 import { DEFAULT_SNOW_CUE, snowAt, tkDraw, type SnowCue } from "./amTokyo";
 import { DEFAULT_UD_CUE, udAt, type UdCue } from "./amUd";
+import { Bokuwo, TomorrowButterfly } from "./amBokuFx";
 import { playerTime, playerToggle, usePlayer } from "../player";
 
 // Apple Music 播放特效
@@ -1918,7 +1919,13 @@ const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
   bulletbeat: (cueUrl) => <BulletBeat cueUrl={cueUrl} />,
   bulletfx: (cueUrl) => <BulletFx cueUrl={cueUrl} />,
   candle: (cueUrl) => <Candle cueUrl={cueUrl} />,
-  tomorrow: (cueUrl) => <Tomorrow cueUrl={cueUrl} />,
+    tomorrow: (cueUrl) => (
+    <>
+      <Tomorrow cueUrl={cueUrl} />
+      <TomorrowButterfly cueUrl={cueUrl} />
+    </>
+  ),
+  bokuwo: (cueUrl) => <Bokuwo cueUrl={cueUrl} />,
   tomorrowfx: (cueUrl) => <TomorrowFx cueUrl={cueUrl} />,
   minato2: (cueUrl) => <Minato2 cueUrl={cueUrl} />,
   ban: (cueUrl) => <Ban cueUrl={cueUrl} />,
@@ -1927,7 +1934,7 @@ const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
 };
 
 // 暫停時也要留著（自己處理暫停）的特效。其他特效暫停就會消失
-const KEEP_ON_PAUSE = new Set(["butterfly2", "candle", "tomorrow", "tomorrowfx", "minato2", "ban", "bulletfx", "tokyosnow", "udagawa"]);
+const KEEP_ON_PAUSE = new Set(["butterfly2", "candle", "tomorrow", "tomorrowfx", "minato2", "ban", "bulletfx", "tokyosnow", "udagawa","bokuwo"]);
 export function fxStaysOnPause(names: string): boolean {
   return names.split(",").some((n) => KEEP_ON_PAUSE.has(n.trim()));
 }

@@ -5,6 +5,7 @@ import { useVolume } from "./volume";
 import { usePlayer, playerToggle } from "./player";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CHAT_BOTS, DEFAULT_BOT } from "./igChatBots";
+import { createPortal } from "react-dom";
 import { coverUrl } from "./player";
 import {
   ChevronLeft,
@@ -731,6 +732,7 @@ export function WhatsAppSkin(p: SkinProps) {
     </div>
   );
 }
+
 // Reels 每次重新整理都隨機排序（同一次開啟期間順序固定）
 const reelKeys = new Map<string, number>();
 const reelKey = (id: string) => {
@@ -1117,6 +1119,260 @@ function IgVoiceBubble({
     </div>
   );
 }
+// ===== 限時動態播放畫面 =====
+// 圖片播 IG_STORY_MS 毫秒；影片播完自動下一則。點右邊下一則、點左邊上一則、按住暫停。
+const IG_STORY_MS = 8000;
+const igIsVideo = (i: Item) =>
+  i.kind === "video" || /\.(mp4|webm|mov)$/i.test(i.media);
+
+function IgStoryViewer({
+  user,
+  list,
+  onClose,
+}: {
+  user: Item;
+  list: Item[];
+  onClose: () => void;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [prog, setProg] = useState(0);
+  const paused = useRef(false);
+  const vid = useRef<HTMLVideoElement>(null);
+  const down = useRef({ t: 0 });
+  const [vol] = useVolume();
+  const { playing: musicOn } = usePlayer();
+  const cur = list[idx];
+  const isVideo = !!cur && igIsVideo(cur);
+  const label = user.title || user.sender;
+
+  const next = () => {
+    if (idx < list.length - 1) setIdx(idx + 1);
+    else onClose();
+  };
+  const prev = () => {
+    if (idx > 0) setIdx(idx - 1);
+    else setProg(0);
+  };
+
+  // 圖片：自己算 8 秒；按住時暫停計時
+  useEffect(() => {
+    setProg(0);
+    if (!cur || isVideo) return;
+    let last = performance.now();
+    let acc = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      if (!paused.current) acc += dt;
+      const pr = Math.min(1, acc / IG_STORY_MS);
+      setProg(pr);
+      if (pr >= 1) {
+        next();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [idx]);
+
+  // 影片：有聲音就先把音樂暫停（跟 Reels 一樣）；音量跟著全域音量
+  useEffect(() => {
+    if (isVideo && musicOn) playerToggle();
+  }, [idx]);
+  useEffect(() => {
+    if (vid.current) vid.current.volume = Math.min(1, Math.max(0, Number(vol)));
+  }, [vol, idx]);
+
+  if (!cur) return null;
+  const src = isVideo ? cur.media : coverUrl(cur.media) || cur.media;
+
+  const node = (
+    <div
+      className="igx-story-view"
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 60,
+        background: "#000",
+        color: "#fff",
+        display: "flex",
+        flexDirection: "column",
+        userSelect: "none",
+      }}
+    >
+      {/* 畫面：點左右切換、按住暫停 */}
+      <div
+        style={{ position: "absolute", inset: 0, touchAction: "none" }}
+        onPointerDown={() => {
+          down.current.t = performance.now();
+          paused.current = true;
+          vid.current?.pause();
+        }}
+        onPointerUp={(e) => {
+          const held = performance.now() - down.current.t;
+          paused.current = false;
+          vid.current?.play().catch(() => {});
+          if (held < 250) {
+            const r = e.currentTarget.getBoundingClientRect();
+            if (e.clientX - r.left < r.width * 0.35) prev();
+            else next();
+          }
+        }}
+        onPointerLeave={() => {
+          if (paused.current) {
+            paused.current = false;
+            vid.current?.play().catch(() => {});
+          }
+        }}
+      >
+        {isVideo ? (
+          <video
+            key={cur.id}
+            ref={vid}
+            src={src}
+            autoPlay
+            playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            onLoadedMetadata={(e) => {
+              e.currentTarget.volume = Math.min(1, Math.max(0, Number(vol)));
+              e.currentTarget.play().catch(() => {
+                e.currentTarget.muted = true;
+                e.currentTarget.play().catch(() => {});
+              });
+            }}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (v.duration) setProg(v.currentTime / v.duration);
+            }}
+            onEnded={next}
+          />
+        ) : (
+          <img
+            key={cur.id}
+            src={src}
+            alt=""
+            draggable={false}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        )}
+        {/* 上下的暗角，讓白字看得清楚 */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            background:
+              "linear-gradient(rgba(0,0,0,.45), transparent 18%, transparent 78%, rgba(0,0,0,.5))",
+          }}
+        />
+        {cur.body && (
+          <p
+            style={{
+              position: "absolute",
+              left: 24,
+              right: 24,
+              bottom: 96,
+              margin: 0,
+              textAlign: "center",
+              fontSize: 17,
+              fontWeight: 600,
+              lineHeight: 1.45,
+              textShadow: "0 1px 6px rgba(0,0,0,.6)",
+              pointerEvents: "none",
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {cur.body}
+          </p>
+        )}
+      </div>
+
+      {/* 上方：進度條 + 帳號 */}
+      <div style={{ position: "relative", padding: "54px 10px 0", pointerEvents: "none" }}>
+        <div style={{ display: "flex", gap: 4 }}>
+          {list.map((s, k) => (
+            <div
+              key={s.id}
+              style={{
+                flex: 1,
+                height: 2.5,
+                borderRadius: 2,
+                background: "rgba(255,255,255,.35)",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: (k < idx ? 100 : k === idx ? prog * 100 : 0) + "%",
+                  background: "#fff",
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12 }}>
+          <IgAvatar name={label} src={user.avatar} size={32} />
+          <strong style={{ fontSize: 14 }}>{label}</strong>
+          {cur.meta?.ago ? <span style={{ fontSize: 13, opacity: 0.75 }}>{cur.meta.ago}</span> : null}
+          <span style={{ flex: 1 }} />
+          <button
+            aria-label="關閉"
+            onClick={onClose}
+            style={{
+              pointerEvents: "auto",
+              background: "none",
+              border: 0,
+              color: "#fff",
+              fontSize: 26,
+              lineHeight: 1,
+              padding: "0 4px",
+              cursor: "pointer",
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <span style={{ flex: 1 }} />
+
+      {/* 下方：傳送訊息（裝飾用，點了沒反應） */}
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "10px 14px 34px",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            height: 42,
+            display: "flex",
+            alignItems: "center",
+            padding: "0 16px",
+            borderRadius: 22,
+            border: "1px solid rgba(255,255,255,.6)",
+            color: "rgba(255,255,255,.85)",
+            fontSize: 14,
+          }}
+        >
+          傳送訊息
+        </div>
+        <Heart size={26} />
+        <Send size={24} />
+      </div>
+    </div>
+  );
+  const screen = document.querySelector(".phone-screen");
+  return screen ? createPortal(node, screen) : node;
+}
 
 //ig//
 
@@ -1170,6 +1426,14 @@ const reelLiked = (i: Item) => (i.meta.liked !== "0") !== flipped.includes(i.id)
   }, [tab, musicOn]);
   const [draft, setDraft] = useState("");
     const storyDrag = useRef({ down: false, x: 0, left: 0 });
+      const [story, setStory] = useState<{ user: Item; list: Item[] } | null>(null);
+  const [storySeen, setStorySeen] = useSkinState<string[]>(p, "storySeen", []);
+  const storiesOf = (u: Item) =>
+    p.items.filter(
+      (s) =>
+        ["限時動態", "Story"].includes(s.folder) &&
+        (s.sender === u.title || s.sender === u.sender),
+    );
   const logRef = useRef(chatLog);
   logRef.current = chatLog;
   const msgBox = useRef<HTMLDivElement>(null);
@@ -1275,10 +1539,15 @@ const reelLiked = (i: Item) => (i.meta.liked !== "0") !== flipped.includes(i.id)
   ];
   // 自己發布的貼文
 const myPosts = posts.filter((i) => i.sender === handle);
-  const storyOrder = useMemo(
-    () => [...followingList].sort(() => Math.random() - 0.5),
-    [followingList.length],
-  );
+  const storyOrder = useMemo(() => {
+    const pin = (u: (typeof followingList)[number]) =>
+      u.title === "yu.murai_official" || u.sender === "yu.murai_official";
+    const first = followingList.filter(pin);
+    const rest = followingList
+      .filter((u) => !pin(u))
+      .sort(() => Math.random() - 0.5);
+    return [...first, ...rest];
+  }, [followingList.length]);
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -1640,18 +1909,37 @@ const first = dms.find((d) => d.sender === chatWith);
                 </span>
                 <small>你的限時動態</small>
               </button>
-{storyOrder.map((i) => (
-                <button key={i.id} className="igx-story">
-                  <span className="ring">
-                    <IgAvatar
-                      name={i.title || i.sender}
-                      src={i.avatar}
-                      size={58}
-                    />
-                  </span>
-                  <small>{i.title || i.sender}</small>
-                </button>
-              ))}
+{storyOrder.map((i) => {
+                const list = storiesOf(i);
+                const seen = storySeen.includes(i.id);
+                return (
+                  <button
+                    key={i.id}
+                    className="igx-story"
+                    onClick={
+                      list.length
+                        ? () => {
+                            setStory({ user: i, list });
+                            if (!seen) setStorySeen([...storySeen, i.id]);
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className={
+                        "ring" + (list.length ? (seen ? " live seen" : " live") : "")
+                      }
+                    >
+                      <IgAvatar
+                        name={i.title || i.sender}
+                        src={i.avatar}
+                        size={58}
+                      />
+                    </span>
+                    <small>{i.title || i.sender}</small>
+                  </button>
+                );
+              })}
             </div>
             {posts.map(post)}
             {!posts.length && <p className="igx-empty">還沒有貼文</p>}
@@ -1831,7 +2119,13 @@ const first = dms.find((d) => d.sender === chatWith);
           })}
         </nav>
       )}
-
+      {story && (
+        <IgStoryViewer
+          user={story.user}
+          list={story.list}
+          onClose={() => setStory(null)}
+        />
+      )}
       {/* 👇 追蹤列表的彈出畫面 */}
       {followList && (
         <div className="igx-follow-overlay">

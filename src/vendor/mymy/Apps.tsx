@@ -41,7 +41,6 @@ import {
   X_FALLBACK,
   X_ME,
   X_RECENT_TERMS,
-  X_RECENT_USERS,
   X_RULES,
   type XReply,
 } from "../../xRules";
@@ -376,6 +375,51 @@ function makeReplies(text: string): XReply[] {
   const out = hit.flatMap((r) => take(r.replies));
   return out.length ? out : take(X_FALLBACK);
 }
+// ===== X：影片進畫面自動播放、離開暫停、沒有播放列 =====
+function XVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && e.intersectionRatio >= 0.6) {
+          v.play().catch(() => {
+            v.muted = true;
+            v.play().catch(() => {});
+          });
+        } else {
+          v.pause();
+        }
+      },
+      { threshold: [0, 0.6, 1] },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      loop
+      playsInline
+      preload="metadata"
+      onClick={(e) => {
+        e.stopPropagation();
+        const v = e.currentTarget;
+        if (v.paused) v.play().catch(() => {});
+        else v.pause();
+      }}
+    />
+  );
+}
+
+// ===== X：貼文順序，每次重新整理網頁會重新洗牌 =====
+const xRand = new Map<string, number>();
+const xRank = (id: string) => {
+  if (!xRand.has(id)) xRand.set(id, Math.random());
+  return xRand.get(id)!;
+};
 // 時間顯示：meta.ago 優先；沒寫就顯示日期（11月28日）；time 只有時間就顯示時間
 const postAgo = (i: Item) => {
   if (i.meta?.ago) return i.meta.ago;
@@ -533,28 +577,6 @@ export function MymyX(p: SkinProps) {
 
           {q === "" && recentOn && (
             <>
-              <div className="x-sp-h">
-                <b>最近</b>
-                <button aria-label="清除最近搜尋" onClick={() => setRecentOn(false)}>
-                  ✕
-                </button>
-              </div>
-              <div className="x-sp-users">
-                {X_RECENT_USERS.map((u) => (
-                  <button
-                    key={u.handle}
-                    className="x-sp-u"
-                    onClick={() => setQuery(u.name)}
-                  >
-                    <Avatar name={u.name} />
-                    <b>
-                      {u.name}
-                      {u.lock ? " 🔒" : ""}
-                    </b>
-                    <small>@{u.handle}</small>
-                  </button>
-                ))}
-              </div>
               {X_RECENT_TERMS.map((t) => (
                 <button key={t} className="x-sp-t" onClick={() => setQuery(t)}>
                   <span>{t}</span>
@@ -617,10 +639,20 @@ export function MymyX(p: SkinProps) {
               </div>
               <div className="x-dt-tx">{i.body}</div>
               {i.media && (
-                <div className="kzxv">
-                  <Media item={i} />
-                </div>
-              )}
+  <div className="kzxv">
+    {i.kind === "video" ? (
+      <XVideo
+        src={
+          i.media.startsWith("/")
+            ? import.meta.env.BASE_URL + i.media.slice(1)
+            : i.media
+        }
+      />
+    ) : (
+      <Media item={i} />
+    )}
+  </div>
+)}
               <div className="x-dt-meta">
   {postAgo(i)}
               </div>
@@ -849,9 +881,10 @@ export function MymyX(p: SkinProps) {
               </article>
             );
           })}
-          {p.items
-            .filter((i) => (i.title + i.body).includes(query))
-            .map((i) => {
+{p.items
+  .filter((i) => (i.title + i.body).includes(query))
+  .sort((a, b) => xRank(a.id) - xRank(b.id))
+  .map((i) => {
               // meta.liked / meta.reposted 寫 true：一開始就是按過的狀態
               const baseLk = String(i.meta?.liked) === "true";
               const baseRt = String(i.meta?.reposted) === "true";
@@ -868,18 +901,25 @@ export function MymyX(p: SkinProps) {
                   <div className="kzxb">
                     <div className="kzxn">
                       <b>{i.sender}</b>
-                      <small>
-                        @{i.meta?.handle || "user"} ·{" "}
-                        {postAgo(i)}
-                      </small>
+                     <small>@{i.meta?.handle || "user"}</small>
                       <em>
                         <MoreHorizontal size={18} />
                       </em>
                     </div>
                     <div className="kzxx">{i.body}</div>
-                    {i.media && (
+                                       {i.media && (
                       <div className="kzxv">
-                        <Media item={i} />
+                        {i.kind === "video" ? (
+                          <XVideo
+                            src={
+                              i.media.startsWith("/")
+                                ? import.meta.env.BASE_URL + i.media.slice(1)
+                                : i.media
+                            }
+                          />
+                        ) : (
+                          <Media item={i} />
+                        )}
                       </div>
                     )}
                     <div className="kzxac others">

@@ -17,22 +17,15 @@ export const REPLY_DELAY = 1500; // 每則留言間隔（毫秒）
 export const HIGHLIGHT_WORDS = false; // true = 留言裡的關鍵字變成可點的連結
 
 export const X_ME = "/avatar/ig.jpg"; // 自己的頭像（放 public/ 底下）
-
 // 搜尋頁「最近」的帳號和關鍵字
-export const X_RECENT_USERS = [
-  { name: "でんでん", handle: "1636fafa", lock: true },
-  { name: "サクラミ…", handle: "sakura__", lock: false },
-  { name: "サクコ…", handle: "sakukoio", lock: false },
-  { name: "ぽーた", handle: "t46_sakura", lock: false },
+export const X_RECENT_USERS: { name: string; handle: string; lock: boolean }[] = [];
+export const X_RECENT_TERMS: string[] = [
+  "櫻坂46",
+  "山下瞳月",
+  "櫻坂46 選拔",
+  "兔貓 不仲",
+  "山下瞳月 村井優",
 ];
-export const X_RECENT_TERMS = [
-  "ヌオー壁紙",
-  "壁紙",
-  "村井優 山下瞳月",
-  "村井優不仲",
-  "兔貓不仲",
-];
-
 const RAW = `
 @小圓 yuan_0
 @阿倫 alun88

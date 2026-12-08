@@ -2151,13 +2151,13 @@
   margin-bottom: 16px;
 }
 .nd-title {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
   color: #000;
   margin: 0 0 16px 0;
 }
 .nd-body {
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.6;
   color: #000;
   white-space: pre-wrap;
@@ -9594,3 +9594,59 @@
   color: #000000 !important;
 }
 
+/* ===== IG 限時動態：有新動態的圓圈（彩色漸層，看過變灰） ===== */
+.igx-story .ring.live {
+  border: 0;
+  padding: 3px;
+  background: linear-gradient(45deg, #f9ce34, #ee2a7b 55%, #6228d7);
+}
+.igx-story .ring.live .igx-avatar {
+  border: 2px solid #fff !important;
+}
+.igx-story .ring.live.seen {
+  background: #dbdbdb;
+}
+
+/* ===== IG 限時動態播放：整個手機畫面變黑（含狀態列、底部橫槓） ===== */
+.phone-screen:has(.igx-story-view) .status-bar {
+  z-index: 100;
+  background: transparent !important;
+  color: #fff !important;
+}
+.phone-screen:has(.igx-story-view) .status-bar svg {
+  color: #fff;
+}
+.phone-screen:has(.igx-story-view) .home-indicator {
+  z-index: 100;
+  background: transparent !important;
+}
+.phone-screen:has(.igx-story-view) .home-indicator::after {
+  background: #fff !important;
+}
+
+.mymy-ui .kzxx,
+.mymy-x .kzxx,
+.mymy-ui.mymy-x.x-reference-dark .kzxx {
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+.mymy-x .kzxt > .catalog-avatar:not(:has(img)) {
+  font-size: 0;
+  color: transparent;
+  background: #8e929a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='36' r='19' fill='%23141c33'/%3E%3Cpath d='M12 100C12 74 30 62 50 62S88 74 88 100Z' fill='%23141c33'/%3E%3C/svg%3E") center / cover no-repeat;
+}
+/* X：沒有顯示名稱時，隱藏空的那格，讓 @帳號 往左靠 */
+.mymy-ui.mymy-x .kzxn b:empty {
+  display: none;
+}
+/* X：帳號名稱放大 */
+.mymy-ui.mymy-x .kzxn small,
+.mymy-ui.mymy-x.x-reference-dark .kzxn small {
+  font-size: 16px !important;
+}
+.mymy-ui.mymy-x .kzxn {
+  margin-bottom: 8px !important;
+}
+.mymy-ui.mymy-x .kzxx {
+  margin-top: 0 !important;
+}
