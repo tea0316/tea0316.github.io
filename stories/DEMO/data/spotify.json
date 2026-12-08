@@ -13,7 +13,7 @@
   {"id":"spotify-12","title":"僕のこと、知ってる？","avatar":"/music/CD-12.jpg","body":"","sender":"乃木坂46","folder":"我的音樂","kind":"audio","media":"/music/僕のこと、知ってる？.mp3","meta":{}} ,
   {"id":"spotify-13","title":"あらかじめ語られるロマンス","avatar":"/music/CD-13.jpg","body":"","sender":"乃木坂46","folder":"我的音樂","kind":"audio","media":"/music/あらかじめ語られるロマンス.mp3","meta":{}} ,
   
-  {"id":"spotify-rec-7","title":"井上梨名のおしゃべりな時間","avatar":"/music/REC-7.jpg","body":"","sender":"井上梨名","folder":"Podcast","kind":"audio","media":"/music/井上梨名(からのお知らせ).mp3","meta":{}},
+  {"id":"spotify-rec-7","title":"井上梨名のおしゃべりな時間","avatar":"/music/7.jpg","body":"","sender":"井上梨名","folder":"Podcast","kind":"audio","media":"/music/井上梨名(からのお知らせ).mp3","meta":{}},
 
   {"id":"spotify-xmas-1","title":"Merry & Happy","avatar":"/music/Xmas1.jpg","body":"","sender":"TWICE","folder":"聖誕節","kind":"audio","media":"/music/TWICE(merry & happy).mp3","meta":{}},
   {"id":"spotify-xmas-2","title":"Last Christmas","avatar":"/music/Xmas2.jpg","body":"","sender":"Wham!","folder":"聖誕節","kind":"audio","media":"/music/Wham!(last christmas).mp3","meta":{}},
