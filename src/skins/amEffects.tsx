@@ -1948,7 +1948,7 @@ const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
   ban: (cueUrl) => <Ban cueUrl={cueUrl} />,
   tokyosnow: (cueUrl) => <TokyoSnow cueUrl={cueUrl} />,
   udagawa: (cueUrl) => <Udagawa cueUrl={cueUrl} />,
-  sakura2: (cueUrl) => <Sakura2 cueUrl={cueUrl} />,
+  sakura2: (cueUrl) => <Sakura2 cueUrl={cueUrl} />
 };
 
 // 暫停時也要留著（自己處理暫停）的特效。其他特效暫停就會消失

@@ -259,8 +259,8 @@
     "media": "/applemusic/bokuwo.mp3",
     "meta": {
       "folder": "收藏庫",
-"effect": "bokuwo",
-"cue": "/applemusic/bokuwo.cue.json"
+      "effect": "bokuwo",
+      "cue": "/applemusic/bokuwo.cue.json"
     }
   }
 ]
