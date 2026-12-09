@@ -22,7 +22,7 @@ export const DEFAULT_UD_CUE: UdCue = {
   sign: 9.0,
   flip: 16.0,
   salvos: [16.0, 64.2, 100.9, 128.4, 144.0, 186.3, 212.9],
-  cannon: 112.1,
+  cannon: 109.6,
   soft: [149, 181.7],
   close: 228.2,
   off: 232.0,

@@ -171,7 +171,8 @@
     "media": "/applemusic/桜月.mp3",
     "meta": {
       "folder": "收藏庫",
-      "effect": "sakura"
+      "effect": "sakura2", 
+      "cue": "/applemusic/sakura.cue.json"
     }
   },
   {

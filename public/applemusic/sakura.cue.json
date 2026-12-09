@@ -1,0 +1,14 @@
+{
+ "night": 24,
+ "moon": [
+  3,
+  16
+ ],
+"chorus": [[20.75, 36.25], [81.25, 125], [170.15, 217], [246.85, 290.5]],
+ "gusts": [[20.75, 0.45], [81.25, 0.5], [170.15, 0.75], [217.15, 0.3], [246.85, 1]],
+ "end": 290.5,
+ "energy": {
+  "step": 1,
+  "data": "ADLPOIBAAAAAAADFGILOco0zzxyxzxyyz00sgWXYXUUVTVXceikjjlmmkkjjjjikprrooppqrsttuvz2z1287676546789+/96433467899899967986577899770tnponllkkkllinorprrqnonpnmmprqqrstrrssuuvx2500287778789999+/986667665678889522354644456666yiTLMMOQSSTXcecdhmonoopqx154689///8766567889+//+875778////+/9989987899974zoVEAAFIJJJJIGDAAAAAAAAAA"
+ }
+}

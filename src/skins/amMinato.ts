@@ -31,8 +31,8 @@ export const DEFAULT_MINATO_CUE: MinatoCue = {
     [201.8, 230],
   ],
   whisper: [107.5, 121],
-  bridge: [167, 200.25],
-  drop: [200.25, 201.8],
+  bridge: [167, 199.85],
+  drop: [199.85, 201.8],
   outro: [231.4, 244],
   marks: [
     [36, 52, 0.5, 0.86, -12, 1],

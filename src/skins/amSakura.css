@@ -1,0 +1,19 @@
+/* ===== 特效｜桜月（sakura2）：月夜的櫻吹雪 ===== */
+.sk2 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sk2-back,
+.sk2-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sk2-back {
+  z-index: -1;
+}
+.sk2-front {
+  z-index: 97;
+}

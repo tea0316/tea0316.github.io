@@ -30,6 +30,7 @@ import { bfDraw, type BulletCue } from "./amBullet";
 import { DEFAULT_SNOW_CUE, snowAt, tkDraw, type SnowCue } from "./amTokyo";
 import { DEFAULT_UD_CUE, udAt, type UdCue } from "./amUd";
 import { Bokuwo, TomorrowButterfly } from "./amBokuFx";
+import { Sakura2 } from "./amSakuraFx";
 import { playerTime, playerToggle, usePlayer } from "../player";
 
 // Apple Music 播放特效
@@ -1480,7 +1481,7 @@ function Udagawa({ cueUrl }: { cueUrl: string }) {
       if (crossed([c.cannon], prevT, t).length) {
         const id = ++idRef.current;
         setCannon({ id });
-        later(() => setCannon((x) => (x && x.id === id ? null : x)), 3600);
+        later(() => setCannon((x) => (x && x.id === id ? null : x)), 5000);
       }
       prevT = t;
       raf = requestAnimationFrame(loop);
@@ -1578,13 +1579,14 @@ function Udagawa({ cueUrl }: { cueUrl: string }) {
           <div className="ud-barrel" />
           <div className="ud-wheel" />
           <div className="ud-smoke" />
-          {Array.from({ length: 7 }, (_, i) => (
-            <em
+    {Array.from({ length: 1 }, (_, i) => (
+            <img
               key={i}
-              style={{ "--hx": `${150 + i * 26}px`, "--hy": `${-(170 + ((i * 41) % 90))}px`, "--hd": `${0.05 * i}s` } as CSSProperties}
-            >
-              ♥
-            </em>
+              src="/cannon.png"
+              alt=""
+              draggable={false}
+              style={{ "--hx": "170px", "--hy": "-260px", "--hd": "0s", "--hr": "-8deg" } as CSSProperties}
+            />
           ))}
         </div>
       )}
@@ -1652,6 +1654,7 @@ function BulletFx({ cueUrl }: { cueUrl: string }) {
   cueRef.current = cueData ?? null;
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+  const note = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = box.current;
@@ -1662,6 +1665,17 @@ function BulletFx({ cueUrl }: { cueUrl: string }) {
     const loop = () => {
       const c = cueRef.current;
       if (c) bfDraw(el, np, canvas, playerTime() + CUE_OFFSET, c);
+      // 小字跟著封面位置：貼在封面正下方
+      const nt = note.current;
+      const cover = np.querySelector<HTMLElement>(".am-np-cover");
+      if (nt && cover) {
+        const er = el.getBoundingClientRect();
+        const sx = er.width / (el.offsetWidth || 1);
+        const r = cover.getBoundingClientRect();
+        nt.style.left = `${((r.left - er.left) / sx).toFixed(1)}px`;
+        nt.style.top = `${((r.bottom - er.top) / sx + 4).toFixed(1)}px`;
+        nt.style.width = `${(r.width / sx).toFixed(1)}px`;
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -1673,6 +1687,9 @@ function BulletFx({ cueUrl }: { cueUrl: string }) {
       <BulletBeat cueUrl={cueUrl} noShots />
       <div ref={box} className="bf">
         <canvas ref={cv} />
+        <div ref={note} className="bf-note">
+          ※ 畫面僅為特效效果，絕無惡意或攻擊成員之意
+        </div>
       </div>
     </>
   );
@@ -1931,10 +1948,11 @@ const EFFECTS: Record<string, (cueUrl: string) => ReactNode> = {
   ban: (cueUrl) => <Ban cueUrl={cueUrl} />,
   tokyosnow: (cueUrl) => <TokyoSnow cueUrl={cueUrl} />,
   udagawa: (cueUrl) => <Udagawa cueUrl={cueUrl} />,
+  sakura2: (cueUrl) => <Sakura2 cueUrl={cueUrl} />,
 };
 
 // 暫停時也要留著（自己處理暫停）的特效。其他特效暫停就會消失
-const KEEP_ON_PAUSE = new Set(["butterfly2", "candle", "tomorrow", "tomorrowfx", "minato2", "ban", "bulletfx", "tokyosnow", "udagawa","bokuwo"]);
+const KEEP_ON_PAUSE = new Set(["butterfly2", "candle", "tomorrow", "tomorrowfx", "minato2", "ban", "bulletfx", "tokyosnow", "udagawa","bokuwo", "sakura2"]);
 export function fxStaysOnPause(names: string): boolean {
   return names.split(",").some((n) => KEEP_ON_PAUSE.has(n.trim()));
 }

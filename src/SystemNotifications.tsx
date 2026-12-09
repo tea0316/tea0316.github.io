@@ -5,7 +5,7 @@ import { AppArtwork } from "./AppArtwork";
 import type { Work } from "./schema";
 export function notificationContent(text: string, apps: Work["apps"]) {
   const separator = text.search(/[:：]/);
-  const sender = separator > 0 ? text.slice(0, separator) : "信息";
+  const sender = separator > 0 ? text.slice(0, separator) : "訊息";
   const app = apps.find((a) => a.name === sender);
   return {
     title: sender,
