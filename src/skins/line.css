@@ -302,8 +302,8 @@
 }
 .ln-app .ln-head svg {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   flex: none;
 }
 .ln-app .ln-head .ln-back svg {
@@ -355,8 +355,8 @@
   gap: 6px;
 }
 .ln-app .ln-log .ln-row {
-  margin-top: 4px !important;
-  margin-bottom: 4px !important;
+  margin-top: 22px !important;
+  margin-bottom: 22px !important;
 }
 .ln-app .ln-row.out {
   justify-content: flex-end;
@@ -786,4 +786,17 @@
 }
 .ln-app.ln-dark .ln-row.out .ln-bubble {
   color: #fff;
+}
+.ln-app .ln-friend-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.ln-app .ln-friend-text small {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ln-sub2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

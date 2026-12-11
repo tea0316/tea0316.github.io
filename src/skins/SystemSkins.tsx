@@ -762,12 +762,30 @@ export function PhotosSkin(p: Props) {
   const label = (g: string) => (g === FAV ? "個人收藏" : g);
 
   // 依時間由舊到新（跟 iPhone 一樣，最新在最下面）
-  const HID = "已上鎖";
-    const all = [...items].sort(
-    (a, b) => a.time.localeCompare(b.time) || shuffleKey(a.id) - shuffleKey(b.id),
-  );
-  const sorted = all.filter((i) => i.folder !== HID);
-  const secret = all.filter((i) => i.folder === HID);
+   const HID = "已上鎖";
+  const secret = items.filter((i) => i.folder === HID);
+  // 有填 time 的照片（那 88 張）：順序固定，88 → 1；其他照片：每次重新整理隨機洗牌
+  // 固定順序的照片會被穿插在其他照片之間，第一張一定是 88
+  const sorted = (() => {
+    const open = items.filter((i) => i.folder !== HID);
+    const fixed = open
+      .filter((i) => i.time)
+      .sort((a, b) => b.time.localeCompare(a.time));
+    const loose = open
+      .filter((i) => !i.time)
+      .sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id));
+    const total = fixed.length + loose.length;
+    // 隨機挑出放固定照片的位置（0 號位置一定有），照片依序放進去
+    const rest = Array.from({ length: Math.max(0, total - 1) }, (_, k) => k + 1)
+      .sort((a, b) => shuffleKey("slot" + a) - shuffleKey("slot" + b))
+      .slice(0, Math.max(0, fixed.length - 1));
+    const slots = new Set(fixed.length ? [0, ...rest] : []);
+    const out: Item[] = [];
+    let f = 0;
+    let l = 0;
+    for (let p = 0; p < total; p++) out.push(slots.has(p) ? fixed[f++] : loose[l++]);
+    return out;
+  })();
   const PW = String(secret[0]?.meta?.password || "0122");
   const favs = sorted.filter((i) => i.favorite);
   const folders = groupItems(

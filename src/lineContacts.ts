@@ -3,16 +3,51 @@ import type { LineStory } from "./lineStory";
 
 
 export type Contact = {
-  name: string; // 好友名字；群組就是群組名稱
-  avatar?: string; // 一對一好友的頭像
-  avatars?: Record<string, string>; // 群組：成員名字 → 頭像
-  pinned?: boolean; // 置頂
-  history: string; // 舊訊息（寫法看上面）
-  story?: LineStory; // 劇本播放（可不寫，寫法同 lineStory.ts）
+  name: string;
+  avatar?: string;
+  avatars?: Record<string, string>;
+  pinned?: boolean;
+  status?: string;   // 狀態消息（可不寫）
+  history?: string;  // 舊訊息（可不寫，不寫就只出現在好友名單）
+  story?: LineStory;
+  members?: number; // 群組人數（含你自己）。有寫就一定當群組，人數就是這個數字
 };
 
 // ==================== 在這裡加好友與群組 ====================
 export const CONTACTS: Contact[] = [
+  { name: "村井優", avatar: "/avatar/2.jpg" },
+  { name: "谷口愛季", avatar: "/avatar/1.jpg" },
+  { name: "石森璃花", avatar: "/avatar/5.jpg" },
+  { name: "的野美青", avatar: "/avatar/6.jpg" },
+  { name: "小田倉麗奈", avatar: "/avatar/3.jpg" },
+  { name: "遠藤理子", avatar: "/avatar/4.jpg" },
+  { name: "向井純葉", avatar: "/avatar/7.jpg" },
+  { name: "小島凪紗", avatar: "/avatar/8.jpg" },
+  { name: "中嶋優月", avatar: "/avatar/9.jpg" },
+  { name: "村山美羽", avatar: "/avatar/10.jpg" },
+  {
+    name: "三期生永久不滅☆",
+    avatar: "/avatar/33333333333.jpg",
+    members: 11,    
+    avatars: {
+      谷口愛季: "/avatar/1.jpg",
+      村井優: "/avatar/2.jpg",
+      小田倉麗奈: "/avatar/3.jpg",
+      遠藤理子: "/avatar/4.jpg",
+      石森璃花: "/avatar/5.jpg",
+      的野美青: "/avatar/6.jpg",
+      向井純葉: "/avatar/7.jpg",
+      小島凪紗: "/avatar/8.jpg",
+      中嶋優月: "/avatar/9.jpg",
+      卡比巴拉: "/avatar/10.jpg",
+    },
+    history: `
+      ## 2026-12-01
+      12:00 村井優：嗨
+      12:01 小島凪紗：嗨
+    `,
+  },
+  // ↓ 下面是原本的範例，先保留
   {
     name: "對方",
     history: `
@@ -45,31 +80,6 @@ export const CONTACTS: Contact[] = [
       ],
     },
   },
-  {
-    name: "小美",
-    avatar: "/avater/xiaomei.jpg",
-    history: `
-      ## 2026-10-24
-      20:00 小美：週末有空嗎？
-      20:03 我：有，要去哪？
-      20:05 小美：晚點再跟你說
-    `,
-  },
-  {
-    name: "週末小隊",
-    pinned: true,
-    avatars: {
-      小明: "/avater/xiaoming.jpg",
-      小華: "/avater/xiaohua.jpg",
-    },
-    history: `
-      ## 2026-10-26
-      18:30 小明：今天誰要來？
-      18:31 小華：我我我
-      18:33 我：我晚點到
-      18:34 [系統] 小明邀請了小華加入群組
-    `,
-  },
 ];
 // ============================================================
 
@@ -79,7 +89,7 @@ function parse(c: Contact): Item[] {
   const out: Item[] = [];
   let day = "";
   let n = 0;
-  for (const raw of c.history.split("\n")) {
+  for (const raw of (c.history ?? "").split("\n")) {
     const line = raw.trim();
     if (!line || line.startsWith("//")) continue;
     const head = line.match(/^##\s*(\d{4}-\d{2}-\d{2})$/);
@@ -160,3 +170,13 @@ export const CONTACT_AVATARS: Record<string, string> = Object.fromEntries(
     return a ? [[c.name, a] as [string, string]] : [];
   }),
 );
+// 群組人數（手動指定）：聊天室名稱 → 人數
+export const GROUP_SIZES: Record<string, number> = Object.fromEntries(
+  CONTACTS.flatMap((c) => (c.members ? [[c.name, c.members] as [string, number]] : [])),
+);
+// 好友名單用（包含沒有對話紀錄的人）
+export const FRIENDS = CONTACTS.map((c) => ({
+  name: c.name,
+  avatar: c.avatar,
+  status: c.status,
+}));

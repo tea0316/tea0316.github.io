@@ -29,7 +29,7 @@ import { NativeComposer, KeyboardContext } from "../DeviceSystem";
 import { sendDraft, setDraft, useCanSend } from "../draftStore";
 import { clearPending, usePendingThread } from "../lineNotify";
 import { useLineStory, useAllLive } from "../useLineStory";
-import { HISTORY_ITEMS } from "../lineContacts";
+import { HISTORY_ITEMS, FRIENDS, CONTACT_AVATARS, GROUP_SIZES } from "../lineContacts";
 import { safeMedia, type Item } from "../schema";
 import {
   Avatar,
@@ -421,10 +421,12 @@ export function LineSkin(p: Props) {
           title,
           last: list[list.length - 1],
           unread: list.filter((i) => !i.outgoing && !i.read).length,
-          avatar: list.find((i) => i.avatar)?.avatar,
+          avatar: CONTACT_AVATARS[title] ?? list.find((i) => i.avatar)?.avatar,
           pinned: list.some((i) => i.meta?.pinned === "1"),
-          group: senders.size >= 2,
-          members: senders.size + (list.some((i) => i.outgoing) ? 1 : 0),
+          group: senders.size >= 2 || !!GROUP_SIZES[title],
+          members:
+            GROUP_SIZES[title] ??
+            senders.size + (list.some((i) => i.outgoing) ? 1 : 0),
           senders,
         };
       })
@@ -437,18 +439,31 @@ export function LineSkin(p: Props) {
 
   const room = threads.find((t) => t.title === thread);
 
-  const friends = [
-    ...new Set(items.filter((i) => !i.outgoing).map((i) => i.sender)),
-  ].filter((f) => f.toLowerCase().includes(q.toLowerCase()));
+  // 好友名單：lineContacts.ts 寫的人（含沒有對話的）＋ 對話裡出現的其他人
+  const friends = useMemo(() => {
+    const list: { name: string; avatar?: string; status?: string }[] =
+      FRIENDS.map((f) => ({ ...f }));
+    const seen = new Set(list.map((f) => f.name));
+    for (const i of items) {
+      if (i.outgoing || !i.sender || seen.has(i.sender)) continue;
+      seen.add(i.sender);
+      list.push({ name: i.sender });
+    }
+    // 沒設頭像的，從對話裡找
+    for (const f of list) {
+      f.avatar ||= items.find((i) => i.sender === f.name && i.avatar)?.avatar;
+    }
+    const key = q.toLowerCase();
+    return list.filter((f) => f.name.toLowerCase().includes(key));
+  }, [items, q]);
  // 如果這個「好友」其實是群組，回傳人數；不是群組就回傳 0
   const groupSize = (name: string) =>
     threads.find((t) => t.group && t.title === name)?.members ?? 0;
-  // 點好友：優先進一對一聊天室
-  const openFriend = (sender: string) => {
-    const direct = threads.find((t) => !t.group && t.senders.has(sender));
-    const fallback = items.find((i) => i.sender === sender);
-    if (direct) p.onThread(direct.title);
-    else if (fallback) p.onThread(fallback.title);
+  // 點好友：優先進一對一聊天室；都沒有就開一個空的聊天室
+  const openFriend = (name: string) => {
+    const direct = threads.find((t) => !t.group && t.senders.has(name));
+    const fallback = items.find((i) => i.sender === name);
+    p.onThread(direct?.title ?? fallback?.title ?? name);
   };
 
   // ---------- 聊天室 ----------
@@ -569,20 +584,20 @@ export function LineSkin(p: Props) {
               <h4 className="ln-sec">好友名單</h4>
               <span>顯示全部</span>
             </div>
-            {friends.map((s) => (
+            {friends.map((f) => (
               <button
-                key={s}
+                key={f.name}
                 className="ln-friend"
-                onClick={() => openFriend(s)}
+                onClick={() => openFriend(f.name)}
               >
-                <Avatar
-                  name={s}
-                  src={items.find((i) => i.sender === s && i.avatar)?.avatar}
-                />
-                                <span>
-                  {s}
-                  {groupSize(s) ? ` (${groupSize(s)})` : ""}
-                </span>
+                <Avatar name={f.name} src={f.avatar} />
+                <div className="ln-friend-text">
+                  <span>
+                    {f.name}
+                    {groupSize(f.name) ? ` (${groupSize(f.name)})` : ""}
+                  </span>
+                  {f.status && <small>{f.status}</small>}
+                </div>
               </button>
             ))}
           </>
